@@ -1,0 +1,152 @@
+import type { CardOptions, ThemeInfo, ThemesResponse } from "../types";
+
+/** Base URL that goes into the copied snippets. Same origin by default (the backend serves the studio). */
+export const PUBLIC_BASE = (import.meta.env.VITE_PUBLIC_API_URL as string | undefined)?.replace(/\/$/, "") || window.location.origin;
+
+/** Repository that hosts the GitHub Action (action.yml at its root). */
+export const ACTION_REPO = (import.meta.env.VITE_ACTION_REPO as string | undefined) || "brunokobi/git-readme-studio";
+
+const USERNAME_RE = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/;
+
+export function normalizeUsername(raw: string): string {
+  return raw.trim().replace(/^@/, "").replace(/^https?:\/\/github\.com\//i, "").split(/[/?#]/)[0];
+}
+
+export function isValidUsername(name: string): boolean {
+  return USERNAME_RE.test(name);
+}
+
+export const HIDE_LABELS: Record<string, string> = {
+  commits: "Commits",
+  prs: "Pull requests",
+  issues: "Issues",
+  stars: "Estrelas",
+  forks: "Forks",
+  repos: "Repositórios",
+  followers: "Seguidores",
+  streak: "Streak",
+  age: "Idade da conta",
+  languages: "Linguagens",
+  top_repos: "Top repositórios",
+  avatar: "Avatar",
+};
+
+export const FALLBACK_THEMES: ThemesResponse = {
+  themes: [
+    { id: "matrix_8bit", name: "Matrix 8-Bit", group: "games", description: "Terminal retro verde com assinatura.", modes: ["dark"] },
+    { id: "neon_sunset", name: "Neon Sunset HUD", group: "games", description: "HUD neon de mundo aberto.", modes: ["dark"] },
+    { id: "rpg", name: "Fantasy RPG Sheet", group: "games", description: "Ficha de personagem.", modes: ["dark"] },
+    { id: "arcade", name: "Arcade High Score", group: "games", description: "Tela de fliperama.", modes: ["dark"] },
+    { id: "scifi_hud", name: "Sci-Fi Tactical HUD", group: "games", description: "Visor tático de cockpit.", modes: ["dark"] },
+    { id: "tcg_card", name: "Trading Card", group: "games", description: "Carta colecionável.", modes: ["dark"] },
+    { id: "football_manager", name: "Tactical Scout", group: "games", description: "Relatório de olheiro.", modes: ["dark"] },
+    { id: "fluent", name: "Fluent Enterprise", group: "corporate", description: "Painel executivo.", modes: ["light", "dark"] },
+    { id: "material", name: "Material Console", group: "corporate", description: "Console Material.", modes: ["light", "dark"] },
+  ],
+  aliases: {},
+  hideable: Object.keys(HIDE_LABELS),
+};
+
+export function supportsLight(theme: ThemeInfo | undefined): boolean {
+  return !!theme?.modes.includes("light");
+}
+
+function cardParams(opts: CardOptions, theme: ThemeInfo | undefined, withUser: boolean): URLSearchParams {
+  const params = new URLSearchParams();
+  if (withUser) params.set("user", opts.user);
+  params.set("theme", opts.theme);
+  if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
+  if (opts.hide.length) params.set("hide", opts.hide.join(","));
+  if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
+  return params;
+}
+
+export function cardUrl(opts: CardOptions, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
+  return `${base}/api/card?${cardParams(opts, theme, true)}`;
+}
+
+export function demoUrl(opts: Omit<CardOptions, "user">, theme: ThemeInfo | undefined): string {
+  return `/api/demo?${cardParams({ ...opts, user: "" }, theme, false)}`;
+}
+
+export function visitorUrl(themeId: string, mode: string): string {
+  return `/api/visitor.svg?${new URLSearchParams({ theme: themeId, mode })}`;
+}
+
+export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
+  return `[![GitHub stats de @${opts.user}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
+}
+
+export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
+  return [
+    '<p align="center">',
+    `  <a href="https://github.com/${opts.user}">`,
+    `    <img src="${cardUrl(opts, theme).replace(/&/g, "&amp;")}" alt="GitHub stats de @${opts.user}" width="800" />`,
+    "  </a>",
+    "</p>",
+  ].join("\n");
+}
+
+function yamlQuote(value: string): string {
+  return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
+  const inputs = [`          user: ${opts.user}`, `          theme: ${opts.theme}`];
+  if (supportsLight(theme) && opts.mode === "light") inputs.push("          mode: light");
+  if (opts.hide.length) inputs.push(`          hide: ${opts.hide.join(",")}`);
+  if (opts.customTitle.trim()) inputs.push(`          custom_title: ${yamlQuote(opts.customTitle.trim())}`);
+  inputs.push("          out: stats.svg");
+  return `# .github/workflows/update-readme-stats.yml no repositório ${opts.user}/${opts.user}
+# Não precisa de nenhum segredo: usa o token automático do GitHub.
+# No README.md use:  ![GitHub stats](./stats.svg)
+name: Update README stats
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ${ACTION_REPO}@main
+        with:
+${inputs.join("\n")}
+      - name: Commit card
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.svg
+          git diff --cached --quiet || git commit -m "chore: update stats card"
+          git push
+`;
+}
+
+/** Read initial state from the page URL so a configured studio can be shared as a link. */
+export function readUrlState(): Partial<CardOptions> {
+  const q = new URLSearchParams(window.location.search);
+  const state: Partial<CardOptions> = {};
+  const user = q.get("user");
+  if (user && isValidUsername(normalizeUsername(user))) state.user = normalizeUsername(user);
+  if (q.get("theme")) state.theme = q.get("theme")!;
+  if (q.get("mode") === "light" || q.get("mode") === "dark") state.mode = q.get("mode") as CardOptions["mode"];
+  if (q.get("hide")) state.hide = q.get("hide")!.split(",").filter(Boolean);
+  if (q.get("custom_title")) state.customTitle = q.get("custom_title")!;
+  return state;
+}
+
+export function writeUrlState(opts: CardOptions): void {
+  const params = new URLSearchParams();
+  if (opts.user) params.set("user", opts.user);
+  params.set("theme", opts.theme);
+  if (opts.mode === "light") params.set("mode", "light");
+  if (opts.hide.length) params.set("hide", opts.hide.join(","));
+  if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
+  window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
+}

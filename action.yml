@@ -1,0 +1,50 @@
+name: Git README Studio
+description: Generate a themed GitHub stats card (SVG) for a user, without any server.
+branding:
+  icon: bar-chart-2
+  color: green
+inputs:
+  user:
+    description: GitHub username (defaults to the repository owner)
+    default: ${{ github.repository_owner }}
+  theme:
+    description: matrix_8bit | neon_sunset | rpg | arcade | scifi_hud | tcg_card | football_manager | fluent | material
+    default: matrix_8bit
+  mode:
+    description: dark | light (fluent only)
+    default: dark
+  hide:
+    description: Comma-separated metrics to hide, e.g. "issues,forks"
+    default: ""
+  custom_title:
+    description: Optional signature/title shown on the card
+    default: ""
+  out:
+    description: Output path of the SVG
+    default: stats.svg
+  token:
+    description: Token used to read public GitHub data (the automatic one is enough)
+    default: ${{ github.token }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install --quiet -r "$GITHUB_ACTION_PATH/backend/requirements.txt"
+    - shell: bash
+      working-directory: ${{ github.action_path }}/backend
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        INPUT_USER: ${{ inputs.user }}
+        INPUT_THEME: ${{ inputs.theme }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_HIDE: ${{ inputs.hide }}
+        INPUT_TITLE: ${{ inputs.custom_title }}
+        INPUT_OUT: ${{ github.workspace }}/${{ inputs.out }}
+      run: |
+        mkdir -p "$(dirname "$INPUT_OUT")"
+        args=(--user "$INPUT_USER" --theme "$INPUT_THEME" --mode "$INPUT_MODE" --hide "$INPUT_HIDE" --out "$INPUT_OUT")
+        if [ -n "$INPUT_TITLE" ]; then args+=(--custom-title "$INPUT_TITLE"); fi
+        python -m app.cli "${args[@]}"

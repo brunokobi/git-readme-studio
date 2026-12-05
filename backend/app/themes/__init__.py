@@ -1,0 +1,36 @@
+from .arcade import ArcadeTheme
+from .base import HIDEABLE, RenderOptions, Theme
+from .fluent import FluentTheme
+from .football_manager import FootballManagerTheme
+from .material import MaterialTheme
+from .matrix_8bit import Matrix8BitTheme
+from .neon_sunset import NeonSunsetTheme
+from .rpg import RpgTheme
+from .scifi_hud import SciFiHudTheme
+from .tcg_card import TcgCardTheme
+
+THEMES: dict[str, Theme] = {
+    theme.id: theme
+    for theme in (
+        Matrix8BitTheme(), NeonSunsetTheme(), RpgTheme(), ArcadeTheme(), SciFiHudTheme(),
+        TcgCardTheme(), FootballManagerTheme(), FluentTheme(), MaterialTheme(),
+    )
+}
+
+# Names used in the original spec, kept so old links keep working.
+ALIASES = {"gta_vi": "neon_sunset", "ms_fluent": "fluent", "google_material": "material"}
+
+
+def get_theme(theme_id: str | None, default: str = "matrix_8bit") -> Theme:
+    key = (theme_id or "").strip().lower()
+    key = ALIASES.get(key, key)
+    return THEMES.get(key) or THEMES[default]
+
+
+def build_options(mode: str | None = None, hide: str | None = None, custom_title: str | None = None) -> RenderOptions:
+    hidden = frozenset(part.strip().lower() for part in (hide or "").split(",") if part.strip()) & HIDEABLE
+    title = " ".join((custom_title or "").split())[:24] or None
+    return RenderOptions(mode="light" if (mode or "").lower() == "light" else "dark", hide=hidden, custom_title=title)
+
+
+__all__ = ["ALIASES", "HIDEABLE", "THEMES", "RenderOptions", "Theme", "build_options", "get_theme"]

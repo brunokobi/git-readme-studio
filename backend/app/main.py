@@ -1,0 +1,156 @@
+from __future__ import annotations
+
+import logging
+import time
+from collections import defaultdict, deque
+from pathlib import Path
+
+from fastapi import FastAPI, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
+
+from . import github_service
+from .config import settings
+from .geo_service import client_ip, visitor_label
+from .github_service import GitHubError, RateLimited, UserNotFound
+from .sample import sample_stats
+from .themes import ALIASES, HIDEABLE, THEMES, build_options, get_theme
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+app = FastAPI(title="Git README Studio", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
+
+SVG_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
+
+
+class SlidingWindowLimiter:
+    """In-memory per-key limiter (requests per 60 s). Good enough for a single instance."""
+
+    def __init__(self, per_minute: int) -> None:
+        self.per_minute = per_minute
+        self.hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def allow(self, key: str) -> bool:
+        if self.per_minute <= 0:
+            return True
+        now = time.monotonic()
+        window = self.hits[key]
+        while window and now - window[0] > 60:
+            window.popleft()
+        if len(window) >= self.per_minute:
+            return False
+        window.append(now)
+        if len(self.hits) > 10_000:  # drop idle keys so memory stays bounded
+            for stale in [k for k, v in self.hits.items() if not v or now - v[-1] > 60]:
+                del self.hits[stale]
+        return True
+
+
+lookup_limiter = SlidingWindowLimiter(settings.lookup_limit_per_minute)
+visitor_limiter = SlidingWindowLimiter(settings.visitor_limit_per_minute)
+
+
+def _is_camo(request: Request) -> bool:
+    return request.headers.get("user-agent", "").lower().startswith("github-camo")
+
+
+def _svg(content: str, *, max_age: int | None) -> Response:
+    cache = f"public, max-age={max_age}, s-maxage={max_age}" if max_age else "no-store, max-age=0"
+    return Response(
+        content=content,
+        media_type="image/svg+xml; charset=utf-8",
+        headers={"Cache-Control": cache, "Content-Security-Policy": SVG_CSP, "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@app.get("/api/health")
+async def health() -> dict:
+    return {"status": "ok", "themes": len(THEMES), "tokens": len(settings.tokens)}
+
+
+@app.get("/api/themes")
+async def themes() -> dict:
+    return {"themes": [t.info() for t in THEMES.values()], "aliases": ALIASES, "hideable": sorted(HIDEABLE)}
+
+
+@app.api_route("/api/card", methods=["GET", "HEAD"])
+async def card(
+    request: Request,
+    user: str = Query(..., max_length=39, description="GitHub username"),
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    hide: str | None = Query(None, max_length=200),
+    custom_title: str | None = Query(None, max_length=40),
+) -> Response:
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode, hide, custom_title)
+    username = user.strip().lstrip("@")
+
+    if not github_service.is_valid_username(username):
+        return _svg(chosen.render_error("INVALID USERNAME", "Use a valid GitHub login, e.g. ?user=octocat", opts),
+                    max_age=settings.error_max_age)
+    if (
+        not github_service.is_cached(username)
+        and not _is_camo(request)
+        and not lookup_limiter.allow(client_ip(request) or "unknown")
+    ):
+        return _svg(chosen.render_error("SLOW DOWN", "Too many new profiles from your address, try again in a minute", opts),
+                    max_age=None)
+    try:
+        stats = await github_service.get_user_stats(username)
+    except UserNotFound:
+        return _svg(chosen.render_error("404 // USER NOT FOUND", f"@{username} does not exist on GitHub", opts),
+                    max_age=settings.error_max_age)
+    except RateLimited:
+        return _svg(chosen.render_error("RATE LIMITED", "GitHub API quota reached, the card will be back soon", opts),
+                    max_age=settings.error_max_age)
+    except (GitHubError, Exception):  # noqa: BLE001 - never break a README image
+        logging.getLogger(__name__).exception("card failed for %s", username)
+        return _svg(chosen.render_error("GITHUB UNAVAILABLE", "Could not reach GitHub right now, try again later", opts),
+                    max_age=settings.error_max_age)
+    return _svg(chosen.render(stats, opts), max_age=settings.card_max_age)
+
+
+@app.api_route("/api/demo", methods=["GET", "HEAD"])
+async def demo(
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    hide: str | None = Query(None, max_length=200),
+    custom_title: str | None = Query(None, max_length=40),
+) -> Response:
+    """Card with a fixed sample profile: used by the studio gallery, never calls GitHub."""
+    chosen = get_theme(theme, settings.default_theme)
+    return _svg(chosen.render(sample_stats(), build_options(mode, hide, custom_title)), max_age=3600)
+
+
+@app.api_route("/api/visitor.svg", methods=["GET", "HEAD"])
+async def visitor(
+    request: Request,
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+) -> Response:
+    """Approximate location of whoever loads this image. Works on web pages, not inside a GitHub
+    README: GitHub's camo proxy fetches images from its own servers, so the IP would be GitHub's."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode)
+    if _is_camo(request):
+        label = "INDISPONÍVEL NO GITHUB"
+    elif not visitor_limiter.allow(client_ip(request) or "unknown"):
+        label = "LOCAL DESCONHECIDO"
+    else:
+        label = await visitor_label(request)
+    return _svg(chosen.render_visitor(label, opts), max_age=None)
+
+
+# The studio (React build) is served by the same container, so deploying needs one service only.
+# Mounted last so every /api route above wins.
+_dist = Path(settings.frontend_dist)
+if (_dist / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=_dist, html=True), name="studio")

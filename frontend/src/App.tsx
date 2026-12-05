@@ -1,0 +1,212 @@
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import CodeExporter from "./components/CodeExporter";
+import LivePreview from "./components/LivePreview";
+import ThemeSelector from "./components/ThemeSelector";
+import VisitorRadar from "./components/VisitorRadar";
+import {
+  FALLBACK_THEMES,
+  HIDE_LABELS,
+  actionsSnippet,
+  cardUrl,
+  demoUrl,
+  htmlSnippet,
+  isValidUsername,
+  markdownSnippet,
+  normalizeUsername,
+  readUrlState,
+  supportsLight,
+  visitorUrl,
+  writeUrlState,
+} from "./lib/studio";
+import type { CardOptions, ExportFormat, Mode, ThemesResponse } from "./types";
+
+const initial = readUrlState();
+
+function useDebounced<T>(value: T, delay: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebounced(value), delay);
+    return () => window.clearTimeout(id);
+  }, [value, delay]);
+  return debounced;
+}
+
+export default function App() {
+  const [catalog, setCatalog] = useState<ThemesResponse>(FALLBACK_THEMES);
+  const [input, setInput] = useState(initial.user ?? "");
+  const [user, setUser] = useState(initial.user ?? "");
+  const [inputError, setInputError] = useState("");
+  const [theme, setTheme] = useState(initial.theme ?? "matrix_8bit");
+  const [mode, setMode] = useState<Mode>(initial.mode ?? "dark");
+  const [hide, setHide] = useState<string[]>(initial.hide ?? []);
+  const [customTitle, setCustomTitle] = useState(initial.customTitle ?? "");
+
+  useEffect(() => {
+    fetch("/api/themes")
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data: ThemesResponse) => setCatalog(data))
+      .catch(() => undefined); // keep the built-in list
+  }, []);
+
+  const themeInfo = catalog.themes.find((t) => t.id === (catalog.aliases[theme] ?? theme)) ?? catalog.themes[0];
+  const title = useDebounced(customTitle, 450);
+  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title };
+
+  useEffect(() => {
+    writeUrlState(options);
+  }, [user, themeInfo.id, mode, hide, title]);
+
+  const previewSrc = user ? cardUrl(options, themeInfo, "") : demoUrl(options, themeInfo);
+  const snippets: Record<ExportFormat, string> = useMemo(
+    () => ({
+      markdown: user ? markdownSnippet(options, themeInfo) : "",
+      html: user ? htmlSnippet(options, themeInfo) : "",
+      actions: user ? actionsSnippet(options, themeInfo) : "",
+    }),
+    [user, themeInfo, mode, hide, title],
+  );
+
+  const onLoadProfile = (event: FormEvent) => {
+    event.preventDefault();
+    const name = normalizeUsername(input);
+    if (!name) {
+      setUser("");
+      setInputError("");
+      return;
+    }
+    if (!isValidUsername(name)) {
+      setInputError("Use um usuário válido do GitHub, por exemplo octocat.");
+      return;
+    }
+    setInputError("");
+    setInput(name);
+    setUser(name);
+  };
+
+  const toggleHide = (key: string) =>
+    setHide((current) => (current.includes(key) ? current.filter((k) => k !== key) : [...current, key]));
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-200">
+      <header className="border-b border-slate-800/80">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
+          <img src="/favicon.svg" alt="" className="h-8 w-8" />
+          <div>
+            <h1 className="text-lg font-semibold text-white">Git README Studio</h1>
+            <p className="text-xs text-slate-400">Cards SVG com temas para o seu perfil do GitHub · grátis, sem login</p>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+        <aside className="space-y-6">
+          <form onSubmit={onLoadProfile} className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+            <label htmlFor="user" className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">
+              Usuário do GitHub
+            </label>
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-500">@</span>
+                <input
+                  id="user"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="octocat"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-invalid={!!inputError}
+                  aria-describedby={inputError ? "user-error" : undefined}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-7 pr-3 text-sm text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+              >
+                Carregar perfil
+              </button>
+            </div>
+            {inputError && (
+              <p id="user-error" className="mt-2 text-xs text-rose-300">
+                {inputError}
+              </p>
+            )}
+          </form>
+
+          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+            <ThemeSelector themes={catalog.themes} selected={themeInfo.id} mode={mode} onSelect={setTheme} />
+          </div>
+
+          <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+            <div>
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">Modo</span>
+              <div className="inline-flex rounded-lg border border-slate-700 p-0.5">
+                {(["dark", "light"] as Mode[]).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    disabled={m === "light" && !supportsLight(themeInfo)}
+                    onClick={() => setMode(m)}
+                    aria-pressed={mode === m}
+                    className={`rounded-md px-3 py-1 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                      mode === m && (m === "dark" || supportsLight(themeInfo)) ? "bg-slate-700 text-white" : "text-slate-400"
+                    }`}
+                  >
+                    {m === "dark" ? "Escuro" : "Claro"}
+                  </button>
+                ))}
+              </div>
+              {!supportsLight(themeInfo) && <p className="mt-1 text-xs text-slate-500">Este tema tem só a versão escura.</p>}
+            </div>
+
+            <div>
+              <label htmlFor="title" className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">
+                Título ou assinatura
+              </label>
+              <input
+                id="title"
+                value={customTitle}
+                maxLength={24}
+                onChange={(e) => setCustomTitle(e.target.value)}
+                placeholder="ex.: BK"
+                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none"
+              />
+            </div>
+
+            <fieldset>
+              <legend className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">Ocultar</legend>
+              <div className="flex flex-wrap gap-2">
+                {catalog.hideable.map((key) => {
+                  const on = hide.includes(key);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleHide(key)}
+                      className={`rounded-full border px-3 py-1 text-xs transition ${
+                        on ? "border-rose-400/60 bg-rose-500/10 text-rose-200 line-through" : "border-slate-700 text-slate-300 hover:border-slate-500"
+                      }`}
+                    >
+                      {HIDE_LABELS[key] ?? key}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          </div>
+        </aside>
+
+        <section className="min-w-0 space-y-6">
+          <LivePreview src={previewSrc} isSample={!user} username={user} />
+          <CodeExporter snippets={snippets} disabled={!user} />
+          <VisitorRadar src={visitorUrl(themeInfo.id, supportsLight(themeInfo) ? mode : "dark")} />
+        </section>
+      </main>
+
+      <footer className="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+        Só dados públicos do GitHub · cache de algumas horas · nenhum login, cookie ou rastreamento.
+      </footer>
+    </div>
+  );
+}

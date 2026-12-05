@@ -1,0 +1,12 @@
+# Only GITHUB_TOKEN (or GITHUB_TOKENS) is needed; everything else has a default.
+# In Coolify: set the variable in the app's Environment Variables and the domain in its settings.
+services:
+  studio:
+    build: .
+    restart: unless-stopped
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_TOKENS: ${GITHUB_TOKENS:-}
+      BEHIND_CLOUDFLARE: ${BEHIND_CLOUDFLARE:-false}
+    ports:
+      - "8000:8000"
