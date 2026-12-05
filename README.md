@@ -1,73 +1,277 @@
+<div align="center">
+
 # Git README Studio
 
-Cards em SVG para o README do perfil do GitHub, com temas, gerados a partir dos dados públicos de qualquer usuário.
+**Cards SVG com temas para o README do seu perfil do GitHub. Grátis, sem login, sem token.**
 
-> Status: **etapa 3**: API com os 9 temas + estúdio web, num container só. Falta o deploy.
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brunokobi)
+[![Temas](https://img.shields.io/badge/temas-9-00FF41)](#galeria-de-temas)
+[![GitHub Action](https://img.shields.io/badge/GitHub%20Action-pronta-2088FF?logo=githubactions&logoColor=white)](#opção-c-github-actions-sem-depender-do-servidor)
+[![Docker](https://img.shields.io/badge/Docker-1%20container-2496ED?logo=docker&logoColor=white)](#hospedar-o-seu-próprio-servidor)
+<br/>
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](backend)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?logo=fastapi&logoColor=white)](backend)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](frontend)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](frontend)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](frontend)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)](frontend)
+<br/>
+[![Stars](https://img.shields.io/github/stars/brunokobi/git-readme-studio?style=social)](https://github.com/brunokobi/git-readme-studio/stargazers)
+[![Último commit](https://img.shields.io/github/last-commit/brunokobi/git-readme-studio)](https://github.com/brunokobi/git-readme-studio/commits/main)
 
-## Para quem quer o card no perfil
+<img src="docs/themes/neon_sunset.png" alt="Exemplo do tema neon_sunset" width="720" />
 
-Não precisa de conta, token nem servidor. Abra o estúdio (a página inicial do serviço), digite seu usuário, escolha o tema e clique em **Copiar**. Ou monte o link na mão e cole no `README.md` do seu repositório de perfil (`seu-usuario/seu-usuario`):
+</div>
+
+---
+
+## Sumário
+
+- [Galeria de temas](#galeria-de-temas)
+- [Como colocar no seu perfil](#como-colocar-no-seu-perfil)
+  - [Opção A: pelo estúdio (mais fácil)](#opção-a-pelo-estúdio-mais-fácil)
+  - [Opção B: montando o link na mão](#opção-b-montando-o-link-na-mão)
+  - [Opção C: GitHub Actions (sem depender do servidor)](#opção-c-github-actions-sem-depender-do-servidor)
+- [Hospedar o seu próprio servidor](#hospedar-o-seu-próprio-servidor)
+- [Referência da API](#referência-da-api)
+- [Como funciona](#como-funciona)
+- [Desenvolvimento](#desenvolvimento)
+- [Apoie o projeto](#apoie-o-projeto)
+
+---
+
+## Galeria de temas
+
+Prints gerados com um perfil de exemplo. O nome em código é o valor do parâmetro `theme=`.
+
+### Games e cultura geek
+
+| `matrix_8bit` | `neon_sunset` |
+|:---:|:---:|
+| <img src="docs/themes/matrix_8bit.png" alt="matrix_8bit" width="400" /> | <img src="docs/themes/neon_sunset.png" alt="neon_sunset" width="400" /> |
+| Terminal retro verde, chuva de 0/1, moldura pixelada e assinatura | HUD neon ao pôr do sol: nível de procurado, saldo, radar e arsenal |
+
+| `rpg` | `arcade` |
+|:---:|:---:|
+| <img src="docs/themes/rpg.png" alt="rpg" width="400" /> | <img src="docs/themes/arcade.png" alt="arcade" width="400" /> |
+| Ficha de personagem: classe pela linguagem, nível, XP e atributos | Fliperama: high score, combo pelo streak e ranking dos repositórios |
+
+| `scifi_hud` | `tcg_card` |
+|:---:|:---:|
+| <img src="docs/themes/scifi_hud.png" alt="scifi_hud" width="400" /> | <img src="docs/themes/tcg_card.png" alt="tcg_card" width="400" /> |
+| Visor tático: escudo, casco, arsenal e alvos prioritários | Carta colecionável: raridade, mana, HP e linguagens como ataques |
+
+| `football_manager` | |
+|:---:|:---:|
+| <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | |
+| Relatório de olheiro: OVR, radar hexagonal e campo tático | |
+
+### Corporativo (claro e escuro)
+
+| `fluent` · `mode=light` | `fluent` · `mode=dark` |
+|:---:|:---:|
+| <img src="docs/themes/fluent_light.png" alt="fluent claro" width="400" /> | <img src="docs/themes/fluent_dark.png" alt="fluent escuro" width="400" /> |
+
+| `material` · `mode=light` | `material` · `mode=dark` |
+|:---:|:---:|
+| <img src="docs/themes/material_light.png" alt="material claro" width="400" /> | <img src="docs/themes/material_dark.png" alt="material escuro" width="400" /> |
+
+Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
+
+---
+
+## Como colocar no seu perfil
+
+O card aparece no **repositório especial do seu perfil**: um repositório público com o **mesmo nome do seu usuário** (ex.: `octocat/octocat`). O `README.md` dele é exibido no topo de `github.com/octocat`.
+
+> Ainda não tem? Em [github.com/new](https://github.com/new), crie um repositório com o nome exatamente igual ao seu usuário, marque **Public** e **Add a README file**.
+
+### Opção A: pelo estúdio (mais fácil)
+
+1. Abra o estúdio: **<https://readme.brunokobi.tech>** _(instância pública, em implantação)_.
+2. Digite o seu usuário do GitHub e clique em **Carregar perfil**.
+3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`) e oculte métricas.
+4. Na aba **Markdown**, clique em **Copiar**.
+5. No GitHub, abra `seu-usuario/seu-usuario` → `README.md` → ícone de lápis (**Edit**), cole a linha onde quiser o card e clique em **Commit changes**.
+
+Pronto: o card aparece no seu perfil e se atualiza sozinho (os dados ficam em cache por algumas horas).
+
+<img src="docs/studio.png" alt="Estúdio do Git README Studio" width="820" />
+
+### Opção B: montando o link na mão
+
+Cole no `README.md` do seu perfil, trocando `SEU_USUARIO`:
 
 ```markdown
-![GitHub stats](https://SEU_DOMINIO/api/card?user=SEU_USUARIO&theme=matrix_8bit)
+[![GitHub stats](https://readme.brunokobi.tech/api/card?user=SEU_USUARIO&theme=matrix_8bit)](https://github.com/SEU_USUARIO)
+```
+
+Centralizado, com HTML:
+
+```html
+<p align="center">
+  <a href="https://github.com/SEU_USUARIO">
+    <img src="https://readme.brunokobi.tech/api/card?user=SEU_USUARIO&amp;theme=neon_sunset" alt="GitHub stats" width="800" />
+  </a>
+</p>
 ```
 
 | Parâmetro | Valores | Padrão |
 |---|---|---|
-| `user` | login do GitHub (obrigatório) | |
-| `theme` | jogos: `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `football_manager` · corporativos: `fluent`, `material` | `matrix_8bit` |
-| `mode` | `dark`, `light` (só `fluent` e `material` mudam) | `dark` |
-| `hide` | lista separada por vírgula: `commits,prs,issues,stars,forks,repos,followers,streak,age,languages,top_repos,avatar` | |
-| `custom_title` | assinatura ou título curto (até 24 caracteres), ex.: `BK` | depende do tema |
+| `user` | seu login do GitHub (**obrigatório**) | |
+| `theme` | `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `football_manager`, `fluent`, `material` | `matrix_8bit` |
+| `mode` | `dark` ou `light` (só `fluent` e `material` mudam) | `dark` |
+| `hide` | métricas a ocultar, separadas por vírgula: `commits`, `prs`, `issues`, `stars`, `forks`, `repos`, `followers`, `streak`, `age`, `languages`, `top_repos`, `avatar` | |
+| `custom_title` | título ou assinatura curta (até 24 caracteres) | depende do tema |
+
+Exemplos:
+
+```text
+/api/card?user=octocat&theme=fluent&mode=light
+/api/card?user=octocat&theme=rpg&hide=issues,forks
+/api/card?user=octocat&theme=matrix_8bit&custom_title=BK
+```
 
 Os nomes da especificação original continuam aceitos: `gta_vi` → `neon_sunset`, `ms_fluent` → `fluent`, `google_material` → `material`.
 
-### Sem depender do servidor (GitHub Actions)
+### Opção C: GitHub Actions (sem depender do servidor)
 
-Copie [`examples/update-readme-stats.yml`](examples/update-readme-stats.yml) para `.github/workflows/` do seu repositório de perfil e use `![GitHub stats](./stats.svg)` no README. O workflow roda uma vez por dia com o token automático do GitHub, sem configurar nenhum segredo. Ele conta só a atividade pública.
+O próprio GitHub gera o card uma vez por dia e salva no seu repositório. **Não precisa criar token nem segredo**: o workflow usa o token automático do GitHub. Só a atividade pública é contada.
 
-## Endpoints
+1. No repositório `seu-usuario/seu-usuario`, clique em **Add file → Create new file**.
+2. No nome do arquivo, digite exatamente: `.github/workflows/update-readme-stats.yml`
+3. Cole o conteúdo abaixo (troque o `theme` se quiser) e clique em **Commit changes**:
+
+   ```yaml
+   name: Update README stats
+
+   on:
+     schedule:
+       - cron: "0 6 * * *"   # uma vez por dia
+     workflow_dispatch:
+
+   permissions:
+     contents: write
+
+   jobs:
+     stats:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v4
+         - uses: brunokobi/git-readme-studio@main
+           with:
+             theme: matrix_8bit        # qualquer tema da galeria
+             # mode: light             # fluent / material
+             # hide: issues,forks
+             # custom_title: "BK"
+             out: stats.svg
+         - name: Commit card
+           run: |
+             git config user.name "github-actions[bot]"
+             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+             git add stats.svg
+             git diff --cached --quiet || git commit -m "chore: update stats card"
+             git push
+   ```
+
+4. Vá na aba **Actions**, escolha **Update README stats** e clique em **Run workflow** para gerar o primeiro card agora.
+5. Quando terminar (cerca de 1 minuto), o arquivo `stats.svg` aparece no repositório. Adicione ao `README.md`:
+
+   ```markdown
+   ![GitHub stats](./stats.svg)
+   ```
+
+> Se a Action falhar com erro de permissão no `git push`: **Settings → Actions → General → Workflow permissions → Read and write permissions → Save**.
+
+O estúdio também gera esse YAML já preenchido, na aba **GitHub Actions**.
+
+---
+
+## Hospedar o seu próprio servidor
+
+É **um container só** (estúdio + API), e a única configuração é um token do GitHub.
+
+### 1. Criar o token (2 minutos)
+
+1. Acesse [github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens) → **Generate new token** (fine-grained).
+2. **Token name**: `git-readme-studio`. **Expiration**: a que preferir.
+3. **Repository access**: **Public repositories**.
+4. **Não marque nenhuma permissão.** O token só lê dados públicos, então mesmo vazado não altera nada.
+5. **Generate token** e guarde o valor.
+
+### 2a. Subir no Coolify
+
+1. **+ New → Public Repository** → `https://github.com/brunokobi/git-readme-studio` (ou o seu fork), branch `main`.
+2. **Build Pack**: `Dockerfile` (o da raiz do repositório).
+3. **Ports Exposes**: `8000`.
+4. **Domains**: o seu domínio, ex.: `https://readme.seudominio.com`.
+5. **Environment Variables**:
+
+   | Variável | Valor |
+   |---|---|
+   | `GITHUB_TOKEN` | o token do passo 1 |
+   | `BEHIND_CLOUDFLARE` | `true` se o domínio passa pelo proxy do Cloudflare (nuvem laranja); senão, não precisa |
+
+6. **Deploy**. Quando terminar, `https://seu-dominio/api/health` responde `{"status":"ok", ...}`.
+
+### 2b. Ou com Docker Compose
+
+```bash
+git clone https://github.com/brunokobi/git-readme-studio.git
+cd git-readme-studio
+cp .env.example .env          # coloque o token em GITHUB_TOKEN=
+docker compose up -d --build  # estúdio em http://localhost:8000
+```
+
+### Variáveis de ambiente
+
+| Variável | Padrão | Para que serve |
+|---|---|---|
+| `GITHUB_TOKEN` | | Token usado para ler os dados públicos. |
+| `GITHUB_TOKENS` | | Vários tokens separados por vírgula. As consultas revezam entre eles e pulam o que estiver no limite. |
+| `BEHIND_CLOUDFLARE` | `false` | Lê o IP real do visitante no cabeçalho do Cloudflare. |
+| `CACHE_TTL_SECONDS` | `10800` | Quanto tempo os dados de um usuário ficam em cache (3 h). |
+| `LOOKUP_LIMIT_PER_MINUTE` | `20` | Consultas **novas** ao GitHub por IP e por minuto. O proxy de imagens do GitHub é isento. |
+| `VISITOR_LIMIT_PER_MINUTE` | `30` | Limite do radar de visitante por IP. |
+| `DEFAULT_THEME` | `matrix_8bit` | Tema usado quando `theme` não é informado ou não existe. |
+| `CORS_ORIGINS` | `*` | Origens que podem chamar a API pelo navegador. |
+
+Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 60 consultas por hora por IP do servidor, e os números ficam aproximados.
+
+---
+
+## Referência da API
 
 | Rota | O que faz |
 |---|---|
-| `GET /api/card` | Card do usuário. Em caso de erro (usuário inexistente, limite do GitHub) devolve um SVG de erro no próprio tema, nunca imagem quebrada. |
-| `GET /api/demo?theme=` | Card com um perfil de exemplo, sem chamar o GitHub (galeria do estúdio). |
-| `GET /api/visitor.svg?theme=` | Badge "Radar ativo // visitante de: cidade, UF - país". Só funciona em páginas web: dentro de um README o GitHub busca as imagens pelo proxy dele (camo), então o IP visto é o do GitHub. O IP não é armazenado. |
+| `GET /` | Estúdio web. |
+| `GET /api/card` | Card do usuário. Erros (usuário inexistente, limite do GitHub) viram um SVG de erro no próprio tema, nunca imagem quebrada. |
+| `GET /api/demo?theme=` | Card com um perfil de exemplo, sem chamar o GitHub. |
+| `GET /api/visitor.svg?theme=` | Badge com a cidade aproximada de quem abre a página. |
 | `GET /api/themes` | Lista de temas, modos e métricas ocultáveis. |
 | `GET /api/health` | Status e quantidade de tokens configurados. |
 | `GET /api/docs` | Documentação interativa (OpenAPI). |
 
-## Hospedar (self-hosted / Coolify)
+---
 
-A única configuração é o token do GitHub:
+## Como funciona
 
-1. Crie um token *fine-grained* em <https://github.com/settings/personal-access-tokens> com acesso **Public repositories** e **nenhuma permissão**.
-2. Defina `GITHUB_TOKEN` (no Coolify: *Environment Variables*; localmente: `.env` na raiz, veja `.env.example`).
-3. `docker compose up -d --build` → estúdio em `http://localhost:8000` e API em `/api/...`.
+- **Dados:** API GraphQL v4 do GitHub (commits de todos os anos, streak, linguagens por bytes, top repositórios), com fallback para a REST v3. O avatar vai embutido no SVG em base64.
+- **Cache:** 3 h por usuário no servidor, mais `Cache-Control` de 2 h no card, que o proxy de imagens do GitHub (camo) respeita. Requisições simultâneas para o mesmo usuário fazem uma consulta só.
+- **SVG seguro para o GitHub:** sem `<script>`, `<foreignObject>` ou fontes externas. Todo texto dinâmico passa por escape de XML. Os testes conferem isso em todos os temas.
+- **Radar de visitante:** funciona em páginas web, **não dentro de um README**. O GitHub busca as imagens pelo proxy dele, então o servidor veria o IP do GitHub, nunca o de quem visita o perfil. O IP é consultado num serviço de geolocalização e não é guardado.
 
-A imagem (`Dockerfile` na raiz) compila o estúdio React e o serve junto com a API: é um container só.
-
-Se o domínio passa pelo proxy do Cloudflare, defina também `BEHIND_CLOUDFLARE=true` (senão o radar e o limite por IP veem o IP do Cloudflare em vez do visitante).
-
-Para uso público com muito tráfego, use `GITHUB_TOKENS=tok1,tok2,...`: as consultas revezam entre os tokens e pulam o que estiver no limite.
-
-Sem token o serviço também sobe, mas usa a API REST sem autenticação (60 consultas/hora por IP do servidor) e os números são aproximados: streak e atividade vêm dos eventos públicos dos últimos ~90 dias, e as linguagens são estimadas pelo tamanho dos repositórios.
-
-### Como o serviço se protege no uso público
-
-- Cache de 3 h por usuário (`CACHE_TTL_SECONDS`) e `Cache-Control` de 2 h no card, que o proxy do GitHub respeita.
-- Limite por IP **só para consultas novas** ao GitHub (`LOOKUP_LIMIT_PER_MINUTE`, padrão 20). O proxy do GitHub (`github-camo`) é isento, porque todas as imagens de README chegam pelos poucos IPs dele.
-- Requisições simultâneas para o mesmo usuário fazem uma única consulta ao GitHub.
+---
 
 ## Desenvolvimento
 
 ```bash
-# API
+# API (Python 3.12)
 cd backend
 uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -r requirements-dev.txt
 .venv/bin/python -m pytest -q
 .venv/bin/uvicorn app.main:app --reload          # http://localhost:8000/api/docs
-.venv/bin/python -m app.cli --sample --theme neon_sunset --out /tmp/card.svg
+.venv/bin/python -m app.cli --sample --theme rpg --out /tmp/card.svg
 
 # Estúdio (em outro terminal; o Vite repassa /api para a porta 8000)
 cd frontend
@@ -76,14 +280,13 @@ npm run dev          # http://localhost:5173
 npm run build        # gera frontend/dist
 ```
 
-Variáveis opcionais do estúdio (no build): `VITE_PUBLIC_API_URL` (domínio usado nos códigos copiados; padrão: o próprio domínio da página) e `VITE_ACTION_REPO` (repositório da GitHub Action; padrão `brunokobi/git-readme-studio`).
-
-Estrutura:
+Variáveis opcionais do estúdio, usadas no build: `VITE_PUBLIC_API_URL` (domínio usado nos códigos copiados; padrão: o próprio domínio da página) e `VITE_ACTION_REPO` (repositório da GitHub Action; padrão `brunokobi/git-readme-studio`).
 
 ```text
 Dockerfile             # imagem única: build do estúdio + API
 action.yml             # GitHub Action (modo sem servidor)
 examples/              # workflow pronto para copiar
+docs/                  # prints dos temas e do estúdio
 frontend/src/
 ├── App.tsx            # estúdio: usuário, temas, opções, preview, exportação
 ├── components/        # ThemeSelector, LivePreview, CodeExporter, VisitorRadar
@@ -99,4 +302,14 @@ backend/app/
 └── themes/            # um módulo por tema + base.py com helpers SVG
 ```
 
-Regras dos temas: todo texto dinâmico passa por `esc()`; nada de `<script>`, `<foreignObject>` ou fontes externas; o avatar vai embutido em base64; as animações respeitam `prefers-reduced-motion` (nada fica invisível se a animação for desligada). Os testes em `backend/tests` conferem isso para todos os temas.
+Para criar um tema novo: crie `backend/app/themes/<id>.py` com uma classe que herda `Theme` e implementa `render`, `render_error` e `render_visitor`, e registre a classe em `themes/__init__.py`. Os testes passam a cobrir o tema novo automaticamente.
+
+---
+
+## Apoie o projeto
+
+Se o Git README Studio deixou o seu perfil mais bonito, considere apoiar:
+
+[![Sponsor no GitHub](https://img.shields.io/badge/Sponsor%20no%20GitHub-%E2%9D%A4-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brunokobi)
+
+Também ajuda deixar uma ⭐ no repositório.
