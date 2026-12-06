@@ -38,7 +38,8 @@ STYLE = (
     ".rise{animation:rise 4s ease-in-out infinite alternate both}@keyframes rise{to{transform:translateY(-5px);opacity:.8}}"
     ".flow{animation:flow 2.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-240}}"
     ".flowr{animation:flowr 3.2s linear infinite}@keyframes flowr{to{stroke-dashoffset:240}}"
-    ".zap{animation:zap 1.1s steps(2) infinite}@keyframes zap{50%{opacity:.1}}"
+    ".barshine{animation:barshine 4.5s ease-in-out infinite}"
+    "@keyframes barshine{0%,50%{transform:skewX(-20deg) translateX(0)}100%{transform:skewX(-20deg) translateX(1100px)}}"
     ".shine{animation:shine 2.8s linear infinite}@keyframes shine{from{transform:translateX(0)}to{transform:translateX(560px)}}"
     ".spin{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}"
     "@keyframes spin{to{transform:rotate(360deg)}}"
@@ -179,7 +180,7 @@ def _flame(x: float, y: float, s: float, flip: bool = False, delay: float = 0) -
 
 
 def _neon_bar(w: int, y: float, flip: bool = False) -> str:
-    """Thick violet neon bar with notched tech ends; energy runs along it and sparks crackle on top."""
+    """Thick violet neon bar with notched tech ends and a band of light sweeping along it."""
     k = -1 if flip else 1
     x0, x1 = 26, w - 26
     t = 12  # bar thickness
@@ -188,19 +189,14 @@ def _neon_bar(w: int, y: float, flip: bool = False) -> str:
             f"L{x1 - 18},{yb + k * 4} H{x0 + 18} L{x0},{y + k * 8} Z")
     outline = (f"M{x0 - 8},{y + k * 22} V{y - k * 4} H{x0 + 60} l10,{-k * 8} H{w / 2 - 170} "
                f"M{w / 2 + 170},{y - k * 12} H{x1 - 70} l10,{k * 8} H{x1 + 8} V{y + k * 22}")
-    sparks = "".join(
-        f'<path class="zap" style="animation-delay:{d:.2f}s" d="M{sx},{y + k * 2} l6,{-k * 9} l5,{k * 6} l7,{-k * 12} l6,{k * 10} l8,{-k * 7}" '
-        'fill="none" stroke="#F5D0FE" stroke-width="1.4" filter="url(#vglow)"/>'
-        for sx, d in ((w * .2, 0), (w * .46, .4), (w * .63, .7), (w * .84, .2))
-    )
+    cid = "nbb" if flip else "nbt"
     return (
+        f'<clipPath id="{cid}"><path d="{body}"/></clipPath>'
         f'<path d="{body}" fill="url(#vbar)" filter="url(#vglow)"/>'
         f'<path d="{outline}" fill="none" stroke="#A855F7" stroke-width="2" stroke-opacity=".8" filter="url(#vglow)"/>'
-        f'<line class="{"flowr" if flip else "flow"}" x1="{x0 + 24}" y1="{y + k * t / 2}" x2="{x1 - 24}" y2="{y + k * t / 2}" '
-        'stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="70 50 18 42" filter="url(#vglow)"/>'
-        f'<line class="{"flow" if flip else "flowr"}" x1="{x0 + 24}" y1="{y + k * (t / 2 + 3)}" x2="{x1 - 24}" y2="{y + k * (t / 2 + 3)}" '
-        'stroke="#F0ABFC" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="24 56" stroke-opacity=".9"/>'
-        + sparks
+        # a skewed band of light sweeps along the bar, pauses, and sweeps again (bottom bar a beat later)
+        f'<g clip-path="url(#{cid})"><rect class="barshine" style="animation-delay:{1.2 if flip else 0}s" x="{x0 - 220}" '
+        f'y="{min(y, yb) - 10}" width="140" height="{t + 20}" fill="url(#bsheen)" transform="skewX(-20)"/></g>'
     )
 
 
@@ -236,6 +232,8 @@ def _backdrop(w: int, h: int) -> str:
         '<stop offset="1" stop-color="#4C1D95" stop-opacity="0"/></radialGradient>'
         '<linearGradient id="vbar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6D28D9"/>'
         '<stop offset=".5" stop-color="#C026D3"/><stop offset="1" stop-color="#7C3AED"/></linearGradient>'
+        '<linearGradient id="bsheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+        '<stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
         '<filter id="vglow" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="3.5" result="b"/>'
         '<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
         f'<rect width="{w}" height="{h}" rx="12" fill="{NIGHT}"/>'
