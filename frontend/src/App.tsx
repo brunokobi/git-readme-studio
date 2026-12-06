@@ -101,6 +101,12 @@ export default function App() {
     setUser(name);
   };
 
+  const selectTheme = (id: string) => {
+    setTheme(id);
+    const picked = catalog.themes.find((t) => t.id === id);
+    if (picked?.default_mode === "light" && supportsLight(picked)) setMode("light");
+  };
+
   const toggleHide = (key: string) =>
     setHide((current) => (current.includes(key) ? current.filter((k) => k !== key) : [...current, key]));
 
@@ -176,7 +182,7 @@ export default function App() {
           </form>
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-            <ThemeSelector themes={catalog.themes} selected={themeInfo.id} mode={mode} onSelect={setTheme} />
+            <ThemeSelector themes={catalog.themes} selected={themeInfo.id} mode={mode} onSelect={selectTheme} />
           </div>
 
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">

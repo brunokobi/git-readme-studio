@@ -46,6 +46,7 @@ export const FALLBACK_THEMES: ThemesResponse = {
     { id: "scifi_hud", name: "Sci-Fi Tactical HUD", group: "games", description: "Visor tático de cockpit.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "tcg_card", name: "Trading Card", group: "games", description: "Carta colecionável.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "football_manager", name: "Football Player Card", group: "games", description: "Carta de jogador colecionável.", modes: ["dark"], layouts: ["compact", "full"] },
+    { id: "kawaii_pink", name: "Kawaii Pink", group: "cute", description: "Painel fofo em rosa pastel.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },
     { id: "fluent", name: "Fluent Enterprise", group: "corporate", description: "Estilo Microsoft 365.", modes: ["light", "dark"], layouts: ["compact", "full"] },
     { id: "material", name: "Material Console", group: "corporate", description: "Estilo Google.", modes: ["light", "dark"], layouts: ["compact", "full"] },
   ],

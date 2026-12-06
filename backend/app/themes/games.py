@@ -10,15 +10,17 @@ Every game is pure SVG + CSS keyframes (safe inside a README image) and loops fo
 - football_manager     -> Dribble: a ball runs through every active day, then GOAL!
 - fluent               -> Minesweeper: a click reveals the board in a flood
 - material             -> Breakout: paddle and ball clear the board column by column
+- kawaii_pink          -> Bow Hunt: a magic wand unwraps the board, revealing bows, hearts and stars
 
 With prefers-reduced-motion every game rests on a readable, fully revealed board.
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
-from ..i18n import fit, pick, text_units
+from ..i18n import fit, pick, text_units, weekday_name
 from ..models import UserStats
 from .base import MONO, RenderOptions, esc, fmt_int, svg_document
 from .snake import SnakePalette, _grid, hud, legend, palette_for, plan_path, render_snake
@@ -45,6 +47,8 @@ TEXT: dict[str, dict[str, object]] = {
                              "empty": "Kick-off pending. Push some commits!"},
         "fluent": {"name": "Minesweeper", "right": None, "first": "{n} active days", "empty": "Nothing to sweep yet."},
         "material": {"name": "Breakout", "right": None, "first": "{n} bricks", "empty": "No bricks to break yet."},
+        "kawaii_pink": {"name": "Bow Hunt", "right": None, "first": "{n} stickers found",
+                        "empty": "No stickers yet. Push some commits!"},
         "goal": "GOAL!",
         "svg_title": "{game} over @{user}'s contributions",
         "desc": "{game}: {n} contributions, {a} active days",
@@ -64,6 +68,8 @@ TEXT: dict[str, dict[str, object]] = {
                    "empty": "Nenhuma casa para abrir ainda."},
         "material": {"name": "Quebra-Blocos", "right": None, "first": "{n} blocos",
                      "empty": "Nenhum bloco para quebrar ainda."},
+        "kawaii_pink": {"name": "Caça aos Laços", "right": None, "first": "{n} adesivos encontrados",
+                        "empty": "Nenhum adesivo ainda. Manda uns commits!"},
         "goal": "GOL!",
         "svg_title": "{game} nas contribuições de @{user}",
         "desc": "{game}: {n} contribuições, {a} dias ativos",
@@ -82,6 +88,8 @@ TEXT: dict[str, dict[str, object]] = {
         "fluent": {"name": "Minesweeper", "right": None, "first": "{n} aktive Tage", "empty": "Noch nichts zu räumen."},
         "material": {"name": "Breakout", "right": None, "first": "{n} Steine",
                      "empty": "Noch keine Steine zum Zerschlagen."},
+        "kawaii_pink": {"name": "Schleifenjagd", "right": None, "first": "{n} Sticker gefunden",
+                        "empty": "Noch keine Sticker. Pushe ein paar Commits!"},
         "goal": "TOR!",
         "svg_title": "{game} mit den Beiträgen von @{user}",
         "desc": "{game}: {n} Beiträge, {a} aktive Tage",
@@ -101,6 +109,8 @@ TEXT: dict[str, dict[str, object]] = {
                    "empty": "अभी साफ़ करने को कुछ नहीं।"},
         "material": {"name": "ब्रेकआउट", "right": None, "first": "{n} ईंटें",
                      "empty": "अभी तोड़ने को कोई ईंट नहीं।"},
+        "kawaii_pink": {"name": "रिबन की खोज", "right": None, "first": "{n} स्टिकर मिले",
+                        "empty": "अभी कोई स्टिकर नहीं। कुछ कमिट पुश करें!"},
         "goal": "गोल!",
         "svg_title": "@{user} के योगदान पर {game}",
         "desc": "{game}: {n} योगदान, {a} सक्रिय दिन",
@@ -117,6 +127,8 @@ TEXT: dict[str, dict[str, object]] = {
                              "empty": "等待开球，快去推送提交吧！"},
         "fluent": {"name": "扫雷", "right": None, "first": "{n} 个活跃日", "empty": "还没有可扫的格子。"},
         "material": {"name": "打砖块", "right": None, "first": "{n} 块砖", "empty": "还没有可打的砖块。"},
+        "kawaii_pink": {"name": "寻找蝴蝶结", "right": None, "first": "找到 {n} 张贴纸",
+                        "empty": "还没有贴纸，快去推送提交吧！"},
         "goal": "进球！",
         "svg_title": "@{user} 的贡献 · {game}",
         "desc": "{game}：{n} 次贡献，{a} 个活跃日",
@@ -134,6 +146,8 @@ TEXT: dict[str, dict[str, object]] = {
                              "empty": "キックオフ待ち。コミットをプッシュしよう！"},
         "fluent": {"name": "マインスイーパ", "right": None, "first": "活動日 {n} 日", "empty": "まだ開けるマスがない。"},
         "material": {"name": "ブロック崩し", "right": None, "first": "ブロック {n} 個", "empty": "まだ崩すブロックがない。"},
+        "kawaii_pink": {"name": "リボンさがし", "right": None, "first": "シール {n} 枚ゲット",
+                        "empty": "まだシールがないよ。コミットをプッシュしよう！"},
         "goal": "ゴール！",
         "svg_title": "@{user} のコントリビューションで{game}",
         "desc": "{game}：{n} 件の貢献、活動日 {a} 日",
@@ -371,25 +385,62 @@ def _night_drive(stats: UserStats, opts: RenderOptions) -> str:
 # --------------------------------------------------------------------------- Treasure Hunt (rpg)
 
 
+def _rpg_frame(b: Board, h: float, cp: Copy) -> list[str]:
+    """Treasure Hunt only: the rpg menu window (blue gradient, silver border, gold corners) with its texts."""
+    from .rpg import CREAM, DEFS as RPG_DEFS, _shadow_text, _window
+
+    title = fit(cp.title.upper(), 22)
+    right = fit(cp.right, 40)
+    room = W - 2 * MARGIN - 20 - text_units(title) * 10 - text_units(right) * 7 - 40
+    user = fit(b.stats.username, max(6, min(24, int(room / 8.6))))
+    font = esc(b.pal.font)
+    return [
+        RPG_DEFS, _window(W, h, scale=0.8),
+        f'<g font-family="{font}">',
+        f'<text x="{MARGIN + 11.5}" y="{37.5}" font-size="17" font-weight="700" fill="#060A24" fill-opacity=".75">'
+        f'{esc(title)} // @{esc(user)}</text>'
+        f'<text x="{MARGIN + 10}" y="36" font-size="17" font-weight="700" fill="#FFFFFF">{esc(title)} '
+        f'<tspan fill="{CREAM}" font-weight="400">// @{esc(user)}</tspan></text>',
+        _shadow_text(W - MARGIN - 10, 36, right, 'text-anchor="end" font-size="13"', CREAM),
+        _shadow_text(MARGIN + 10, h - 22, fit(cp.footer, 100), 'font-size="12" font-style="italic"', CREAM),
+        "</g>",
+    ]
+
+
 def _treasure_hunt(stats: UserStats, opts: RenderOptions) -> str:
+    from dataclasses import replace
+
+    from .rpg import SERIF as RPG_SERIF
+
     b = _board(stats, "rpg", opts)
-    h = b.y0 + b.grid_h + 54
+    # menu-window palette: navy flagstones on the blue window, white/cream serif text
+    b.pal = replace(b.pal, bg="#1B3283", border="#F4F7FF", text="#FFFFFF", sub="#F4ECD2", empty="#13235E",
+                    font=RPG_SERIF)
+    h = b.y0 + b.grid_h + 58
     gold_total = sum(n for _, _, n in b.cells)
     cp = _copy(stats, "rpg", opts, len(b.active), gold_total, len(b.active))
-    parts = _frame(b, h, cp, opts.lang, legend_on=False)
+    parts = _rpg_frame(b, h, cp)
     # stone floor
     parts.append("".join(
-        f'<rect x="{b.x(c)}" y="{b.y(r)}" width="{b.cell}" height="{b.cell}" rx="1" fill="{b.pal.empty}" stroke="#000" stroke-opacity=".35"/>'
+        f'<rect x="{b.x(c)}" y="{b.y(r)}" width="{b.cell}" height="{b.cell}" rx="1.5" fill="{b.pal.empty}" '
+        f'stroke="#6F80B8" stroke-opacity=".25"/>'
         for c, r, _ in b.cells
     ))
     if not b.active:
-        return _empty(b, h, parts, cp)
+        message = cp.empty
+        tw = text_units(message) * 7.1 * (1.12 if cp.lang == "hi" else 1) + 36
+        cy = b.y0 + b.grid_h / 2
+        parts.append(f'<rect x="{W / 2 - tw / 2:g}" y="{cy - 20:g}" width="{tw:g}" height="30" rx="4" fill="#0B1440" '
+                     f'fill-opacity=".92" stroke="#C9D3EE" stroke-width="1.2"/>'
+                     f'<text x="{W / 2}" y="{cy}" text-anchor="middle" font-family="{esc(b.pal.font)}" font-size="14" '
+                     f'font-style="italic" fill="{b.pal.sub}">{esc(message)}</text>')
+        return svg_document(W, round(h), "".join(parts), style="", title=cp.svg_title, desc=cp.desc)
     points, eaten = plan_path(set(b.level_of), (-2, 0))
     steps = points[-1][0] + 6
     step_time = max(0.04, min(0.11, 70 / steps))
     duration = steps * step_time
     cls_of, css = _vanish({k: v / steps * 100 for k, v in eaten.items()}, "g", duration)
-    loot = ("#B87333", "#C0C0C0", "#D4AF37", "#EF4444")  # copper, silver, gold, ruby
+    loot = ("#C98A4B", "#E3E8F4", "#F2CC55", "#E5484D")  # copper, silver, gold, ruby
     half = b.cell / 2
     items = []
     for (c, r), level in b.level_of.items():
@@ -397,19 +448,19 @@ def _treasure_hunt(stats: UserStats, opts: RenderOptions) -> str:
         if level == 3:  # gem
             s = b.cell * 0.45
             items.append(f'<polygon class="{cls_of[(c, r)]}" points="{cx:g},{cy - s:g} {cx + s:g},{cy:g} {cx:g},{cy + s:g} {cx - s:g},{cy:g}" '
-                         f'fill="{loot[3]}" stroke="#FCA5A5" stroke-width="1"/>')
+                         f'fill="{loot[3]}" stroke="#FFD1D1" stroke-width="1"/>')
         else:
             items.append(f'<circle class="{cls_of[(c, r)]}" cx="{cx:g}" cy="{cy:g}" r="{b.cell * (0.28 + 0.06 * level):.1f}" '
-                         f'fill="{loot[level]}" stroke="#000" stroke-opacity=".4"/>')
+                         f'fill="{loot[level]}" stroke="#060A24" stroke-opacity=".5"/>')
     parts.append("".join(items))
     s = b.cell
     hero = (
         f'<g class="hero" transform="translate({b.x(-2):g},{b.y(0):g})">'
-        f'<rect x="{s * 0.2:.1f}" y="{s * 0.45:.1f}" width="{s * 0.6:.1f}" height="{s * 0.5:.1f}" rx="1" fill="#3B82F6"/>'
-        f'<circle cx="{s * 0.5:.1f}" cy="{s * 0.3:.1f}" r="{s * 0.24:.1f}" fill="#E8DCC0"/>'
-        f'<rect x="{s * 0.24:.1f}" y="{s * 0.04:.1f}" width="{s * 0.52:.1f}" height="{s * 0.16:.1f}" fill="#A8A29E"/>'
-        f'<rect x="{s * 0.86:.1f}" y="{s * 0.05:.1f}" width="{s * 0.1:.1f}" height="{s * 0.7:.1f}" fill="#E5E7EB"/>'
-        f'<rect x="{s * 0.76:.1f}" y="{s * 0.6:.1f}" width="{s * 0.3:.1f}" height="{s * 0.08:.1f}" fill="#D4AF37"/></g>'
+        f'<rect x="{s * 0.2:.1f}" y="{s * 0.45:.1f}" width="{s * 0.6:.1f}" height="{s * 0.5:.1f}" rx="1" fill="#B23A48"/>'
+        f'<circle cx="{s * 0.5:.1f}" cy="{s * 0.3:.1f}" r="{s * 0.24:.1f}" fill="#F1C9A0"/>'
+        f'<rect x="{s * 0.24:.1f}" y="{s * 0.04:.1f}" width="{s * 0.52:.1f}" height="{s * 0.16:.1f}" fill="#2E8B74"/>'
+        f'<rect x="{s * 0.86:.1f}" y="{s * 0.05:.1f}" width="{s * 0.1:.1f}" height="{s * 0.7:.1f}" fill="#F4F7FF"/>'
+        f'<rect x="{s * 0.76:.1f}" y="{s * 0.6:.1f}" width="{s * 0.3:.1f}" height="{s * 0.08:.1f}" fill="#F2CC55"/></g>'
     )
     parts.append(hero)
     css += _sprite_frames(b, points, steps, "walk")
@@ -637,6 +688,121 @@ def _breakout(stats: UserStats, opts: RenderOptions) -> str:
     return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
+# --------------------------------------------------------------------------- Bow Hunt (kawaii_pink)
+
+# sticker colors (pastel candy shop); the sticker kind comes from the day's level
+STICKERS = ("#FF8FC2", "#B89CFF", "#7FD8C0", "#8EC5FF", "#FFD36E", "#FF6FA8")
+
+
+def _bow_hunt(stats: UserStats, opts: RenderOptions) -> str:
+    from .kawaii_pink import DARK, LIGHT, pearl_frame, symbols
+
+    b = _board(stats, "kawaii_pink", opts, lead_cells=0)
+    light = opts.mode == "light"
+    kp = LIGHT if light else DARK
+    band_y = b.y0 + b.grid_h + 16
+    band_h = 86 if b.active else 0
+    h = band_y + band_h + (44 if b.active else 38)
+    cp = _copy(stats, "kawaii_pink", opts, len(b.active), b.total, len(b.active))
+    deco = (f"<defs>{symbols(kp)}</defs>"
+            + pearl_frame(9, 9, W - 18, h - 18, 12, 3.2, 1.4))
+    parts = _frame(b, h, cp, opts.lang, legend_on=False, extra_bg=deco)
+    tiles = ("#FFF4F8", "#FFE4EF") if light else ("#3A1534", "#4A1B42")
+    parts.append("".join(
+        f'<rect x="{b.x(c)}" y="{b.y(r)}" width="{b.cell}" height="{b.cell}" rx="2" fill="{tiles[(c + r) % 2]}"/>'
+        for c, r, _ in b.cells
+    ))
+    if not b.cells or not b.active:
+        return _empty(b, h, parts, cp)
+    # stickers: star (level 0), heart (1), big heart (2), bow (3)
+    half = b.cell / 2
+    stickers = []
+    counts = {"ks": 0, "kh": 0, "kb": 0}
+    for (c, r), level in b.level_of.items():
+        sym, scale = (("ks", 0.9), ("kh", 0.85), ("kh", 1.05), ("kb", 1.15))[level]
+        counts[sym] += 1
+        size = b.cell * scale
+        color = STICKERS[(c * 7 + r * 3) % len(STICKERS)]
+        stickers.append(f'<use href="#{sym}" x="{b.x(c) + half - size / 2:.1f}" y="{b.y(r) + half - size / 2:.1f}" '
+                        f'width="{size:.1f}" height="{size:.1f}" color="{color}"/>')
+    parts.append("".join(stickers))
+    # wrapping-paper covers unwrap in a wave from the wand's first tap
+    tap = max(b.level_of, key=lambda k: (b.level_of[k], -k[0]))
+    dist = {(c, r): math.hypot(c - tap[0], (r - tap[1]) * 1.4) for c, r, _ in b.cells}
+    far = max(dist.values()) or 1
+    duration = max(8.0, min(15.0, far * 0.2 + 5))
+    cls_of, css = _appear({k: 8 + d / far * 58 for k, d in dist.items()}, "w", duration)
+    cover = ("#FFB3D1", "#FF9CC6") if light else ("#8A3A76", "#7A3168")
+    parts.append("".join(
+        f'<g class="{cls_of[(c, r)]}" opacity="0"><rect x="{b.x(c)}" y="{b.y(r)}" width="{b.cell}" height="{b.cell}" rx="2" '
+        f'fill="{cover[(c + r) % 2]}"/><circle cx="{b.x(c) + b.cell * 0.3:.1f}" cy="{b.y(r) + b.cell * 0.3:.1f}" '
+        f'r="{max(0.8, b.cell * 0.09):.1f}" fill="#FFFFFF" fill-opacity=".8"/></g>'
+        for c, r, _ in b.cells
+    ))
+    # magic wand (star tip) resting next to the first tap, with a sparkle ping
+    tx_, ty_ = b.x(tap[0]) + half, b.y(tap[1]) + half
+    s = min(22.0, max(14.0, b.cell * 1.3))
+    dy = -1 if tap[1] >= 3 else 1  # handle points away from the nearest edge (header or sticker tally)
+    parts.append(
+        f'<circle class="ping" cx="{tx_:g}" cy="{ty_:g}" r="{s * 0.5:.1f}" fill="none" stroke="{kp.accent}" stroke-width="2" opacity="0"/>'
+        f'<g class="wand"><line x1="{tx_ + s * 0.35:.1f}" y1="{ty_ + dy * s * 0.35:.1f}" x2="{tx_ + s * 1.5:.1f}" y2="{ty_ + dy * s * 1.5:.1f}" '
+        f'stroke="{kp.lilac}" stroke-width="{max(2.0, s * 0.14):.1f}" stroke-linecap="round"/>'
+        f'<use href="#ks" x="{tx_ - s * 0.55:.1f}" y="{ty_ - s * 0.55:.1f}" width="{s * 1.1:.1f}" height="{s * 1.1:.1f}" color="{kp.gold}"/>'
+        f'<use href="#kh" x="{tx_ + s * 1.25:.1f}" y="{ty_ + dy * s * 1.5 - s * 0.25:.1f}" width="{s * 0.5:.1f}" height="{s * 0.5:.1f}" '
+        f'color="{kp.accent}"/></g>'
+    )
+    css += (FADE + f".ping{{transform-box:fill-box;transform-origin:center;animation:ping {duration:.2f}s ease-out infinite both}}"
+            "@keyframes ping{0%,6%{opacity:0;transform:scale(.4)}7%{opacity:1;transform:scale(.4)}16%,100%{opacity:0;transform:scale(2.6)}}"
+            ".wand{transform-box:fill-box;transform-origin:20% 20%;animation:wand 2.4s ease-in-out infinite}"
+            "@keyframes wand{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}"
+            ".tw{transform-box:fill-box;transform-origin:center;animation:tw 2.4s ease-in-out infinite}"
+            "@keyframes tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.6)}}"
+            ".up{transform-box:fill-box;transform-origin:bottom;animation:up .9s ease-out both}"
+            "@keyframes up{from{transform:scaleY(0)}to{transform:scaleY(1)}}")
+    font = esc(b.pal.font)
+    # sticker tally (left) ------------------------------------------------------
+    band = [f'<rect x="{MARGIN}" y="{band_y:g}" width="{W - 2 * MARGIN}" height="{band_h}" rx="14" '
+            f'fill="{kp.card_top if light else kp.band}" stroke="{kp.stroke}" stroke-dasharray="1.2 3.2" stroke-linecap="round"/>']
+    tally = [("kb", counts["kb"], kp.accent), ("kh", counts["kh"], STICKERS[1]), ("ks", counts["ks"], kp.gold)]
+    for i, (sym, n, color) in enumerate(tally):
+        cx = MARGIN + 46 + i * 92
+        cy = band_y + band_h / 2 - 6
+        band.append(f'<use class="tw" style="animation-delay:{i * .6:.1f}s" href="#{sym}" x="{cx - 17}" y="{cy - 17:g}" '
+                    f'width="34" height="34" color="{color}"/>'
+                    f'<text x="{cx + 22}" y="{cy + 6:g}" font-family="{font}" font-size="16" font-weight="800" '
+                    f'fill="{b.pal.text}">×{esc(fmt_int(n))}</text>')
+    # ice-cream weekday cones (right): totals from the calendar, Monday first ---------
+    totals = (list(stats.weekday_totals) + [0] * 7)[:7]
+    if not any(totals):  # older payloads: rebuild from the calendar (rows are Sunday..Saturday)
+        totals = [0] * 7
+        for _, r, n in b.cells:
+            totals[(r + 6) % 7] += n
+    peak_i = max(range(7), key=lambda d: totals[d])
+    peak = totals[peak_i] or 1
+    left = W / 2 + 20
+    slot = (W - MARGIN - 14 - left) / 7
+    base = band_y + band_h - 22
+    for d, value in enumerate(totals):
+        cx = left + slot * (d + 0.5)
+        bh = max(4.0, 38 * value / peak) if value else 0
+        is_peak = d == peak_i and value > 0
+        if bh:
+            band.append(
+                f'<rect class="up" style="animation-delay:{d * .08:.2f}s" x="{cx - 6:.1f}" y="{base - bh:.1f}" width="12" '
+                f'height="{bh:.1f}" rx="6" fill="url(#kgCandy)" stroke="{kp.accent if is_peak else kp.stroke}"/>'
+                f'<use href="#kice" x="{cx - 10:.1f}" y="{base - bh - 18:.1f}" width="20" height="20" '
+                f'color="{kp.accent if is_peak else kp.scoops[d % 4]}"/>'
+            )
+        band.append(f'<text x="{cx:.1f}" y="{base + 15:.1f}" text-anchor="middle" font-family="{font}" font-size="10.5" '
+                    f'font-weight="{800 if is_peak else 600}" fill="{kp.accent if is_peak else b.pal.sub}">'
+                    f'{esc(fit(weekday_name(d, opts.lang), 6))}</text>')
+    a, c2 = kp.candy
+    band.insert(0, f'<defs><pattern id="kgCandy" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+                   f'<rect width="7" height="7" fill="{a}"/><rect width="3" height="7" fill="{c2}" fill-opacity=".85"/></pattern></defs>')
+    parts.append("".join(band))
+    return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
+
+
 # --------------------------------------------------------------------------- dispatch
 
 GAMES = {
@@ -647,6 +813,7 @@ GAMES = {
     "football_manager": ("Dribble", _dribble),
     "fluent": ("Minesweeper", _minesweeper),
     "material": ("Breakout", _breakout),
+    "kawaii_pink": ("Bow Hunt", _bow_hunt),
 }
 
 

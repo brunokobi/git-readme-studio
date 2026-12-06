@@ -83,6 +83,7 @@ def hud(lang: str) -> dict[str, str]:
     return pick(TEXT, lang)
 
 SERIF = "'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif"
+CUTE = "'Nunito','Quicksand','Varela Round','Trebuchet MS'," + SANS  # same stack as themes/kawaii_pink.py
 
 MARGIN = 34
 MAX_STEP = 26  # short calendars (REST fallback, ~13 weeks) get bigger cells instead of a narrow strip
@@ -125,6 +126,10 @@ PALETTES: dict[tuple[str, str], SnakePalette] = {
                                        ("#1E3A5F", "#2B5797", "#4285F4", "#8AB4F8"), "#EA4335", "#FBBC05"),
     ("material", "light"): SnakePalette("#FFFFFF", "#DADCE0", "#202124", "#5F6368", "#F1F3F4",
                                         ("#D2E3FC", "#8AB4F8", "#4285F4", "#1A73E8"), "#EA4335", "#34A853"),
+    ("kawaii_pink", "light"): SnakePalette("#FFF0F6", "#F5B0CD", "#7A2950", "#B05A88", "#FFE1EE",
+                                           ("#FFC4DC", "#FF96C2", "#FF5FA2", "#E7337F"), "#FF4F98", "#A77BE0", CUTE),
+    ("kawaii_pink", "dark"): SnakePalette("#2A0F26", "#80406F", "#FFE3F0", "#E3A8C8", "#41183A",
+                                          ("#74305F", "#A93F84", "#E35A9F", "#FF8FC7"), "#FF7DB8", "#C9A2FF", CUTE),
 }
 
 

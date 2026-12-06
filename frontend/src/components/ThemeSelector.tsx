@@ -9,7 +9,7 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-const GROUPS: ThemeGroup[] = ["games", "corporate"];
+const GROUPS: ThemeGroup[] = ["games", "cute", "corporate"];
 
 export default function ThemeSelector({ themes, selected, mode, onSelect }: Props) {
   const { t, lang } = useI18n();

@@ -45,9 +45,11 @@ class RenderOptions:
 class Theme(ABC):
     id: ClassVar[str]
     name: ClassVar[str]
-    group: ClassVar[Literal["games", "corporate"]]
+    group: ClassVar[Literal["games", "corporate", "cute"]]
     description: ClassVar[str]
     modes: ClassVar[tuple[str, ...]] = ("dark",)
+    # Mode the studio switches to when the theme is picked (pastel themes look best in light).
+    default_mode: ClassVar[str] = "dark"
     # "full" = taller card with more stats; themes that don't offer it ignore the option.
     layouts: ClassVar[tuple[str, ...]] = ("compact",)
 
@@ -62,7 +64,8 @@ class Theme(ABC):
 
     def info(self) -> dict:
         return {"id": self.id, "name": self.name, "group": self.group,
-                "description": self.description, "modes": list(self.modes), "layouts": list(self.layouts)}
+                "description": self.description, "modes": list(self.modes), "layouts": list(self.layouts),
+                "default_mode": self.default_mode}
 
 
 # --------------------------------------------------------------------------- text

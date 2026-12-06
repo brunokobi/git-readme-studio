@@ -3,6 +3,7 @@ from ..i18n import normalize_lang
 from .base import HIDEABLE, RenderOptions, Theme
 from .fluent import FluentTheme
 from .football_manager import FootballManagerTheme
+from .kawaii_pink import KawaiiPinkTheme
 from .material import MaterialTheme
 from .matrix_8bit import Matrix8BitTheme
 from .neon_sunset import NeonSunsetTheme
@@ -14,7 +15,7 @@ THEMES: dict[str, Theme] = {
     theme.id: theme
     for theme in (
         Matrix8BitTheme(), NeonSunsetTheme(), RpgTheme(), ArcadeTheme(), SciFiHudTheme(),
-        TcgCardTheme(), FootballManagerTheme(), FluentTheme(), MaterialTheme(),
+        TcgCardTheme(), FootballManagerTheme(), FluentTheme(), MaterialTheme(), KawaiiPinkTheme(),
     )
 }
 

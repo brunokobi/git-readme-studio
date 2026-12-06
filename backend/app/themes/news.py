@@ -30,7 +30,8 @@ TEXT: dict[str, dict[str, object]] = {
     "en": {
         "titles": {"neon_sunset": "AI NEWS // LIVE", "rpg": "Guild Board · News of the Realm",
                    "arcade": "AI NEWS HIGH SCORES", "scifi_hud": "INCOMING TRANSMISSIONS", "tcg_card": "News Grimoire",
-                   "football_manager": "BREAKING NEWS", "fluent": "AI news feed", "material": "AI News"},
+                   "football_manager": "BREAKING NEWS", "fluent": "AI news feed", "material": "AI News",
+                   "kawaii_pink": "Sweet AI News"},
         "subtitle": "Top {n} in AI right now", "updated": "updated {ago}", "live": "LIVE",
         "levels": {"URGENTE": "URGENT", "DESTAQUE": "FEATURED", "RELEVANTE": "RELEVANT"},
         "rarity": {"URGENTE": "LEGENDARY", "DESTAQUE": "EPIC", "RELEVANTE": "RARE"},
@@ -43,7 +44,8 @@ TEXT: dict[str, dict[str, object]] = {
         "titles": {"neon_sunset": "NOTÍCIAS DE IA // AO VIVO", "rpg": "Pregão da Guilda · Notícias do Reino",
                    "arcade": "RANKING DE NOTÍCIAS DE IA", "scifi_hud": "TRANSMISSÕES RECEBIDAS",
                    "tcg_card": "Grimório de Notícias", "football_manager": "PLANTÃO DE NOTÍCIAS",
-                   "fluent": "Feed de notícias de IA", "material": "Notícias de IA"},
+                   "fluent": "Feed de notícias de IA", "material": "Notícias de IA",
+                   "kawaii_pink": "Notícias fofas de IA"},
         "subtitle": "Top {n} do momento em IA", "updated": "atualizado {ago}", "live": "AO VIVO",
         "levels": {"URGENTE": "URGENTE", "DESTAQUE": "DESTAQUE", "RELEVANTE": "RELEVANTE"},
         "rarity": {"URGENTE": "LENDÁRIA", "DESTAQUE": "ÉPICA", "RELEVANTE": "RARA"},
@@ -56,7 +58,8 @@ TEXT: dict[str, dict[str, object]] = {
         "titles": {"neon_sunset": "KI-NEWS // LIVE", "rpg": "Gildenbrett · Kunde aus dem Reich",
                    "arcade": "KI-NEWS-HIGHSCORES", "scifi_hud": "EINGEHENDE ÜBERTRAGUNGEN",
                    "tcg_card": "Nachrichten-Grimoire", "football_manager": "EILMELDUNGEN",
-                   "fluent": "KI-Newsfeed", "material": "KI-News"},
+                   "fluent": "KI-Newsfeed", "material": "KI-News",
+                   "kawaii_pink": "Süße KI-News"},
         "subtitle": "Die Top {n} der KI gerade jetzt", "updated": "aktualisiert {ago}", "live": "LIVE",
         "levels": {"URGENTE": "DRINGEND", "DESTAQUE": "IM FOKUS", "RELEVANTE": "RELEVANT"},
         "rarity": {"URGENTE": "LEGENDÄR", "DESTAQUE": "EPISCH", "RELEVANTE": "SELTEN"},
@@ -68,7 +71,8 @@ TEXT: dict[str, dict[str, object]] = {
     "hi": {
         "titles": {"neon_sunset": "AI न्यूज़ // लाइव", "rpg": "गिल्ड का ऐलान · राज्य के समाचार",
                    "arcade": "AI न्यूज़ हाई स्कोर", "scifi_hud": "आने वाले संदेश", "tcg_card": "समाचारों की जादुई किताब",
-                   "football_manager": "ब्रेकिंग न्यूज़", "fluent": "AI समाचार फ़ीड", "material": "AI समाचार"},
+                   "football_manager": "ब्रेकिंग न्यूज़", "fluent": "AI समाचार फ़ीड", "material": "AI समाचार",
+                   "kawaii_pink": "प्यारी AI ख़बरें"},
         "subtitle": "AI में अभी के टॉप {n}", "updated": "अपडेट {ago}", "live": "लाइव",
         "levels": {"URGENTE": "तत्काल", "DESTAQUE": "ख़ास", "RELEVANTE": "प्रासंगिक"},
         "rarity": {"URGENTE": "लेजेंडरी", "DESTAQUE": "एपिक", "RELEVANTE": "रेयर"},
@@ -80,7 +84,8 @@ TEXT: dict[str, dict[str, object]] = {
     "zh": {
         "titles": {"neon_sunset": "AI 新闻 // 直播", "rpg": "公会布告 · 王国快讯", "arcade": "AI 新闻排行榜",
                    "scifi_hud": "接收传输中", "tcg_card": "新闻魔导书", "football_manager": "突发新闻",
-                   "fluent": "AI 新闻动态", "material": "AI 新闻"},
+                   "fluent": "AI 新闻动态", "material": "AI 新闻",
+                   "kawaii_pink": "甜甜的 AI 新闻"},
         "subtitle": "AI 当下热门 Top {n}", "updated": "{ago}更新", "live": "直播",
         "levels": {"URGENTE": "紧急", "DESTAQUE": "焦点", "RELEVANTE": "相关"},
         "rarity": {"URGENTE": "传说", "DESTAQUE": "史诗", "RELEVANTE": "稀有"},
@@ -91,7 +96,8 @@ TEXT: dict[str, dict[str, object]] = {
     "ja": {
         "titles": {"neon_sunset": "AIニュース // ライブ", "rpg": "ギルド掲示板 · 王国の知らせ",
                    "arcade": "AIニュース ハイスコア", "scifi_hud": "通信受信中", "tcg_card": "ニュースの魔導書",
-                   "football_manager": "速報", "fluent": "AIニュースフィード", "material": "AIニュース"},
+                   "football_manager": "速報", "fluent": "AIニュースフィード", "material": "AIニュース",
+                   "kawaii_pink": "ゆめかわ AIニュース"},
         "subtitle": "いまのAIトップ{n}", "updated": "{ago}更新", "live": "ライブ",
         "levels": {"URGENTE": "緊急", "DESTAQUE": "注目", "RELEVANTE": "関連"},
         "rarity": {"URGENTE": "レジェンド", "DESTAQUE": "エピック", "RELEVANTE": "レア"},
@@ -156,6 +162,33 @@ def _app_bar(h: int, st: BadgeStyle) -> str:
     return f'<rect x="1" y="1" width="{W - 2}" height="5" rx="2" fill="{st.accent}"/>'
 
 
+def _lace(h: int, st: BadgeStyle) -> str:
+    """Parchment sheet with a lace scallop edge on top and pearls on the corners (kawaii_pink)."""
+    from .kawaii_pink import DARK, LIGHT, symbols
+
+    dark = st.bg.upper() == DARK.bg_top.upper()
+    pal = DARK if dark else LIGHT
+    paper, edge, lace = ("#3A1733", "#8A4A7A", "#5A2450") if dark else ("#FBF1DF", "#E2C08F", "#FFFFFF")
+    x0, y0, w, hh = 12, 14, W - 24, h - 26
+    scallops = "".join(f"M{x},{y0 + 2} a7,7 0 0 1 14,0" for x in range(x0 + 6, x0 + w - 18, 14))
+    holes = "".join(f'<circle cx="{x + 7}" cy="{y0 - 1.5}" r="1.5"/>' for x in range(x0 + 6, x0 + w - 18, 14))
+    frame = ("#4A1B40", "#FF7DB8") if dark else ("#FFD3E5", "#FF8FC2")
+    pearls = "".join(f'<circle cx="{x}" cy="{y}" r="4.5" fill="url(#kpPearl)"/>'
+                     for x, y in ((x0, y0), (x0 + w, y0), (x0, y0 + hh), (x0 + w, y0 + hh)))
+    waves = "".join(
+        f'<path d="M{W - 150 + i * 22},{h - 12} a11,11 0 0 1 22,0" fill="none" stroke="{edge}" stroke-opacity=".35"/>'
+        for i in range(6)
+    )
+    return (f"<defs>{symbols(pal)}</defs>"
+            f'<rect x="2" y="2" width="{W - 4}" height="{h - 4}" rx="17" fill="{frame[0]}"/>'
+            f'<path d="{scallops}Z" fill="{lace}" stroke="{frame[1]}" stroke-width="1"/>'
+            f'<g fill="{frame[1]}" fill-opacity=".7">{holes}</g>'
+            f'<rect x="{x0}" y="{y0}" width="{w}" height="{hh}" rx="8" fill="{paper}" stroke="{edge}" stroke-width="1.5"/>'
+            f'<rect x="{x0 + 5}" y="{y0 + 10}" width="{w - 10}" height="{hh - 15}" rx="5" fill="none" stroke="{edge}" '
+            'stroke-opacity=".45" stroke-dasharray="4 3"/>'
+            f'{waves}{pearls}')
+
+
 def _initial(i: int, item: NewsItem, tx: dict) -> str:
     return (item.source.strip()[:1] or "?").upper()
 
@@ -171,6 +204,7 @@ SKINS: dict[str, Skin] = {
     "football_manager": Skin("", lambda i, it, tx: str(i + 1), _pitch),
     "fluent": Skin("", _initial, _app_bar),
     "material": Skin("", _initial, chip_shape="pill"),
+    "kawaii_pink": Skin("", lambda i, it, tx: str(i + 1), _lace, "pill"),
 }
 
 # level -> (dark color, light color)
@@ -232,6 +266,12 @@ def _marker(theme_id: str, skin: Skin, i: int, item: NewsItem, y: float, st: Bad
             unread = f'<rect x="{PAD - 14}" y="{y + 10}" width="3" height="32" rx="1.5" fill="{st.accent}"/>'
         return (unread + shape + f'<text x="{PAD + 15}" y="{y + 31}" text-anchor="middle" font-family="{font}" '
                 f'font-size="13" font-weight="700" fill="#FFFFFF">{esc(text)}</text>')
+    if theme_id == "kawaii_pink":
+        # heart = urgent, bow = featured, sparkle = the rest; a pink tab on the left like a bookmark
+        sym, color, size = {"URGENTE": ("kh", "#FF4F98", 28), "DESTAQUE": ("kb", "#F06BB0", 30)}.get(
+            item.level or "", ("ks", "#E7A93B", 20))
+        return (f'<rect x="{PAD - 13}" y="{y + 11}" width="3.5" height="30" rx="1.75" fill="{st.accent}" fill-opacity=".7"/>'
+                f'<use href="#{sym}" x="{PAD + 15 - size / 2}" y="{y + 26 - size / 2}" width="{size}" height="{size}" color="{color}"/>')
     if theme_id == "football_manager":
         return (f'<path d="M{PAD + 6} {y + 12}h18l6 5-3 5h-3v19h-18v-19h-3l-3-5z" fill="{st.border}"/>'
                 f'<text x="{PAD + 15}" y="{y + 36}" text-anchor="middle" font-family="{font}" font-size="12" '
@@ -255,6 +295,8 @@ def _frame(theme_id: str, st: BadgeStyle, skin: Skin, h: int, title: str, subtit
     title_color = st.text if theme_id in ("fluent", "material", "rpg", "tcg_card") else st.accent
     if theme_id == "neon_sunset":
         title_color = "#FFFFFF"
+    if theme_id == "kawaii_pink":
+        title_color = st.sub
     spaced = st.upper and lang in SPACED_LANGS
     letter = ' letter-spacing="1.5"' if spaced else ""
     # room up to the LIVE badge (football: up to the red box), in text units of the 19px title
@@ -291,11 +333,13 @@ STYLE = (
 
 def render_news(feed: NewsFeed, theme_id: str, opts: RenderOptions, limit: int = 5,
                 now: datetime | None = None) -> str:
+    if theme_id == "rpg":
+        return _render_news_rpg(feed, opts, limit, now)
     st = style_for(theme_id, opts.mode)
     skin = SKINS.get(theme_id, SKINS["arcade"])
     lang = opts.lang
     tx = pick(TEXT, lang)
-    light = opts.mode == "light" and (theme_id, "light") in {("fluent", "light"), ("material", "light")}
+    light = opts.mode == "light" and (theme_id, "light") in {("fluent", "light"), ("material", "light"), ("kawaii_pink", "light")}
     now = now or datetime.now(timezone.utc)
     items = feed.items[: max(1, min(limit, 10))]
     h = HEAD + len(items) * ROW + FOOT + 6
@@ -347,6 +391,8 @@ def _skin_title(theme_id: str, skin: Skin, tx: dict) -> str:
 
 
 def render_news_error(theme_id: str, opts: RenderOptions, detail: str | None = None) -> str:
+    if theme_id == "rpg":
+        return _render_news_error_rpg(opts, detail)
     st = style_for(theme_id, opts.mode)
     skin = SKINS.get(theme_id, SKINS["arcade"])
     tx = pick(TEXT, opts.lang)
@@ -357,3 +403,99 @@ def render_news_error(theme_id: str, opts: RenderOptions, detail: str | None = N
                  f'font-weight="600" fill="{st.text}">{esc(fit(detail or tx["err_detail"], 80))}</text>')
     return svg_document(W, h, "".join(parts), style=STYLE.replace("var(--sweep,300px)", "60px"),
                         title=tx["err_title"])
+
+
+# --------------------------------------------------------------------------- rpg (menu window)
+
+# level -> (gem color, chip color) for the rpg skin: ruby, topaz, emerald; other items get a sapphire gem.
+RPG_GEMS = {"URGENTE": ("#E5484D", "#FF6B6B"), "DESTAQUE": ("#F2CC55", "#EAC45C"), "RELEVANTE": ("#3DDC84", "#3DDC84")}
+RPG_STYLE = (
+    "@keyframes in{from{opacity:0}to{opacity:1}}.row{animation:in .5s ease-out both}"
+    "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}.pulse{animation:pulse 1.6s ease-in-out infinite both}"
+)
+
+
+def _rpg_header(h: int, title: str, subtitle: str, lang: str) -> list[str]:
+    """Blue window with gold corners, serif title, AO VIVO pill and a gold rule ending in diamonds."""
+    from .rpg import CREAM, DEFS as RPG_DEFS, HEAD_GOLD, SERIF, _shadow_text, _window
+
+    tx = pick(TEXT, lang)
+    serif = esc(SERIF)
+    live = fit(tx["live"], 9)
+    pill_w = i18n.text_units(live) * 7.4 + 34
+    px = W - PAD - 22 - pill_w
+    title = fit(title, (px - PAD - 34) / (22 * 0.52))
+    return [
+        RPG_DEFS, _window(W, h, scale=0.85),
+        _shadow_text(PAD + 20, 40, title, f'font-family="{serif}" font-size="22" font-weight="700"'),
+        _shadow_text(PAD + 20, 59, fit(subtitle, 100), f'font-family="{serif}" font-size="12.5" font-style="italic"', CREAM),
+        f'<rect x="{px:.1f}" y="21" width="{pill_w:.1f}" height="22" rx="11" fill="#0B1440" fill-opacity=".85" '
+        'stroke="#C9D3EE" stroke-opacity=".8"/>'
+        f'<circle class="pulse" cx="{px + 14:.1f}" cy="32" r="4.5" fill="#E5484D"/>'
+        f'<text x="{px + 24:.1f}" y="36" font-family="{serif}" font-size="11.5" font-weight="700" fill="{HEAD_GOLD}"'
+        f'{_spacing(lang, "1.2")}>{esc(live)}</text>',
+        f'<line x1="{PAD + 8}" y1="{HEAD - 2}" x2="{W - PAD - 8}" y2="{HEAD - 2}" stroke="{HEAD_GOLD}" stroke-opacity=".7"/>'
+        + "".join(f'<polygon points="{x - 5},{HEAD - 2} {x},{HEAD - 6} {x + 5},{HEAD - 2} {x},{HEAD + 2}" fill="{HEAD_GOLD}"/>'
+                  for x in (PAD + 8, W - PAD - 8)),
+    ]
+
+
+def _render_news_rpg(feed: NewsFeed, opts: RenderOptions, limit: int, now: datetime | None) -> str:
+    from .rpg import CREAM, HEAD_GOLD, SERIF, _gem, _glove, _shadow_text
+
+    lang = opts.lang
+    tx = pick(TEXT, lang)
+    now = now or datetime.now(timezone.utc)
+    items = feed.items[: max(1, min(limit, 10))]
+    h = HEAD + len(items) * ROW + FOOT + 10
+    updated = _ago(feed.generated_at, now, lang)
+    subtitle = tx["subtitle"].format(n=len(items)) + (" · " + tx["updated"].format(ago=updated) if updated else "")
+    title = opts.custom_title or tx["titles"]["rpg"]
+    parts = _rpg_header(h, title, subtitle, lang)
+    serif = esc(SERIF)
+    st = style_for("rpg", "dark")
+    for i, item in enumerate(items):
+        y = HEAD + 4 + i * ROW
+        gem, chip_color = RPG_GEMS.get(item.level or "", ("#5AA9FF", "#5AA9FF"))
+        row = [
+            f'<text x="{PAD + 30}" y="{y + 30}" text-anchor="middle" font-family="{serif}" font-size="14" font-weight="700" '
+            f'fill="{HEAD_GOLD}">{ROMAN[i]}</text>',
+            _gem(PAD + 58, y + 24, 9, gem, delay=i * 0.35),
+        ]
+        if i == 0:
+            row.append(_glove(PAD - 20, y + 15))
+        x = PAD + 76
+        if item.level in LEVELS:
+            label = tx["levels"].get(item.level, item.level)
+            chip, cw = _chip(x, y + 9, label, chip_color, st, "square", lang)
+            row.append(chip.replace('fill-opacity=".16"', 'fill-opacity=".22"', 1))
+            title_x = x + cw + 9
+        else:
+            title_x = x
+        chars = int((W - PAD - 10 - title_x) / (15 * 0.5))
+        row.append(_shadow_text(title_x, y + 23, fit(item.title, chars), f'font-family="{serif}" font-size="15" font-weight="700"'))
+        meta = " · ".join(p for p in (item.source, _ago(item.date, now, lang), item.category or "") if p)
+        row.append(f'<text x="{x}" y="{y + 42}" font-family="{serif}" font-size="12" fill="{CREAM}" fill-opacity=".9">'
+                   f'{esc(fit(meta, 90))}</text>')
+        if i < len(items) - 1:
+            row.append(f'<line x1="{x}" y1="{y + ROW - 1}" x2="{W - PAD - 8}" y2="{y + ROW - 1}" stroke="#C9D3EE" '
+                       'stroke-opacity=".3" stroke-dasharray="2 4"/>')
+        parts.append(f'<g class="row" style="animation-delay:{i * 0.12:.2f}s">{"".join(row)}</g>')
+    fy = h - 20
+    parts.append(f'<text x="{PAD + 20}" y="{fy}" font-family="{serif}" font-size="11.5" font-style="italic" fill="{CREAM}">'
+                 f'{esc(fit(tx["source"], 80))}</text>'
+                 f'<text x="{W - PAD - 20}" y="{fy}" text-anchor="end" font-family="{serif}" font-size="12" font-weight="700" '
+                 f'fill="{HEAD_GOLD}">{esc(fit(tx["read"], 30))}</text>')
+    return svg_document(W, h, "".join(parts), style=RPG_STYLE, title=title,
+                        desc="; ".join(fit(i.title, 80) for i in items))
+
+
+def _render_news_error_rpg(opts: RenderOptions, detail: str | None) -> str:
+    from .rpg import CREAM, SERIF, _shadow_text
+
+    tx = pick(TEXT, opts.lang)
+    h = HEAD + 70 + FOOT
+    parts = _rpg_header(h, opts.custom_title or tx["titles"]["rpg"], tx["err_sub"], opts.lang)
+    parts.append(_shadow_text(W / 2, HEAD + 44, fit(detail or tx["err_detail"], 80),
+                              f'text-anchor="middle" font-family="{esc(SERIF)}" font-size="15" font-style="italic"', CREAM))
+    return svg_document(W, h, "".join(parts), style=RPG_STYLE, title=tx["err_title"])

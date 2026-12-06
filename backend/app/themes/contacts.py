@@ -14,6 +14,7 @@ from .base import MONO, SANS, esc, svg_document
 
 SERIF = "'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif"
 GSANS = "'Google Sans',Roboto,'Segoe UI',Arial,sans-serif"
+CUTE = "'Nunito','Quicksand','Varela Round','Trebuchet MS'," + SANS  # same stack as themes/kawaii_pink.py
 
 # kind -> (label, brand-ish color used by the corporate themes)
 KINDS: dict[str, tuple[str, str]] = {
@@ -84,7 +85,7 @@ class BadgeStyle:
 STYLES: dict[tuple[str, str], BadgeStyle] = {
     ("matrix_8bit", "dark"): BadgeStyle("#050505", "#00FF41", "#00FF41", "#008F11", "#00FF41", MONO, "square", upper=True),
     ("neon_sunset", "dark"): BadgeStyle("#1A0B2E", "#FF2A85", "#FFFFFF", "#00F5D4", "#00F5D4", SANS, "pill"),
-    ("rpg", "dark"): BadgeStyle("#16131E", "#D4AF37", "#E8DCC0", "#A89F8A", "#D4AF37", SERIF, "rounded"),
+    ("rpg", "dark"): BadgeStyle("#1B3283", "#F4F7FF", "#FFFFFF", "#EAC45C", "#EAC45C", SERIF, "rounded"),
     ("arcade", "dark"): BadgeStyle("#0B0E2D", "#00E5FF", "#FFD700", "#FF3366", "#FFD700", MONO, "pixel", upper=True),
     ("scifi_hud", "dark"): BadgeStyle("#09111E", "#38BDF8", "#E2E8F0", "#FB923C", "#38BDF8", MONO, "chamfer", upper=True),
     ("tcg_card", "dark"): BadgeStyle("#12141C", "#F59E0B", "#F1F5F9", "#A855F7", "#F59E0B", SERIF, "rounded"),
@@ -93,6 +94,8 @@ STYLES: dict[tuple[str, str], BadgeStyle] = {
     ("fluent", "dark"): BadgeStyle("#292929", "#3D3D3D", "#FFFFFF", "#ADADAD", "#479EF5", SANS, "rounded", brand_icons=True, icon_tile=True),
     ("material", "light"): BadgeStyle("#FFFFFF", "#DADCE0", "#202124", "#5F6368", "#1A73E8", GSANS, "pill", brand_icons=True),
     ("material", "dark"): BadgeStyle("#303134", "#5F6368", "#E8EAED", "#9AA0A6", "#8AB4F8", GSANS, "pill", brand_icons=True),
+    ("kawaii_pink", "light"): BadgeStyle("#FFF0F6", "#FF8FC2", "#7A2950", "#E0427F", "#FF4F98", CUTE, "pill"),
+    ("kawaii_pink", "dark"): BadgeStyle("#2E1029", "#FF7DB8", "#FFE3F0", "#F3C567", "#FF7DB8", CUTE, "pill"),
 }
 
 
@@ -138,6 +141,20 @@ def _outline(shape: str, w: float, h: float, st: BadgeStyle) -> str:
     return f'<rect x="1" y="1" width="{w - 2:g}" height="{h - 2:g}" rx="8" fill="{st.bg}" stroke="{st.border}" stroke-width="1.5"/>'
 
 
+def _rpg_window(w: float, h: float, st: BadgeStyle) -> str:
+    """rpg badge: blue menu-window gradient over the outline, silver inner line and gold corner studs."""
+    rx = (h - 2) / 2 if st.shape == "pill" else 8
+    studs = "".join(f'<path d="M{x - 3:g} {y:g}L{x:g} {y - 3:g}L{x + 3:g} {y:g}L{x:g} {y + 3:g}z" fill="#EAC45C" '
+                    'stroke="#4A3208" stroke-width=".6"/>'
+                    for x, y in ((6, 6), (w - 6, 6), (6, h - 6), (w - 6, h - 6)))
+    return ('<defs><linearGradient id="rbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D4DA6"/>'
+            '<stop offset="1" stop-color="#0E1B55"/></linearGradient></defs>'
+            f'<rect x="1" y="1" width="{w - 2:g}" height="{h - 2:g}" rx="{rx:g}" fill="url(#rbw)" stroke="{st.border}" '
+            'stroke-width="2"/>'
+            f'<rect x="3.5" y="3.5" width="{w - 7:g}" height="{h - 7:g}" rx="{max(2, rx - 2.5):g}" fill="none" '
+            'stroke="#C9D3EE" stroke-opacity=".7"/>' + studs)
+
+
 def render_badge(kind: str, value: str, theme_id: str, mode: str, lang: str = "pt") -> str:
     """One contact badge: icon, platform name and the value the person chose to show."""
     brand = KINDS[kind][1]
@@ -151,15 +168,24 @@ def render_badge(kind: str, value: str, theme_id: str, mode: str, lang: str = "p
     icon_box = 40
     t_size, v_size = (9.5, 12.5) if shown else (13, 0)
     text_w = max(_text_width(title, t_size, mono) * (1.15 if spaced else 1), _text_width(shown, v_size, mono) if shown else 0)
-    w = round(icon_box + 8 + text_w + 16)
+    w = round(icon_box + 8 + text_w + (24 if theme_id == "kawaii_pink" else 16))
     color = brand if st.brand_icons else st.accent
     if st.brand_icons and kind == "x" and mode == "dark" and not st.icon_tile:
         color = "#FFFFFF"  # black glyph would vanish on a dark pill
     parts = [_outline(st.shape, w, h, st)]
     if theme_id == "neon_sunset":
         parts.append(f'<rect x="3" y="3" width="{w - 6}" height="{h - 6}" rx="{(h - 6) / 2}" fill="none" stroke="#00F5D4" stroke-opacity=".35"/>')
+    if theme_id == "kawaii_pink":
+        # pearl stitching inside the pill and a tiny heart charm on the right end
+        parts.append(f'<rect x="4.5" y="4.5" width="{w - 9}" height="{h - 9}" rx="{(h - 9) / 2}" fill="none" stroke="{st.border}" '
+                     'stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="0 4" stroke-linecap="round"/>')
+        hx, hy = w - 11, 10
+        parts.append(f'<path d="M{hx},{hy - 1.6}c0-2.4-4-2.4-4,.4c0,1.8 2.4,3 4,4.4c1.6-1.4 4-2.6 4-4.4c0-2.8-4-2.8-4-.4z" '
+                     f'fill="{st.accent}" stroke="{st.bg}" stroke-width="1"/>')
     if theme_id == "tcg_card":
         parts.append(f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="5" fill="none" stroke="#F59E0B" stroke-opacity=".35"/>')
+    if theme_id == "rpg":
+        parts.append(_rpg_window(w, h, st))
     if st.icon_tile:
         parts.append(f'<rect x="6" y="6" width="28" height="28" rx="5" fill="{color}"/>')
         icon = ICONS[kind].replace('"S"', '"#FFFFFF"').replace('"B"', f'"{color}"')

@@ -1,4 +1,4 @@
-export type ThemeGroup = "games" | "corporate";
+export type ThemeGroup = "games" | "corporate" | "cute";
 export type Mode = "dark" | "light";
 export type Layout = "compact" | "full";
 
@@ -10,6 +10,7 @@ export interface ThemeInfo {
   modes: string[];
   layouts?: string[];
   game?: string;
+  default_mode?: string;
 }
 
 export interface ThemesResponse {

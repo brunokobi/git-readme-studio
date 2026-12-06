@@ -7,7 +7,7 @@
 **[🎨 Abrir o estúdio](https://readme.brunokobi.tech)** · **[📦 Repositório](https://github.com/brunokobi/git-readme-studio)** · **[📰 Notícias de IA](https://brunokobi.tech/news)** · **[♥ Apoiar](https://github.com/sponsors/brunokobi)**
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brunokobi)
-[![Temas](https://img.shields.io/badge/temas-9-00FF41)](#galeria-de-temas)
+[![Temas](https://img.shields.io/badge/temas-10-FF69B4)](#galeria-de-temas)
 [![GitHub Action](https://img.shields.io/badge/GitHub%20Action-pronta-2088FF?logo=githubactions&logoColor=white)](#opção-c-github-actions-sem-depender-do-servidor)
 [![Docker](https://img.shields.io/badge/Docker-1%20container-2496ED?logo=docker&logoColor=white)](#hospedar-o-seu-próprio-servidor)
 <br/>
@@ -31,7 +31,7 @@
 
 O **Git README Studio BK** transforma o seu perfil do GitHub em cards animados para o README, com a cara de um jogo ou de uma ferramenta corporativa. Você digita o usuário no estúdio, escolhe o tema, ajusta o que quiser e copia uma linha de Markdown: o card passa a se atualizar sozinho.
 
-- **9 temas**, de terminal Matrix e fliperama 8-bit a carta de jogador de futebol, ficha de RPG e painéis no estilo Microsoft 365 e Google. Todos têm layout completo (top 10 repositórios) e compacto.
+- **10 temas**, de terminal Matrix e fliperama 8-bit a carta de jogador de futebol, janela de RPG clássico, um painel fofo em rosa pastel e painéis no estilo Microsoft 365 e Google. Todos têm layout completo (top 10 repositórios) e compacto.
 - **Minijogo de contribuições** por tema: cobrinha, corrida noturna, caça ao tesouro, defesa espacial, jogo da memória, drible, campo minado e quebra-blocos, montados sobre o seu calendário.
 - **Contatos e redes** como badges clicáveis no estilo do tema (LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail, Telegram).
 - **Notícias de IA ao vivo**: as manchetes mais importantes do momento, vindas de [brunokobi.tech/news](https://brunokobi.tech/news), no estilo do tema.
@@ -72,7 +72,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | `rpg` | `arcade` |
 |:---:|:---:|
 | <img src="docs/themes/rpg.png" alt="rpg" width="400" /> | <img src="docs/themes/arcade.png" alt="arcade" width="400" /> |
-| Ficha de personagem: atributos, grimório, crônica e inventário de itens lendários (top 10) | Fliperama 8-bit: high score top 10, rank S–D, 8 conquistas e fase com canos e moedas |
+| Janela de RPG clássico: avatar em pixel art, HP/MP, atributos, grimório, crônica e inventário de itens lendários (top 10) | Fliperama 8-bit: high score top 10, rank S–D, 8 conquistas e fase com canos e moedas |
 
 | `scifi_hud` | `tcg_card` |
 |:---:|:---:|
@@ -83,6 +83,13 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 |:---:|:---:|
 | <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | <img src="docs/themes/arcade_compact.png" alt="arcade · layout=compact" width="400" /> |
 | Carta de jogador (bronze, prata, ouro ou especial), temporada, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
+
+### Fofo & pastel (claro e escuro)
+
+| `kawaii_pink` · `mode=light` | `kawaii_pink` · `mode=dark` |
+|:---:|:---:|
+| <img src="docs/themes/kawaii_pink_light.png" alt="kawaii_pink · mode=light" width="400" /> | <img src="docs/themes/kawaii_pink_dark.png" alt="kawaii_pink · mode=dark" width="400" /> |
+| Painel fofo em rosa pastel: moldura de pérolas, nome em letra cursiva com brilho, KPIs com adesivos, top 10 com barras de bala, cupcakes nas linguagens, heatmap de corações e dias da semana em sorvetes | Versão "rosé night": fundo ameixa com os mesmos enfeites em rosa e dourado. No estúdio, o tema abre no modo claro |
 
 ### Corporativo (claro e escuro)
 
@@ -114,6 +121,7 @@ Um SVG separado, para usar junto com o card: um joguinho animado em cima do seu 
 | `scifi_hud` | **Defesa Espacial** (Space Defense): uma nave varre as colunas a laser |
 | `tcg_card` | **Duelo da Memória** (Memory Duel): cartas viradas para baixo revelam o ano em onda |
 | `football_manager` | **Drible** (Dribble): a bola dribla por todos os dias ativos até o GOL! |
+| `kawaii_pink` | **Caça aos Laços** (Bow Hunt): uma varinha abre o papel de presente e revela laços, corações e estrelas; embaixo, sorvetes por dia da semana |
 | `fluent` | **Campo Minado** (Minesweeper): um clique abre o tabuleiro em cascata |
 | `material` | **Quebra-Blocos** (Breakout): raquete e bolinha quebram o calendário coluna por coluna |
 
@@ -136,7 +144,7 @@ LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail e Telegr
 
 ### Notícias de IA (opcional)
 
-Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, "breaking news" no `football_manager`, caixa de entrada no `fluent`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
+Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, "breaking news" no `football_manager`, caixa de entrada no `fluent`, pergaminho com corações e laços no `kawaii_pink`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
 
 ```markdown
 [![Top notícias de IA](https://readme.brunokobi.tech/api/news?theme=arcade&limit=5)](https://brunokobi.tech/news)
@@ -189,7 +197,7 @@ Centralizado, com HTML:
 | Parâmetro | Valores | Padrão |
 |---|---|---|
 | `user` | seu login do GitHub (**obrigatório**) | |
-| `theme` | `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `football_manager`, `fluent`, `material` | `matrix_8bit` |
+| `theme` | `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `football_manager`, `kawaii_pink`, `fluent`, `material` | `matrix_8bit` |
 | `mode` | `dark` ou `light` (só `fluent` e `material` mudam) | `dark` |
 | `hide` | métricas a ocultar, separadas por vírgula: `commits`, `prs`, `issues`, `stars`, `forks`, `repos`, `followers`, `streak`, `age`, `languages`, `top_repos`, `avatar`, `activity` | |
 | `custom_title` | título ou assinatura curta (até 24 caracteres) | depende do tema |
