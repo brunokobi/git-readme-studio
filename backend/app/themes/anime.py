@@ -36,11 +36,8 @@ STYLE = (
     "@keyframes flick{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.08) skewX(-4deg)}}"
     ".glow{animation:glow 2.6s ease-in-out infinite alternate both}@keyframes glow{from{opacity:1}to{opacity:.55}}"
     ".rise{animation:rise 4s ease-in-out infinite alternate both}@keyframes rise{to{transform:translateY(-5px);opacity:.8}}"
-    ".flow{animation:flow 2.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-240}}"
-    ".flowr{animation:flowr 3.2s linear infinite}@keyframes flowr{to{stroke-dashoffset:240}}"
     ".barshine{animation:barshine 4.5s ease-in-out infinite}"
     "@keyframes barshine{0%,50%{transform:skewX(-20deg) translateX(0)}100%{transform:skewX(-20deg) translateX(1100px)}}"
-    ".shine{animation:shine 2.8s linear infinite}@keyframes shine{from{transform:translateX(0)}to{transform:translateX(560px)}}"
     ".spin{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}"
     "@keyframes spin{to{transform:rotate(360deg)}}"
 )
@@ -147,8 +144,6 @@ GATE_RANKS = ((500, "S"), (100, "A"), (50, "B"), (25, "C"), (5, "D"), (0, "E"))
 def _defs() -> str:
     return (
         "<defs>"
-        '<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
-        '<stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
         '<linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/>'
         '<stop offset=".55" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient>'
         '<radialGradient id="aura" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7C3AED" stop-opacity=".55"/>'
@@ -220,8 +215,7 @@ def _backdrop(w: int, h: int) -> str:
     pillars = "".join(
         f'<path d="M{x},{56} h{d * 10} l{d * 8},12 V{h - 68} l{-d * 8},12 h{-d * 10} Z" fill="#0C1030" stroke="#3B82F6" '
         f'stroke-opacity=".55"/>'
-        f'<line class="flow" x1="{x + d * 7}" y1="76" x2="{x + d * 7}" y2="{h - 76}" stroke="#60A5FA" stroke-opacity=".7" '
-        'stroke-width="1.5" stroke-dasharray="18 30"/>'
+        f'<line x1="{x + d * 7}" y1="76" x2="{x + d * 7}" y2="{h - 76}" stroke="#60A5FA" stroke-opacity=".45" stroke-width="1.5"/>'
         for x, d in ((10, 1), (w - 10, -1))
     )
     return (
@@ -431,7 +425,7 @@ _tube_id = [0]
 
 
 def _bar(x: float, y: float, w: float, frac: float, color: str, delay: float = 0, h: float = 9) -> str:
-    """Neon tube: a glowing pill outline, a coloured core and a light sweep running along it."""
+    """Neon tube: a glowing pill outline with a coloured core and a glassy highlight."""
     _tube_id[0] += 1
     cid = f"tb{_tube_id[0]}"
     fw = max(h, w * frac)
@@ -441,9 +435,7 @@ def _bar(x: float, y: float, w: float, frac: float, color: str, delay: float = 0
         'stroke="#E0F2FE" stroke-opacity=".85" stroke-width="1.2" filter="url(#nglow)"/>'
         f'<g clip-path="url(#{cid})"><rect class="grow" style="animation-delay:{delay:.2f}s" x="{x:.1f}" y="{y:.1f}" '
         f'width="{fw:.1f}" height="{h}" fill="{color}" fill-opacity=".9"/>'
-        f'<rect x="{x:.1f}" y="{y + 1.5:.1f}" width="{fw:.1f}" height="{h / 3:.1f}" fill="#fff" fill-opacity=".35"/>'
-        f'<rect class="shine" style="animation-delay:{delay:.2f}s" x="{x - 70:.1f}" y="{y:.1f}" width="50" height="{h}" '
-        'fill="url(#sweep)"/></g>'
+        f'<rect x="{x:.1f}" y="{y + 1.5:.1f}" width="{fw:.1f}" height="{h / 3:.1f}" fill="#fff" fill-opacity=".35"/></g>'
     )
 
 
