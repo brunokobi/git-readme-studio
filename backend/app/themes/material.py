@@ -296,6 +296,7 @@ def _glyph(kind: str, cx: float, cy: float, c: str) -> str:
 class MaterialTheme(Theme):
     id = "material"
     name = "Material"
+    default_mode = "light"
     group = "corporate"
     description = ("Painel no estilo dos apps web do Google (Material 3): barra superior com wordmark colorido e busca, "
                    "scorecards nas quatro cores, rosca de linguagens e repositórios. layout=full traz tabela do top 10, "

@@ -105,7 +105,8 @@ export default function App() {
   const selectTheme = (id: string) => {
     setTheme(id);
     const picked = catalog.themes.find((t) => t.id === id);
-    if (picked?.default_mode === "light" && supportsLight(picked)) setMode("light");
+    // each theme opens in its own default mode: the game themes in dark, the last four in light
+    setMode(picked?.default_mode === "light" && supportsLight(picked) ? "light" : "dark");
   };
 
   const toggleHide = (key: string) =>

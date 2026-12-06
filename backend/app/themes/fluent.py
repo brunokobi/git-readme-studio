@@ -342,6 +342,7 @@ def _week_cells(stats: UserStats) -> tuple[list[tuple[int, int, int]], int]:
 class FluentTheme(Theme):
     id = "fluent"
     name = "Fluent"
+    default_mode = "light"
     group = "corporate"
     description = ("Visual de app corporativo de produtividade (Fluent 2): barra de suíte azul, ribbon com abas, "
                    "cards elevados e data grid. layout=full traz o top 10, KPIs, heatmap e dias da semana.")

@@ -22,6 +22,8 @@ STYLE = (
     "@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.75}}"
     ".sweep{transform-origin:120px 228px;animation:spin 4s linear infinite}"
     "@keyframes spin{to{transform:rotate(360deg)}}"
+    ".sirR{animation:sir .7s steps(1) infinite}.sirB{animation:sir .7s steps(1) .35s infinite}"
+    "@keyframes sir{50%{opacity:.12}}"
     ".blip{animation:blip 2s ease-in-out infinite}@keyframes blip{50%{opacity:.35}}"
 )
 
@@ -278,9 +280,57 @@ def _palm(bx: float, by: float, height: float, lean: float, size: float = 1.0) -
 
 
 def _palms(width: int, height: int, horizon: float) -> str:
-    """A single palm standing at the right edge of the card, leaning in."""
+    """Palm silhouettes at the edges: on the cards a tall pair on the right and a smaller pair on the left,
+    all leaning in; on short banners only the right-edge palm."""
     scale = min(1.0, height / 600)
-    return f'<g opacity=".92">{_palm(width - 26, horizon + 12, 230 * scale + 60, -40, scale + .05)}</g>'
+    tall = _palm(width - 26, horizon + 12, 230 * scale + 60, -40, scale + .05)
+    if height < 400:
+        return f'<g opacity=".92">{tall}</g>'
+    return (
+        f'<g opacity=".78">{_palm(width - 78, horizon + 16, 170 * scale + 40, -22, scale * .78)}'
+        f'{_palm(70, horizon + 16, 150 * scale + 40, 20, scale * .72)}</g>'
+        f'<g opacity=".92">{tall}{_palm(22, horizon + 12, 200 * scale + 50, 38, scale * .92)}</g>'
+    )
+
+
+def _police_car(x: float, y: float, scale: float = 1.0) -> str:
+    """Side view of a generic black-and-white patrol car with a flashing red/blue light bar, headlight beam,
+    neon underglow and speed streaks. (x, y) is the rear wheel's ground point; the car faces right."""
+    body = (
+        # speed streaks behind the car
+        f'<g stroke="{CYAN}" stroke-linecap="round" opacity=".55">'
+        '<line x1="-12" y1="-12" x2="-58" y2="-12" stroke-width="2"/>'
+        '<line x1="-18" y1="-21" x2="-46" y2="-21" stroke-width="1.5"/>'
+        '<line x1="-10" y1="-29" x2="-34" y2="-29" stroke-width="1.2"/></g>'
+        # headlight beam and neon underglow
+        '<polygon points="132,-16 196,-28 196,-1" fill="#FFF3B0" opacity=".16"/>'
+        f'<ellipse cx="66" cy="0" rx="62" ry="3.5" fill="{PINK}" opacity=".55" filter="url(#glow)"/>'
+        # cabin, lower body and the white doors
+        '<polygon points="30,-21 46,-37 88,-37 104,-21" fill="#0B0918" stroke="#3A1F5C" stroke-width="1"/>'
+        '<polygon points="37,-22 49,-34 64,-34 64,-22" fill="#7DD3FC" opacity=".38"/>'
+        '<polygon points="68,-22 68,-34 85,-34 96,-22" fill="#7DD3FC" opacity=".38"/>'
+        '<path d="M2,-8 L4,-19 Q6,-22 12,-22 L122,-21 Q131,-20 132,-14 L132,-8 Z" fill="#0B0918" '
+        f'stroke="{PINK}" stroke-opacity=".7" stroke-width="1"/>'
+        '<path d="M36,-21 L98,-21 L98,-9 L36,-9 Z" fill="#E9E6F2"/>'
+        '<line x1="66" y1="-21" x2="66" y2="-9" stroke="#0B0918" stroke-width="1"/>'
+        # star badge on the front door
+        '<polygon points="52,-19 53.4,-16.2 56.4,-15.8 54.2,-13.8 54.8,-10.8 52,-12.3 49.2,-10.8 49.8,-13.8 47.6,-15.8 50.6,-16.2" fill="#C9A227"/>'
+        # lights: tail, head, and the light bar on the roof
+        '<rect x="1" y="-17" width="4" height="5" rx="1" fill="#FF3B3B"/>'
+        '<rect x="128" y="-17" width="5" height="4" rx="1" fill="#FFF7D1"/>'
+        '<rect x="56" y="-41" width="22" height="4" rx="1.5" fill="#1A1430"/>'
+        '<g class="sirR"><rect x="56" y="-41" width="11" height="4" rx="1.5" fill="#FF2D2D"/>'
+        '<circle cx="61" cy="-39" r="9" fill="#FF2D2D" opacity=".45" filter="url(#glow)"/></g>'
+        '<g class="sirB"><rect x="67" y="-41" width="11" height="4" rx="1.5" fill="#2D7BFF"/>'
+        '<circle cx="73" cy="-39" r="9" fill="#2D7BFF" opacity=".45" filter="url(#glow)"/></g>'
+        # wheels
+        + "".join(
+            f'<circle cx="{wx}" cy="-7" r="9" fill="#050509" stroke="#2A0F3D" stroke-width="1.5"/>'
+            f'<circle cx="{wx}" cy="-7" r="3.2" fill="{CYAN}" opacity=".85"/>'
+            for wx in (26, 108)
+        )
+    )
+    return f'<g class="cruise" transform="translate({x:.1f},{y:.1f}) scale({scale})">{body}</g>'
 
 
 def _display_w(text: str, size: float) -> float:
@@ -472,6 +522,11 @@ class NeonSunsetTheme(Theme):
             f'<text x="{name_x}" y="66" class="d w" font-size="26" filter="url(#glow)">{esc(fit(stats.display_name, 24))}</text>'
             f'<text x="{name_x}" y="86" class="s c" font-size="12" font-weight="600">{esc(fit(handle, 50))}</text>'
         )
+        # patrol car cruising in the free strip between the name and the wanted stars, when the name leaves room
+        name_end = name_x + max(_display_w(fit(stats.display_name, 24), 26), len(fit(handle, 50)) * 6.6)
+        car_x = max(name_end + 70, 330)
+        if car_x + 0.75 * 196 <= 575:
+            parts.append(_police_car(car_x, 100, 0.75))
         parts.append(self._wanted(stats, tx, lang))
         parts.append(self._radar(stats, tx, lang))
         parts.append(self._bank(stats, opts, tx))
@@ -745,6 +800,7 @@ class NeonSunsetTheme(Theme):
             parts.append(self._heat_panel(stats, 662, 152, tx, lang))
             parts.append(self._patrol_panel(stats, 662, 152, tx, lang))
         parts.append(self._rap_sheet(stats, opts, 662, 152, tx))
+        parts.append(_police_car(250, h - 14))  # patrol car on the neon grid under the panels
         return svg_document(w, h, "".join(parts), style=STYLE + FULL_STYLE, title=tx["title"].format(user=stats.username),
                             desc=_desc(tx, stats) + tx["desc_top"].format(n=min(10, len(stats.top_repos))))
 
