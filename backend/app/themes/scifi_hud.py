@@ -42,7 +42,7 @@ HEAT = ("#26211B", "#5A3414", "#9A5418", "#D9761F", "#FFA040")
 # Every human-readable string of the theme, per language (see app/i18n.py).
 TEXT = {
     "en": {
-        "visor": "TACTICAL VIEWER", "pilot": "PILOT", "debrief": "DEBRIEF", "command": "OPERATIONS COMMAND", "team": "ALPHA TEAM", "status": "STATUS", "online": "ONLINE", "agent": "AGENT", "sector": "SECTOR_{loc}",
+        "visor": "TACTICAL VIEWER", "pilot": "PILOT", "debrief": "DEBRIEF", "command": "OPERATIONS COMMAND", "team": "ALPHA TEAM", "status": "STATUS", "online": "ONLINE", "agent": "AGENT", "sector": "SECTOR_{loc}", "rank": "RANK", "ranks": {"eagle": "EAGLE", "supreme": "SUPREME", "global": "GLOBAL"},
         "unknown": "UNKNOWN", "defense": "DEFENSE", "shield_pr": "SHIELD · PR RATIO", "hull_cons": "HULL · CONSISTENCY",
         "integrity": "INTEGRITY", "arsenal": "ARSENAL // STACK", "no_weapons": "NO WEAPONS ONLINE",
         "telemetry": "TELEMETRY", "commits": "COMMITS", "stars": "STARS", "prs": "PULL REQS", "issues": "ISSUES",
@@ -62,7 +62,7 @@ TEXT = {
         "wd": ("M", "T", "W", "T", "F", "S", "S"),
     },
     "pt": {
-        "visor": "VISOR TÁTICO", "pilot": "PILOTO", "debrief": "RELATÓRIO", "command": "COMANDO DE OPERAÇÕES", "team": "EQUIPE ALFA", "status": "STATUS", "online": "ONLINE", "agent": "AGENTE", "sector": "SETOR_{loc}",
+        "visor": "VISOR TÁTICO", "pilot": "PILOTO", "debrief": "RELATÓRIO", "command": "COMANDO DE OPERAÇÕES", "team": "EQUIPE ALFA", "status": "STATUS", "online": "ONLINE", "agent": "AGENTE", "sector": "SETOR_{loc}", "rank": "PATENTE", "ranks": {"eagle": "ÁGUIA", "supreme": "SUPREMO", "global": "GLOBAL"},
         "unknown": "DESCONHECIDO", "defense": "DEFESA", "shield_pr": "ESCUDO · TAXA DE PR",
         "hull_cons": "CASCO · CONSTÂNCIA", "integrity": "INTEGRIDADE", "arsenal": "ARSENAL // STACK",
         "no_weapons": "NENHUMA ARMA ATIVA", "telemetry": "TELEMETRIA", "commits": "COMMITS", "stars": "ESTRELAS",
@@ -83,7 +83,7 @@ TEXT = {
         "wd": ("S", "T", "Q", "Q", "S", "S", "D"),
     },
     "de": {
-        "visor": "TAKTISCHES VISIER", "pilot": "PILOT", "debrief": "EINSATZBERICHT", "command": "EINSATZKOMMANDO", "team": "TEAM ALPHA", "status": "STATUS", "online": "ONLINE", "agent": "AGENT", "sector": "SEKTOR_{loc}",
+        "visor": "TAKTISCHES VISIER", "pilot": "PILOT", "debrief": "EINSATZBERICHT", "command": "EINSATZKOMMANDO", "team": "TEAM ALPHA", "status": "STATUS", "online": "ONLINE", "agent": "AGENT", "sector": "SEKTOR_{loc}", "rank": "RANG", "ranks": {"eagle": "ADLER", "supreme": "SUPREME", "global": "GLOBAL"},
         "unknown": "UNBEKANNT", "defense": "ABWEHR", "shield_pr": "SCHILD · PR-QUOTE", "hull_cons": "HÜLLE · KONSTANZ",
         "integrity": "INTEGRITÄT", "arsenal": "ARSENAL // STACK", "no_weapons": "KEINE WAFFEN AKTIV",
         "telemetry": "TELEMETRIE", "commits": "COMMITS", "stars": "STERNE", "prs": "PULL REQS", "issues": "ISSUES",
@@ -103,7 +103,7 @@ TEXT = {
         "wd": ("M", "D", "M", "D", "F", "S", "S"),
     },
     "hi": {
-        "visor": "सामरिक वाइज़र", "pilot": "पायलट", "debrief": "ब्रीफ़िंग", "command": "ऑपरेशन कमांड", "team": "अल्फ़ा दल", "status": "स्थिति", "online": "ऑनलाइन", "agent": "एजेंट", "sector": "सेक्टर_{loc}",
+        "visor": "सामरिक वाइज़र", "pilot": "पायलट", "debrief": "ब्रीफ़िंग", "command": "ऑपरेशन कमांड", "team": "अल्फ़ा दल", "status": "स्थिति", "online": "ऑनलाइन", "agent": "एजेंट", "sector": "सेक्टर_{loc}", "rank": "रैंक", "ranks": {"eagle": "ईगल", "supreme": "सुप्रीम", "global": "ग्लोबल"},
         "unknown": "अज्ञात", "defense": "रक्षा", "shield_pr": "कवच · PR अनुपात", "hull_cons": "ढांचा · निरंतरता",
         "integrity": "अखंडता", "arsenal": "शस्त्रागार // स्टैक", "no_weapons": "कोई हथियार सक्रिय नहीं",
         "telemetry": "टेलीमेट्री", "commits": "कमिट", "stars": "स्टार", "prs": "पुल रिक्वेस्ट", "issues": "इश्यू",
@@ -122,7 +122,7 @@ TEXT = {
         "wd": ("सो", "मं", "बु", "गु", "शु", "श", "र"),
     },
     "zh": {
-        "visor": "战术目镜", "pilot": "驾驶员", "debrief": "简报", "command": "作战指挥部", "team": "阿尔法小队", "status": "状态", "online": "在线", "agent": "特工", "sector": "扇区_{loc}", "unknown": "未知",
+        "visor": "战术目镜", "pilot": "驾驶员", "debrief": "简报", "command": "作战指挥部", "team": "阿尔法小队", "status": "状态", "online": "在线", "agent": "特工", "sector": "扇区_{loc}", "rank": "军衔", "ranks": {"eagle": "雄鹰", "supreme": "至尊", "global": "全球"}, "unknown": "未知",
         "defense": "防御", "shield_pr": "护盾 · PR 比率", "hull_cons": "船体 · 稳定度", "integrity": "完整度",
         "arsenal": "武器库 // 技术栈", "no_weapons": "无武器在线", "telemetry": "遥测", "commits": "提交",
         "stars": "星标", "prs": "拉取请求", "issues": "议题", "forks": "复刻", "crew": "船员", "streak": "连续",
@@ -140,7 +140,7 @@ TEXT = {
         "wd": ("一", "二", "三", "四", "五", "六", "日"),
     },
     "ja": {
-        "visor": "戦術バイザー", "pilot": "パイロット", "debrief": "報告", "command": "作戦司令部", "team": "アルファ班", "status": "状態", "online": "オンライン", "agent": "エージェント", "sector": "セクター_{loc}",
+        "visor": "戦術バイザー", "pilot": "パイロット", "debrief": "報告", "command": "作戦司令部", "team": "アルファ班", "status": "状態", "online": "オンライン", "agent": "エージェント", "sector": "セクター_{loc}", "rank": "階級", "ranks": {"eagle": "イーグル", "supreme": "シュプリーム", "global": "グローバル"},
         "unknown": "不明", "defense": "防御", "shield_pr": "シールド · PR比率", "hull_cons": "船体 · 継続性",
         "integrity": "健全性", "arsenal": "兵装 // スタック", "no_weapons": "兵装オフライン", "telemetry": "テレメトリ",
         "commits": "コミット", "stars": "スター", "prs": "プルリク", "issues": "イシュー", "forks": "フォーク",
@@ -330,6 +330,48 @@ def _paper(x: float, y: float, w: float, h: float, title: str, lang: str) -> str
     )
 
 
+
+# ------------------------------------------------------------------ rank
+# Three ranks, from a weighted score of commits, contributions this year, PRs and stars.
+RANKS = (("global", 0.85, "#F5C542"), ("supreme", 0.70, "#F28C28"), ("eagle", 0.0, "#CFD6DD"))
+RANK_W = 160  # header room taken by the rank block
+
+
+def rank_of(stats: UserStats) -> str:
+    score = (0.30 * log_score(stats.total_commits, 5000) + 0.25 * log_score(stats.contributions_last_year, 1500)
+             + 0.20 * log_score(stats.total_prs, 500) + 0.25 * log_score(stats.total_stars, 1000))
+    return next(rank for rank, floor, _ in RANKS if score >= floor)
+
+
+def _insignia(rank: str, cx: float, cy: float, color: str) -> str:
+    """Original rank insignia, about 64 x 44: spread wings around a shield (eagle), the same with a laurel and
+    two stars (supreme), or a winged globe under a star (global)."""
+    wing = "M-9,-5 L-31,-13 L-26,-7 L-33,-4 L-26,0 L-30,4 L-21,5 L-9,5 Z"
+    wings = (f'<path d="{wing}" fill="{color}"/><path d="{wing}" fill="{color}" transform="scale(-1,1)"/>'
+             f'<path d="M-24,-6 L-12,-2 M-25,0 L-12,2" stroke="#1A1D1B" stroke-width=".9" stroke-opacity=".6"/>'
+             f'<path d="M24,-6 L12,-2 M25,0 L12,2" stroke="#1A1D1B" stroke-width=".9" stroke-opacity=".6"/>')
+    shield = f'<path d="M-9,-12 h18 v10 q0,10 -9,14 q-9,-4 -9,-14 Z" fill="#1A1D1B" stroke="{color}" stroke-width="1.6"/>'
+
+    def star(x: float, y: float, r: float) -> str:
+        pts = " ".join(f"{x + (r if i % 2 == 0 else r * .45) * math.sin(i * math.pi / 5):.1f},"
+                       f"{y - (r if i % 2 == 0 else r * .45) * math.cos(i * math.pi / 5):.1f}" for i in range(10))
+        return f'<polygon points="{pts}" fill="{color}"/>'
+
+    if rank == "eagle":
+        body = wings + shield + star(0, -2, 5)
+    elif rank == "supreme":
+        laurel = "".join(
+            f'<ellipse cx="{side * (6 + k * 3.2):.1f}" cy="{15 - k * 0.6:.1f}" rx="2.6" ry="1.3" fill="{color}" '
+            f'transform="rotate({side * (25 + k * 8)} {side * (6 + k * 3.2):.1f} {15 - k * 0.6:.1f})"/>'
+            for side in (-1, 1) for k in range(4))
+        body = wings + shield + star(0, -2, 5) + star(-7, -18, 3.4) + star(7, -18, 3.4) + laurel
+    else:
+        globe = (f'<circle r="11" fill="#1A1D1B" stroke="{color}" stroke-width="1.6"/>'
+                 f'<ellipse rx="4.6" ry="11" fill="none" stroke="{color}" stroke-width="1"/>'
+                 f'<path d="M-11,0 H11 M-9.5,-5.5 H9.5 M-9.5,5.5 H9.5" stroke="{color}" stroke-width=".9"/>')
+        body = wings + globe + star(0, -18, 5)
+    return f'<g transform="translate({cx:.1f},{cy:.1f})" filter="url(#glow)">{body}</g>'
+
 class SciFiHudTheme(Theme):
     id = "scifi_hud"
     name = "Tactical Ops"
@@ -362,6 +404,11 @@ class SciFiHudTheme(Theme):
         location = "_".join(fit_units(stats.location or tx["unknown"], 22).upper().replace(",", " ").split())
         sector = fit(tx["sector"].format(loc=location), 250, 11)
         right_px = max(_px(debrief, 11), _px(sector, 11)) + 20
+        rank = rank_of(stats)
+        rank_color = next(c for r, _, c in RANKS if r == rank)
+        right_px += RANK_W  # the rank block sits just left of the report lines
+        rank_name = tx["ranks"][rank]
+        rank_size = 15 if _px(rank_name, 15, mono=False) <= RANK_W - 84 else 12
         title = fit_units((opts.custom_title or tx["visor"]).upper(), 24)
         line = f"{title} / {tx['command']} // {tx['team']}"
         spacing = 0 if lang in NO_SPACING else 1 / 0.62
@@ -376,6 +423,10 @@ class SciFiHudTheme(Theme):
             f'<text x="{name_x}" y="80" class="s a" font-size="26" font-weight="700" filter="url(#glow)">{esc(name)}</text>'
             + (f'<text x="{name_x + name_px + 12:.1f}" y="78" class="m as" font-size="12" font-weight="700">'
                f'{esc(fit(agent, agent_room, 12))}</text>' if agent_room > 60 else "")
+            + _insignia(rank, w - 40 - right_px + 14 + 34, 56, rank_color)
+            + f'<text x="{w - 40 - right_px + 14 + 74:.1f}" y="50" class="m tl" font-size="9" font-weight="700"{_ls(lang, 1)}>{esc(tx["rank"])}</text>'
+            f'<text x="{w - 40 - right_px + 14 + 74:.1f}" y="70" class="s" font-size="{rank_size}" font-weight="800" fill="{rank_color}" '
+            f'filter="url(#glow)">{esc(fit(rank_name, RANK_W - 84, rank_size, mono=False))}</text>'
             + f'<text x="{w - 40}" y="46" text-anchor="end" class="m a" font-size="11" font-weight="700">{esc(debrief)}</text>'
             f'<text x="{w - 40}" y="64" text-anchor="end" class="m a" font-size="11" font-weight="700">{esc(sector)}</text>'
             f'<text x="{w - 40}" y="82" text-anchor="end" class="m g" font-size="11" font-weight="700">'

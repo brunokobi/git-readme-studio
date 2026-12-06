@@ -40,10 +40,12 @@ const ARCADE_TIERS = letters([
 const named = (names: string[], rules: string[], colors: string[]): LevelTier[] =>
   names.map((label, i) => ({ label, rule: rules[i], color: colors[i] }));
 
+const RANK_RULES = ["≥ 85%", "70–84%", "< 70%"];
+const RANK_COLORS = ["#F5C542", "#F28C28", "#CFD6DD"];
 const FOOTBALL_RULES = ["≥ 85", "75–84", "< 75"];
 const FOOTBALL_COLORS = ["#F5ECD6", "#6E8BFF", "#E2B84A"];  // white, blue and black cards, all framed in gold
-const TCG_RULES = ["≥ 2000", "≥ 500", "≥ 100", "< 100"];
-const TCG_COLORS = ["#F59E0B", "#9333EA", "#2563EB", "#9CA3AF"];
+const TCG_RULES = ["≥ 2000", "500–1999", "< 500"];
+const TCG_COLORS = ["#F59E0B", "#9333EA", "#2563EB"];
 const RPG_RULES = ["★ ≥ 100", "★ 25–99", "★ < 25"];
 const RPG_COLORS = ["#F5A524", "#C77DFF", "#5AA9FF"];
 const WANTED_TIERS = letters([
@@ -69,13 +71,21 @@ export const LEVELS: Record<string, Localized> = {
     ja: { title: "総合値でカードの色が決まる", how: "総合値（40〜99）はスピード・シュート・パス・ドリブル・守備・フィジカルの加重平均。貢献・コミット・PR・言語・Issue・アカウント年数から計算。", tiers: named(["レジェンド（白）", "年間ベストイレブン（青）", "ハイライト（黒）"], FOOTBALL_RULES, FOOTBALL_COLORS) },
     de: { title: "Kartenfarbe nach Gesamtwert", how: "Der Gesamtwert (40–99) ist der gewichtete Schnitt aus Tempo, Schuss, Pass, Dribbling, Defensive und Physis – aus Beiträgen, Commits, PRs, Sprachen, Issues und Kontoalter.", tiers: named(["Legende (weiß)", "Mannschaft des Jahres (blau)", "Spitzenform (schwarz)"], FOOTBALL_RULES, FOOTBALL_COLORS) },
   },
+  scifi_hud: {
+    pt: { title: "Patente do agente", how: "Pontuação ponderada de commits, contribuições no ano, PRs e estrelas. O emblema e o nome da patente aparecem no cabeçalho.", tiers: named(["Global", "Supremo", "Águia"], RANK_RULES, RANK_COLORS) },
+    en: { title: "Agent rank", how: "Weighted score of commits, contributions this year, PRs and stars. The rank insignia and name show in the header.", tiers: named(["Global", "Supreme", "Eagle"], RANK_RULES, RANK_COLORS) },
+    hi: { title: "एजेंट की रैंक", how: "कमिट, इस साल के योगदान, PR और स्टार का भारित स्कोर। रैंक का चिह्न और नाम हेडर में दिखते हैं।", tiers: named(["ग्लोबल", "सुप्रीम", "ईगल"], RANK_RULES, RANK_COLORS) },
+    zh: { title: "特工军衔", how: "提交、今年贡献、PR 和星标的加权得分。军衔徽章和名称显示在页眉。", tiers: named(["全球", "至尊", "雄鹰"], RANK_RULES, RANK_COLORS) },
+    ja: { title: "エージェントの階級", how: "コミット・今年の貢献・PR・スターの加重スコア。階級章と名前がヘッダーに表示される。", tiers: named(["グローバル", "シュプリーム", "イーグル"], RANK_RULES, RANK_COLORS) },
+    de: { title: "Agentenrang", how: "Gewichtete Punktzahl aus Commits, Beiträgen dieses Jahr, PRs und Sternen. Abzeichen und Rangname stehen im Kopfbereich.", tiers: named(["Global", "Supreme", "Adler"], RANK_RULES, RANK_COLORS) },
+  },
   tcg_card: {
-    pt: { title: "Raridade da carta", how: "Poder = estrelas + 2 × seguidores + commits ÷ 20. Quanto mais rara, mais forte o brilho holográfico da moldura. No deck, cada repositório tem a própria raridade pelas estrelas.", tiers: named(["Lendária", "Épica", "Rara", "Comum"], TCG_RULES, TCG_COLORS) },
-    en: { title: "Card rarity", how: "Power = stars + 2 × followers + commits ÷ 20. The rarer the card, the stronger the holographic foil. In the deck, each repository has its own rarity from its stars.", tiers: named(["Legendary", "Epic", "Rare", "Common"], TCG_RULES, TCG_COLORS) },
-    hi: { title: "कार्ड की दुर्लभता", how: "पावर = स्टार + 2 × फ़ॉलोअर + कमिट ÷ 20। कार्ड जितना दुर्लभ, होलोग्राफ़िक चमक उतनी तेज़। डेक में हर रिपॉज़िटरी की दुर्लभता उसके स्टार से तय होती है।", tiers: named(["पौराणिक", "महाकाव्य", "दुर्लभ", "साधारण"], TCG_RULES, TCG_COLORS) },
-    zh: { title: "卡牌稀有度", how: "战力 = 星标 + 2 × 关注者 + 提交 ÷ 20。越稀有，全息闪光越强。卡组中每个仓库按自己的星标决定稀有度。", tiers: named(["传说", "史诗", "稀有", "普通"], TCG_RULES, TCG_COLORS) },
-    ja: { title: "カードのレアリティ", how: "パワー = スター + 2 × フォロワー + コミット ÷ 20。レアなほどホロの輝きが強くなる。デッキでは各リポジトリがスター数で自分のレアリティを持つ。", tiers: named(["レジェンド", "エピック", "レア", "コモン"], TCG_RULES, TCG_COLORS) },
-    de: { title: "Kartenseltenheit", how: "Macht = Sterne + 2 × Follower + Commits ÷ 20. Je seltener, desto stärker die Holo-Folie. Im Deck hat jedes Repository seine eigene Seltenheit nach Sternen.", tiers: named(["Legendär", "Episch", "Selten", "Gewöhnlich"], TCG_RULES, TCG_COLORS) },
+    pt: { title: "Raridade da carta", how: "Poder = estrelas + 2 × seguidores + commits ÷ 20. Todas têm moldura holográfica; quanto mais rara, mais forte o brilho. No deck, cada repositório tem a própria raridade pelas estrelas.", tiers: named(["Lendária", "Épica", "Rara"], TCG_RULES, TCG_COLORS) },
+    en: { title: "Card rarity", how: "Power = stars + 2 × followers + commits ÷ 20. Every card has a holographic frame; the rarer, the stronger it shines. In the deck, each repository has its own rarity from its stars.", tiers: named(["Legendary", "Epic", "Rare"], TCG_RULES, TCG_COLORS) },
+    hi: { title: "कार्ड की दुर्लभता", how: "पावर = स्टार + 2 × फ़ॉलोअर + कमिट ÷ 20। कार्ड जितना दुर्लभ, होलोग्राफ़िक चमक उतनी तेज़। डेक में हर रिपॉज़िटरी की दुर्लभता उसके स्टार से तय होती है।", tiers: named(["पौराणिक", "महाकाव्य", "दुर्लभ"], TCG_RULES, TCG_COLORS) },
+    zh: { title: "卡牌稀有度", how: "战力 = 星标 + 2 × 关注者 + 提交 ÷ 20。越稀有，全息闪光越强。卡组中每个仓库按自己的星标决定稀有度。", tiers: named(["传说", "史诗", "稀有"], TCG_RULES, TCG_COLORS) },
+    ja: { title: "カードのレアリティ", how: "パワー = スター + 2 × フォロワー + コミット ÷ 20。レアなほどホロの輝きが強くなる。デッキでは各リポジトリがスター数で自分のレアリティを持つ。", tiers: named(["レジェンド", "エピック", "レア"], TCG_RULES, TCG_COLORS) },
+    de: { title: "Kartenseltenheit", how: "Macht = Sterne + 2 × Follower + Commits ÷ 20. Je seltener, desto stärker die Holo-Folie. Im Deck hat jedes Repository seine eigene Seltenheit nach Sternen.", tiers: named(["Legendär", "Episch", "Selten"], TCG_RULES, TCG_COLORS) },
   },
   arcade: {
     pt: { title: "Nota do jogador (B, A ou S)", how: "Pontuação ponderada de commits, estrelas, PRs, seguidores, contribuições no ano e maior sequência. A letra e a cor da nota mudam.", tiers: ARCADE_TIERS },

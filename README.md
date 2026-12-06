@@ -76,7 +76,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | **Tactical Ops** · `scifi_hud` | **War Cards** · `tcg_card` |
 |:---:|:---:|
 | <img src="docs/themes/scifi_hud.png" alt="scifi_hud" width="400" /> | <img src="docs/themes/tcg_card.png" alt="tcg_card" width="400" /> |
-| Console de operações táticas: placa de metal rebitada, mostradores analógicos em âmbar, telemetria numa folha presa por clipe, alvos com faders (top 10) e tubos nixie | Carta holográfica: moldura em arco-íris com brilho e faíscas, habilidades, atributos coloridos e deck list com raridade (top 10) |
+| Console de operações táticas: patente do agente (Águia, Supremo ou Global) com emblema, placa de metal rebitada, mostradores analógicos em âmbar, telemetria numa folha presa por clipe, alvos com faders (top 10) e tubos nixie | Carta holográfica: moldura em arco-íris com brilho e faíscas, habilidades, atributos coloridos e deck list com raridade (top 10) |
 
 | **Football Card** · `football_manager` | **Arcade** · `arcade · layout=compact` |
 |:---:|:---:|
@@ -116,18 +116,19 @@ Todo tema tem versão clara e escura. Candy Pink, Fluent, Material e Minimal for
 
 ### Níveis que mudam o visual
 
-Em seis temas a aparência muda de acordo com o perfil: os números são recalculados a cada geração do card, então o nível sobe sozinho conforme o perfil cresce. As contas usam escala logarítmica (os primeiros números contam muito, depois cresce devagar). No estúdio, o painel **Como o nível muda neste tema** aparece embaixo do preview.
+Em sete temas a aparência muda de acordo com o perfil: os números são recalculados a cada geração do card, então o nível sobe sozinho conforme o perfil cresce. As contas usam escala logarítmica (os primeiros números contam muito, depois cresce devagar). No estúdio, o painel **Como o nível muda neste tema** aparece embaixo do preview.
 
 | Tema | O que muda | Como é calculado | Níveis |
 |---|---|---|---|
 | `anime` | Letra e cor do selo de **rank de caçador** | Média de commits (máx. em 2.000), contribuições no ano (1.000), estrelas (500), seguidores (200), PRs (200) e anos de conta (10) | **S** ≥ 70% · **A** ≥ 58% · **B** ≥ 46% · **C** ≥ 34% · **D** ≥ 22% · **E** abaixo |
 | `football_manager` | Cor e acabamento da **carta** | Geral 40–99: média ponderada de ritmo (contribuições), finalização (commits), passe (PRs), drible (linguagens e volume de código), defesa (issues) e físico (tempo de conta e maior sequência) | **Lenda** (branca e dourada) ≥ 85 · **Seleção do ano** (azul e dourada) 75–84 · **Destaque** (preta e dourada) < 75 |
-| `tcg_card` | **Raridade** e força do brilho holográfico | Poder = estrelas + 2 × seguidores + commits ÷ 20. No deck, cada repositório tem a raridade das próprias estrelas (25 / 100 / 500) | **Lendária** ≥ 2000 · **Épica** ≥ 500 · **Rara** ≥ 100 · **Comum** abaixo |
+| `scifi_hud` | **Patente** do agente, com emblema no cabeçalho | Pontuação ponderada de commits, contribuições no ano, PRs e estrelas | **Global** ≥ 85% · **Supremo** 70–84% · **Águia** abaixo de 70% |
+| `tcg_card` | **Raridade** e força do brilho holográfico | Poder = estrelas + 2 × seguidores + commits ÷ 20. No deck, cada repositório tem a raridade das próprias estrelas (épica a partir de 25, lendária a partir de 100). Todas as cartas têm moldura holográfica e um brilho que atravessa a carta | **Lendária** ≥ 2000 · **Épica** 500–1999 · **Rara** abaixo de 500 |
 | `arcade` | Letra e cor da **nota** | Pontuação ponderada de commits, estrelas, PRs, seguidores, contribuições no ano e maior sequência | **S** ≥ 85% · **A** 70–84% · **B** abaixo de 70% |
 | `neon_sunset` | Estrelas acesas no **nível de procurado** | Contribuições no último ano | ★5 ≥ 2000 · ★4 de 1000 a 1999 · ★3 abaixo de 1000 |
 | `rpg` | **Nível do herói** e cor dos itens do inventário | Nível 1–99 pelo XP = commits + 3 × PRs + 2 × issues + 5 × estrelas; cada item (repositório) pela quantidade de estrelas | **Lendário** ≥ 100 · **Épico** 25–99 · **Raro** abaixo de 25 |
 
-Os outros temas (`matrix_8bit`, `scifi_hud`, `kawaii_pink`, `minimal`, `fluent`, `material`) mostram os números sem faixas de nível.
+Os outros temas (`matrix_8bit`, `kawaii_pink`, `minimal`, `fluent`, `material`) mostram os números sem faixas de nível.
 
 ### Idiomas
 
@@ -172,7 +173,7 @@ LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail e Telegr
 
 ### Notícias de IA (opcional)
 
-Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, alertas do mercado da bola no `football_manager`, monitor CRT com carimbos no `scifi_hud`, notificações do sistema numa janela de status no `anime`, caixa de entrada no `fluent`, pergaminho com corações e laços no `kawaii_pink`, lista limpa no `minimal`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
+Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, alertas do mercado da bola no `football_manager`, monitor CRT com carimbos no `scifi_hud`, notificações do sistema numa janela de status no `anime`, caixa de entrada no `fluent`, pergaminho com corações e laços no `kawaii_pink`, lista limpa no `minimal`... Não depende do seu usuário do GitHub. No estúdio, a opção **Incluir notícias de IA** já vem marcada: escolha top 3, 5 ou 10, ou desmarque se não quiser.
 
 ```markdown
 [![Top notícias de IA](https://readme.brunokobi.tech/api/news?theme=arcade&limit=5)](https://brunokobi.tech/news)

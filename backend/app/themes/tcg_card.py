@@ -15,7 +15,6 @@ PANEL = "#12141C"
 
 # name, light, dark, accent
 RARITIES = {
-    "COMMON": ("#E5E7EB", "#9CA3AF", "#C0C7D1"),
     "RARE": ("#93C5FD", "#1E3A8A", "#2563EB"),
     "EPIC": ("#D8B4FE", "#581C87", "#9333EA"),
     "LEGENDARY": ("#FDE68A", "#92400E", "#F59E0B"),
@@ -26,7 +25,7 @@ RARITIES = {
 # in every one of these markets, and PR/issue/fork are GitHub terms.
 TEXT = {
     "en": {
-        "rarity": {"COMMON": "Common", "RARE": "Rare", "EPIC": "Epic", "LEGENDARY": "Legendary"},
+        "rarity": {"RARE": "Rare", "EPIC": "Epic", "LEGENDARY": "Legendary"},
         "types": {"data": "Data Sorcerer", "frontend": "Pixel Illusionist", "backend": "API Guardian",
                   "systems": "Metal Golem", "enterprise": "Enterprise Knight", "devops": "Pipeline Ranger",
                   "mobile": "Pocket Bard", "general": "Code Wanderer"},
@@ -53,7 +52,7 @@ TEXT = {
         "wd": ("M", "T", "W", "T", "F", "S", "S"),
     },
     "pt": {
-        "rarity": {"COMMON": "Comum", "RARE": "Rara", "EPIC": "Épica", "LEGENDARY": "Lendária"},
+        "rarity": {"RARE": "Rara", "EPIC": "Épica", "LEGENDARY": "Lendária"},
         "types": {"data": "Feiticeiro de Dados", "frontend": "Ilusionista de Pixels", "backend": "Guardião de APIs",
                   "systems": "Golem de Metal", "enterprise": "Cavaleiro Corporativo", "devops": "Patrulheiro de Pipelines",
                   "mobile": "Bardo de Bolso", "general": "Andarilho do Código"},
@@ -81,7 +80,7 @@ TEXT = {
         "wd": ("S", "T", "Q", "Q", "S", "S", "D"),
     },
     "de": {
-        "rarity": {"COMMON": "Gewöhnlich", "RARE": "Selten", "EPIC": "Episch", "LEGENDARY": "Legendär"},
+        "rarity": {"RARE": "Selten", "EPIC": "Episch", "LEGENDARY": "Legendär"},
         "types": {"data": "Datenzauberer", "frontend": "Pixel-Illusionist", "backend": "API-Wächter",
                   "systems": "Metallgolem", "enterprise": "Konzernritter", "devops": "Pipeline-Waldläufer",
                   "mobile": "Taschenbarde", "general": "Code-Wanderer"},
@@ -109,7 +108,7 @@ TEXT = {
         "wd": ("M", "D", "M", "D", "F", "S", "S"),
     },
     "hi": {
-        "rarity": {"COMMON": "साधारण", "RARE": "दुर्लभ", "EPIC": "महाकाव्य", "LEGENDARY": "पौराणिक"},
+        "rarity": {"RARE": "दुर्लभ", "EPIC": "महाकाव्य", "LEGENDARY": "पौराणिक"},
         "types": {"data": "डेटा जादूगर", "frontend": "पिक्सेल मायावी", "backend": "API रक्षक",
                   "systems": "धातु गोलेम", "enterprise": "एंटरप्राइज़ योद्धा", "devops": "पाइपलाइन रेंजर",
                   "mobile": "पॉकेट चारण", "general": "कोड यायावर"},
@@ -137,7 +136,7 @@ TEXT = {
         "wd": ("सो", "मं", "बु", "गु", "शु", "श", "र"),
     },
     "zh": {
-        "rarity": {"COMMON": "普通", "RARE": "稀有", "EPIC": "史诗", "LEGENDARY": "传说"},
+        "rarity": {"RARE": "稀有", "EPIC": "史诗", "LEGENDARY": "传说"},
         "types": {"data": "数据术士", "frontend": "像素幻术师", "backend": "API 守护者", "systems": "金属魔像",
                   "enterprise": "企业骑士", "devops": "管线游侠", "mobile": "口袋吟游诗人", "general": "代码浪人"},
         "type_line": "开发者 — {type}", "year_code": "年", "abilities": "能力",
@@ -160,7 +159,7 @@ TEXT = {
         "wd": ("一", "二", "三", "四", "五", "六", "日"),
     },
     "ja": {
-        "rarity": {"COMMON": "コモン", "RARE": "レア", "EPIC": "エピック", "LEGENDARY": "レジェンド"},
+        "rarity": {"RARE": "レア", "EPIC": "エピック", "LEGENDARY": "レジェンド"},
         "types": {"data": "データの魔術師", "frontend": "ピクセル幻術師", "backend": "APIの守護者",
                   "systems": "メタルゴーレム", "enterprise": "エンタープライズ騎士", "devops": "パイプラインレンジャー",
                   "mobile": "ポケット吟遊詩人", "general": "コードの旅人"},
@@ -196,10 +195,12 @@ STYLE = (
     "@keyframes orb{50%{transform:scale(1.06)}}"
     ".tw{transform-box:fill-box;transform-origin:center;animation:tw 2.6s ease-in-out infinite both}"
     "@keyframes tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.55)}}"
+    ".sweep{animation:sweep 5s ease-in-out infinite}"
+    "@keyframes sweep{0%,55%{transform:translateX(-360px)}100%{transform:translateX(1200px)}}"
 )
 
-# Foil strength per tier: how much rainbow shows over the metal frame.
-FOIL = {"COMMON": 0.18, "RARE": 0.3, "EPIC": 0.42, "LEGENDARY": 0.55}
+# Foil strength per tier: how much rainbow shows over the metal frame (a vivid holo border on every card).
+FOIL = {"RARE": 0.62, "EPIC": 0.72, "LEGENDARY": 0.82}
 # Sparkles (x, y, radius, delay) in a 800-wide card; y < 0 counts from the bottom.
 SPARKLES = (
     (14, 120, 7, 0.0), (10, 300, 4, 1.1), (18, 520, 6, 0.6), (12, -150, 5, 1.7), (786, 90, 6, 0.9), (790, 260, 4, 0.2),
@@ -219,9 +220,7 @@ def rarity(stats: UserStats) -> str:
         return "LEGENDARY"
     if power >= 500:
         return "EPIC"
-    if power >= 100:
-        return "RARE"
-    return "COMMON"
+    return "RARE"
 
 
 def _defs(tier: str) -> str:
@@ -273,6 +272,17 @@ def _foil_card(w: int, h: int, rx: float, tier: str) -> str:
         f'<g>{dots}</g>'
         f'<rect x="16" y="16" width="{w - 32}" height="{h - 32}" rx="16" fill="none" stroke="#FDE68A" stroke-opacity=".5" stroke-width="1.5"/>'
         + sparkles
+    )
+
+
+def _sweep(w: int, h: int, rx: float) -> str:
+    """A band of light that crosses the whole card every few seconds, over everything else."""
+    return (
+        '<defs><linearGradient id="sweepg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+        '<stop offset=".5" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+        f'<clipPath id="sweepclip"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath></defs>'
+        f'<g clip-path="url(#sweepclip)" pointer-events="none"><g class="sweep">'
+        f'<rect x="0" y="-40" width="160" height="{h + 80}" fill="url(#sweepg)" transform="skewX(-20)"/></g></g>'
     )
 
 
@@ -337,13 +347,11 @@ def _section(x: float, y: float, label: str, accent: str, lang: str, max_px: flo
 
 
 def _repo_rarity(stars: int) -> str:
-    if stars >= 500:
-        return "LEGENDARY"
     if stars >= 100:
-        return "EPIC"
+        return "LEGENDARY"
     if stars >= 25:
-        return "RARE"
-    return "COMMON"
+        return "EPIC"
+    return "RARE"
 
 
 def _set_line(tx: dict, tier: str, stats: UserStats, limit: int) -> str:
@@ -481,6 +489,7 @@ class TcgCardTheme(Theme):
         if opts.custom_title:
             parts.append(f'<text x="{w / 2}" y="{h - 4}" text-anchor="middle" class="s" font-size="9" fill="{PANEL}"'
                          f'{_ls(lang, 2)}>{esc(fit_units(opts.custom_title.upper(), 60))}</text>')
+        parts.append(_sweep(w, h, 24))
         return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
                             desc=tx["desc"].format(tier=tx["rarity"][tier], commits=stats.total_commits,
                                                    repos=stats.public_repos))
@@ -589,6 +598,7 @@ class TcgCardTheme(Theme):
             parts.append(f'<text x="{w / 2}" y="{h - 4}" text-anchor="middle" class="s" font-size="9" fill="{PANEL}"'
                          f'{_ls(lang, 2)}>{esc(fit_units(opts.custom_title.upper(), 60))}</text>')
         shown = min(10, len(stats.top_repos))
+        parts.append(_sweep(w, h, 26))
         return svg_document(w, h, "".join(parts), style=STYLE + FULL_STYLE, title=tx["title"].format(user=stats.username),
                             desc=tx["desc_full"].format(tier=tx["rarity"][tier], commits=stats.total_commits,
                                                         repos=stats.public_repos, n=shown))
@@ -746,7 +756,7 @@ class TcgCardTheme(Theme):
         prefix_units = text_units(tx["missing"].format(detail=""))
         line = tx["missing"].format(detail=fit_units(detail, max(20, 96 - prefix_units)))
         body = (
-            _defs("COMMON")
+            _defs("RARE")
             + f'<rect width="{w}" height="{h}" rx="22" fill="url(#metal)"/>'
             + f'<rect x="14" y="14" width="{w - 28}" height="{h - 28}" rx="14" fill="{PANEL}"/>'
             + f'<text x="{w / 2}" y="84" text-anchor="middle" class="r ink" font-size="28" font-weight="700">{esc(fit_units(title, 36))}</text>'

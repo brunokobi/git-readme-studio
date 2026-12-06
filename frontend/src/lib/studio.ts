@@ -56,6 +56,11 @@ export const FALLBACK_THEMES: ThemesResponse = {
   hideable: Object.keys(HIDE_LABELS),
 };
 
+/** The mode a theme opens in: the game themes in dark; Candy Pink, Fluent, Material and Minimal in light. */
+export function defaultMode(themeId: string, themes: ThemeInfo[] = FALLBACK_THEMES.themes): "dark" | "light" {
+  return themes.find((t) => t.id === themeId)?.default_mode === "light" ? "light" : "dark";
+}
+
 export function supportsLight(theme: ThemeInfo | undefined): boolean {
   return !!theme?.modes.includes("light");
 }
@@ -286,6 +291,7 @@ export function readUrlState(): Partial<CardOptions> {
   if (q.get("layout") === "compact") state.layout = "compact";
   if (q.get("snake") === "0") state.snake = false;
   if (q.get("news") === "1") state.news = true;
+  if (q.get("news") === "0") state.news = false;
   const limit = Number(q.get("news_limit"));
   if (NEWS_LIMITS.includes(limit)) state.newsLimit = limit;
   const contacts: Contacts = {};
@@ -302,12 +308,12 @@ export function writeUrlState(opts: CardOptions, lang: Lang = "pt"): void {
   if (lang !== "pt") params.set("lang", lang);
   if (opts.user) params.set("user", opts.user);
   params.set("theme", opts.theme);
-  if (opts.mode === "light") params.set("mode", "light");
+  params.set("mode", opts.mode);  // always written: some themes open in light by default
   if (opts.hide.length) params.set("hide", opts.hide.join(","));
   if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
   if (opts.layout === "compact") params.set("layout", "compact");
   if (!opts.snake) params.set("snake", "0");
-  if (opts.news) params.set("news", "1");
+  if (!opts.news) params.set("news", "0");  // AI news is on by default
   if (opts.news && opts.newsLimit !== 5) params.set("news_limit", String(opts.newsLimit));
   for (const { kind } of CONTACTS) if (opts.contacts[kind]?.trim()) params.set(`c_${kind}`, opts.contacts[kind]!.trim());
   window.history.replaceState(null, "", `${window.location.pathname}?${params}`);

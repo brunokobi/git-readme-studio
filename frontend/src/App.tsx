@@ -23,6 +23,7 @@ import {
   snakeUrl,
   supportsFull,
   supportsLight,
+  defaultMode,
   visitorUrl,
   writeUrlState,
 } from "./lib/studio";
@@ -46,12 +47,12 @@ export default function App() {
   const [user, setUser] = useState(initial.user ?? "");
   const [inputError, setInputError] = useState("");
   const [theme, setTheme] = useState(initial.theme ?? "matrix_8bit");
-  const [mode, setMode] = useState<Mode>(initial.mode ?? "dark");
+  const [mode, setMode] = useState<Mode>(initial.mode ?? defaultMode(initial.theme ?? "matrix_8bit"));
   const [hide, setHide] = useState<string[]>(initial.hide ?? []);
   const [customTitle, setCustomTitle] = useState(initial.customTitle ?? "");
   const [layout, setLayout] = useState<Layout>(initial.layout ?? "full");
   const [snake, setSnake] = useState(initial.snake ?? true);
-  const [news, setNews] = useState(initial.news ?? false);
+  const [news, setNews] = useState(initial.news ?? true);  // AI news on by default
   const [newsLimit, setNewsLimit] = useState(initial.newsLimit ?? 5);
   const [contactInput, setContactInput] = useState<Contacts>(initial.contacts ?? {});
 
