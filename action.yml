@@ -8,10 +8,10 @@ inputs:
     description: GitHub username (defaults to the repository owner)
     default: ${{ github.repository_owner }}
   theme:
-    description: matrix_8bit | neon_sunset | rpg | arcade | scifi_hud | tcg_card | anime | football_manager | kawaii_pink | minimal | fluent | material
+    description: matrix_8bit | neon_sunset | rpg | arcade | scifi_hud | tcg_card | anime | football_manager | kawaii_pink | fluent | material | minimal
     default: matrix_8bit
   mode:
-    description: dark | light (fluent only)
+    description: dark | light (kawaii_pink, fluent, material and minimal only)
     default: dark
   hide:
     description: Comma-separated metrics to hide, e.g. "issues,forks"

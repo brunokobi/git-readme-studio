@@ -16,8 +16,8 @@ from .tcg_card import TcgCardTheme
 THEMES: dict[str, Theme] = {
     theme.id: theme
     for theme in (
-        Matrix8BitTheme(), NeonSunsetTheme(), RpgTheme(), ArcadeTheme(), SciFiHudTheme(),
-        TcgCardTheme(), FootballManagerTheme(), FluentTheme(), MaterialTheme(), KawaiiPinkTheme(), MinimalTheme(), AnimeTheme(),
+        Matrix8BitTheme(), NeonSunsetTheme(), RpgTheme(), ArcadeTheme(), SciFiHudTheme(), TcgCardTheme(),
+        AnimeTheme(), FootballManagerTheme(), KawaiiPinkTheme(), FluentTheme(), MaterialTheme(), MinimalTheme(),
     )
 }
 

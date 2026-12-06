@@ -141,10 +141,10 @@ Um SVG separado, para usar junto com o card: um joguinho animado em cima do seu 
 | `tcg_card` | **Duelo da Memória** (Memory Duel): cartas viradas para baixo revelam o ano em onda |
 | `anime` | **Explosão de Aura** (Aura Burst): numa moldura tech recortada, cartas violeta despertam em onda e revelam o ano |
 | `football_manager` | **Desafio de Drible** (Dribble Challenge): a bola dribla por todos os dias ativos num campo riscado a giz até o GOL! |
-| `minimal` | **Linha do Tempo** (Timeline): o calendário aparece coluna a coluna atrás de uma linha de progresso |
 | `kawaii_pink` | **Caça aos Laços** (Bow Hunt): uma varinha abre o papel de presente e revela laços, corações e estrelas; embaixo, sorvetes por dia da semana |
 | `fluent` | **Campo Minado** (Minesweeper): um clique abre o tabuleiro em cascata |
 | `material` | **Quebra-Blocos** (Breakout): raquete e bolinha quebram o calendário coluna por coluna |
+| `minimal` | **Linha do Tempo** (Timeline): o calendário aparece coluna a coluna atrás de uma linha de progresso |
 
 O nome e os textos do jogo seguem o `lang` (ex.: `Campo Minado`, `扫雷`, `Schatzsuche`). No servidor público são os **últimos ~90 dias**; quem hospeda o próprio servidor com `GITHUB_TOKEN` (ou usa a GitHub Action) tem o **ano inteiro**.
 
@@ -218,8 +218,8 @@ Centralizado, com HTML:
 | Parâmetro | Valores | Padrão |
 |---|---|---|
 | `user` | seu login do GitHub (**obrigatório**) | |
-| `theme` | `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `anime`, `football_manager`, `kawaii_pink`, `minimal`, `fluent`, `material` | `matrix_8bit` |
-| `mode` | `dark` ou `light` (só `fluent` e `material` mudam) | `dark` |
+| `theme` | `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `anime`, `football_manager`, `kawaii_pink`, `fluent`, `material`, `minimal` | `matrix_8bit` |
+| `mode` | `dark` ou `light` (só `kawaii_pink`, `fluent`, `material` e `minimal` mudam) | `dark` |
 | `hide` | métricas a ocultar, separadas por vírgula: `commits`, `prs`, `issues`, `stars`, `forks`, `repos`, `followers`, `streak`, `age`, `languages`, `top_repos`, `avatar`, `activity` | |
 | `custom_title` | título ou assinatura curta (até 24 caracteres) | depende do tema |
 | `layout` | `full` (card completo: top 10 e mais estatísticas) ou `compact` (card menor) | `full` |
