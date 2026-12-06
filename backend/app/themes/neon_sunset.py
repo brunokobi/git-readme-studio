@@ -1,6 +1,7 @@
-import math
+import base64
 import unicodedata
 from datetime import date, timedelta
+from pathlib import Path
 
 from ..i18n import fit, is_wide, pick, text_units, weekday_name
 from ..models import UserStats
@@ -22,8 +23,6 @@ STYLE = (
     "@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.75}}"
     ".sweep{transform-origin:120px 228px;animation:spin 4s linear infinite}"
     "@keyframes spin{to{transform:rotate(360deg)}}"
-    ".sirR{animation:sir .7s steps(1) infinite}.sirB{animation:sir .7s steps(1) .35s infinite}"
-    "@keyframes sir{50%{opacity:.12}}"
     ".blip{animation:blip 2s ease-in-out infinite}@keyframes blip{50%{opacity:.35}}"
 )
 
@@ -212,125 +211,27 @@ FULL_DEFS = (
 PANEL = 'fill="#0E051E" fill-opacity=".66" stroke="#00F5D4" stroke-opacity=".35" stroke-width="1.2" rx="14"'
 
 
+CITY_FILE = Path(__file__).with_name("assets") / "neon_city.jpg"
+CITY_B64 = "data:image/jpeg;base64," + base64.b64encode(CITY_FILE.read_bytes()).decode("ascii")
+CITY_FROM = 0.6  # the sunset avenue fills the card from 60% of its height down
+
+
 def _backdrop(width: int, height: int, mask: str = "sunmask", palms: bool = True) -> str:
-    grid_top = height - 78
-    vx = width / 2
-    lines = [
-        f'<line x1="0" y1="{grid_top + (i ** 1.7) * 3.2:.1f}" x2="{width}" y2="{grid_top + (i ** 1.7) * 3.2:.1f}"/>'
-        for i in range(1, 9)
-    ]
-    lines += [
-        f'<line x1="{vx}" y1="{grid_top - 30}" x2="{vx + k * 120}" y2="{height}"/>' for k in range(-7, 8)
-    ]
+    """Night-violet sky on top; from 60% of the height down, a sunset beach-avenue illustration (palms and a
+    patrol car) takes the place of the pink and orange glow, fading in from the sky."""
+    top = round(height * CITY_FROM)
+    fade = min(120, round((height - top) * 0.45))
+    band = height - top + fade
+    y0 = top - fade
     return (
+        '<defs><linearGradient id="cityfade" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="{fade / band:.3f}" stop-color="#fff"/></linearGradient>'
+        f'<mask id="citymask"><rect x="0" y="{y0}" width="{width}" height="{band}" fill="url(#cityfade)"/></mask>'
+        f'<clipPath id="card"><rect width="{width}" height="{height}" rx="18"/></clipPath></defs>'
         f'<rect width="{width}" height="{height}" rx="18" fill="url(#sky)"/>'
-        f'<circle cx="{width - 160}" cy="{height - 110}" r="120" fill="url(#sun)" opacity=".38" mask="url(#{mask})"/>'
-        f'<clipPath id="floor"><rect x="0" y="{grid_top}" width="{width}" height="{height - grid_top}" rx="18"/></clipPath>'
-        f'<g clip-path="url(#floor)" stroke="{PINK}" stroke-opacity=".45" stroke-width="1">{"".join(lines)}</g>'
-        + (_palms(width, height, grid_top) if palms else "")
+        f'<g clip-path="url(#card)"><image href="{CITY_B64}" x="0" y="{y0}" width="{width}" height="{band}" '
+        'preserveAspectRatio="xMidYMid slice" mask="url(#citymask)"/></g>'
     )
-
-
-def _palm(bx: float, by: float, height: float, lean: float, size: float = 1.0) -> str:
-    """Synthwave palm silhouette: a curved, tapered trunk with rings and a crown of drooping fronds,
-    dark violet with a pink rim light. (bx, by) is the foot; lean pushes the crown sideways."""
-    tx, ty = bx + lean, by - height
-    cx, cy = bx + lean * 0.15, by - height * 0.55  # trunk control point: the bend near the foot
-    def at(t: float) -> tuple[float, float]:
-        u = 1 - t
-        return u * u * bx + 2 * u * t * cx + t * t * tx, u * u * by + 2 * u * t * cy + t * t * ty
-    left, right = [], []
-    steps = 14
-    for i in range(steps + 1):
-        t = i / steps
-        (x0, y0), (x1, y1) = at(max(0, t - 0.01)), at(min(1, t + 0.01))
-        dx, dy = x1 - x0, y1 - y0
-        n = math.hypot(dx, dy) or 1
-        half = (9 - 5 * t) * size / 2
-        px, py = -dy / n * half, dx / n * half
-        x, y = at(t)
-        left.append(f"{x + px:.1f},{y + py:.1f}")
-        right.append(f"{x - px:.1f},{y - py:.1f}")
-    trunk = f'<polygon points="{" ".join(left + right[::-1])}"/>'
-    rings = "".join(
-        f'<line x1="{at(t)[0] - 4 * size:.1f}" y1="{at(t)[1]:.1f}" x2="{at(t)[0] + 4 * size:.1f}" y2="{at(t)[1] + 1.5:.1f}"/>'
-        for t in (i / 12 for i in range(1, 12))
-    )
-    fronds = []
-    for angle, length in ((-170, 78), (-145, 70), (-118, 52), (-90, 40), (-62, 54), (-35, 72), (-8, 80), (150, 46), (30, 48)):
-        a = math.radians(angle)
-        L = length * size
-        ex, ey = tx + math.cos(a) * L, ty + math.sin(a) * L + L * 0.45  # tips droop under their own weight
-        mx, my = tx + math.cos(a) * L * 0.55, ty + math.sin(a) * L * 0.55 - L * 0.08
-        nx, ny = -math.sin(a) * 7 * size, math.cos(a) * 7 * size
-        fronds.append(f'<path d="M{tx:.1f},{ty:.1f} Q{mx + nx:.1f},{my + ny:.1f} {ex:.1f},{ey:.1f} '
-                      f'Q{mx - nx * 0.2:.1f},{my - ny * 0.2 + 6 * size:.1f} {tx:.1f},{ty:.1f}Z"/>')
-        # a row of leaflets hanging off each frond
-        for k in range(1, 5):
-            t = k / 5
-            fx = (1 - t) ** 2 * tx + 2 * (1 - t) * t * (mx + nx * .4) + t * t * ex
-            fy = (1 - t) ** 2 * ty + 2 * (1 - t) * t * (my + ny * .4) + t * t * ey
-            fronds.append(f'<path d="M{fx:.1f},{fy:.1f} l{-math.sin(a) * 3 * size:.1f},{9 * size * (1 - t * .4):.1f}" '
-                          f'stroke-width="{2.2 * size:.1f}" fill="none" stroke-linecap="round"/>')
-    return (
-        f'<g fill="#12061F" stroke="#12061F">{trunk}{"".join(fronds)}</g>'
-        f'<g stroke="#2A0F3D" stroke-width="1.2">{rings}</g>'
-        f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="{5 * size:.1f}" fill="#12061F"/>'
-    )
-
-
-def _palms(width: int, height: int, horizon: float) -> str:
-    """Palm silhouettes at the edges: on the cards a tall pair on the right and a smaller pair on the left,
-    all leaning in; on short banners only the right-edge palm."""
-    scale = min(1.0, height / 600)
-    tall = _palm(width - 26, horizon + 12, 230 * scale + 60, -40, scale + .05)
-    if height < 400:
-        return f'<g opacity=".92">{tall}</g>'
-    return (
-        f'<g opacity=".78">{_palm(width - 78, horizon + 16, 170 * scale + 40, -22, scale * .78)}'
-        f'{_palm(70, horizon + 16, 150 * scale + 40, 20, scale * .72)}</g>'
-        f'<g opacity=".92">{tall}{_palm(22, horizon + 12, 200 * scale + 50, 38, scale * .92)}</g>'
-    )
-
-
-def _police_car(x: float, y: float, scale: float = 1.0) -> str:
-    """Side view of a generic black-and-white patrol car with a flashing red/blue light bar, headlight beam,
-    neon underglow and speed streaks. (x, y) is the rear wheel's ground point; the car faces right."""
-    body = (
-        # speed streaks behind the car
-        f'<g stroke="{CYAN}" stroke-linecap="round" opacity=".55">'
-        '<line x1="-12" y1="-12" x2="-58" y2="-12" stroke-width="2"/>'
-        '<line x1="-18" y1="-21" x2="-46" y2="-21" stroke-width="1.5"/>'
-        '<line x1="-10" y1="-29" x2="-34" y2="-29" stroke-width="1.2"/></g>'
-        # headlight beam and neon underglow
-        '<polygon points="132,-16 196,-28 196,-1" fill="#FFF3B0" opacity=".16"/>'
-        f'<ellipse cx="66" cy="0" rx="62" ry="3.5" fill="{PINK}" opacity=".55" filter="url(#glow)"/>'
-        # cabin, lower body and the white doors
-        '<polygon points="30,-21 46,-37 88,-37 104,-21" fill="#0B0918" stroke="#3A1F5C" stroke-width="1"/>'
-        '<polygon points="37,-22 49,-34 64,-34 64,-22" fill="#7DD3FC" opacity=".38"/>'
-        '<polygon points="68,-22 68,-34 85,-34 96,-22" fill="#7DD3FC" opacity=".38"/>'
-        '<path d="M2,-8 L4,-19 Q6,-22 12,-22 L122,-21 Q131,-20 132,-14 L132,-8 Z" fill="#0B0918" '
-        f'stroke="{PINK}" stroke-opacity=".7" stroke-width="1"/>'
-        '<path d="M36,-21 L98,-21 L98,-9 L36,-9 Z" fill="#E9E6F2"/>'
-        '<line x1="66" y1="-21" x2="66" y2="-9" stroke="#0B0918" stroke-width="1"/>'
-        # star badge on the front door
-        '<polygon points="52,-19 53.4,-16.2 56.4,-15.8 54.2,-13.8 54.8,-10.8 52,-12.3 49.2,-10.8 49.8,-13.8 47.6,-15.8 50.6,-16.2" fill="#C9A227"/>'
-        # lights: tail, head, and the light bar on the roof
-        '<rect x="1" y="-17" width="4" height="5" rx="1" fill="#FF3B3B"/>'
-        '<rect x="128" y="-17" width="5" height="4" rx="1" fill="#FFF7D1"/>'
-        '<rect x="56" y="-41" width="22" height="4" rx="1.5" fill="#1A1430"/>'
-        '<g class="sirR"><rect x="56" y="-41" width="11" height="4" rx="1.5" fill="#FF2D2D"/>'
-        '<circle cx="61" cy="-39" r="9" fill="#FF2D2D" opacity=".45" filter="url(#glow)"/></g>'
-        '<g class="sirB"><rect x="67" y="-41" width="11" height="4" rx="1.5" fill="#2D7BFF"/>'
-        '<circle cx="73" cy="-39" r="9" fill="#2D7BFF" opacity=".45" filter="url(#glow)"/></g>'
-        # wheels
-        + "".join(
-            f'<circle cx="{wx}" cy="-7" r="9" fill="#050509" stroke="#2A0F3D" stroke-width="1.5"/>'
-            f'<circle cx="{wx}" cy="-7" r="3.2" fill="{CYAN}" opacity=".85"/>'
-            for wx in (26, 108)
-        )
-    )
-    return f'<g class="cruise" transform="translate({x:.1f},{y:.1f}) scale({scale})">{body}</g>'
 
 
 def _display_w(text: str, size: float) -> float:
@@ -522,11 +423,6 @@ class NeonSunsetTheme(Theme):
             f'<text x="{name_x}" y="66" class="d w" font-size="26" filter="url(#glow)">{esc(fit(stats.display_name, 24))}</text>'
             f'<text x="{name_x}" y="86" class="s c" font-size="12" font-weight="600">{esc(fit(handle, 50))}</text>'
         )
-        # patrol car cruising in the free strip between the name and the wanted stars, when the name leaves room
-        name_end = name_x + max(_display_w(fit(stats.display_name, 24), 26), len(fit(handle, 50)) * 6.6)
-        car_x = max(name_end + 70, 330)
-        if car_x + 0.75 * 196 <= 575:
-            parts.append(_police_car(car_x, 100, 0.75))
         parts.append(self._wanted(stats, tx, lang))
         parts.append(self._radar(stats, tx, lang))
         parts.append(self._bank(stats, opts, tx))
@@ -800,7 +696,6 @@ class NeonSunsetTheme(Theme):
             parts.append(self._heat_panel(stats, 662, 152, tx, lang))
             parts.append(self._patrol_panel(stats, 662, 152, tx, lang))
         parts.append(self._rap_sheet(stats, opts, 662, 152, tx))
-        parts.append(_police_car(250, h - 14))  # patrol car on the neon grid under the panels
         return svg_document(w, h, "".join(parts), style=STYLE + FULL_STYLE, title=tx["title"].format(user=stats.username),
                             desc=_desc(tx, stats) + tx["desc_top"].format(n=min(10, len(stats.top_repos))))
 

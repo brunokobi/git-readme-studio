@@ -66,7 +66,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | **Matrix BK** · `matrix_8bit` | **Neon Sunset** · `neon_sunset` |
 |:---:|:---:|
 | <img src="docs/themes/matrix_8bit.png" alt="matrix_8bit" width="400" /> | <img src="docs/themes/neon_sunset.png" alt="neon_sunset" width="400" /> |
-| Terminal CRT no espaço: céu estrelado atrás da chuva de 0/1, disco voador em pixel art com o selo no feixe, telemetria de boot, top 10 em `ls -lS`, mapa de atividade e cron por dia da semana | HUD neon com palmeiras nas bordas e uma viatura com a sirene piscando no chão neon: procurado, saldo, arsenal, top 10 de missões "most wanted" e ficha criminal |
+| Terminal CRT no espaço: céu estrelado atrás da chuva de 0/1, disco voador em pixel art com o selo no feixe, telemetria de boot, top 10 em `ls -lS`, mapa de atividade e cron por dia da semana | HUD neon: céu violeta em cima e, da metade para baixo, uma avenida à beira-mar no pôr do sol com palmeiras e uma viatura de patrulha: procurado, saldo, arsenal, top 10 de missões "most wanted" e ficha criminal |
 
 | **Fantasy RPG** · `rpg` | **Arcade** · `arcade` |
 |:---:|:---:|
