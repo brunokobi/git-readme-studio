@@ -20,7 +20,7 @@ RUN useradd --create-home --uid 10001 studio
 USER studio
 
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=30s --start-interval=2s \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
 
 # One worker keeps the in-memory cache and limiter shared.
