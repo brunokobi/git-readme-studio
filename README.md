@@ -83,9 +83,9 @@ Prints gerados com um perfil de exemplo. O nome em código é o valor do parâme
 
 ### Cobrinha de contribuições (extra)
 
-Uma cobra animada come o seu calendário de contribuições do último ano, nas cores do tema escolhido. Fica num SVG separado, para usar junto com o card.
+Uma cobra animada come o seu calendário de contribuições, nas cores do tema escolhido. No servidor público são os **últimos ~90 dias**; quem hospeda o próprio servidor com `GITHUB_TOKEN` (ou usa a GitHub Action) tem o **ano inteiro**. Fica num SVG separado, para usar junto com o card.
 
-| `theme=arcade` | `theme=material&mode=light` |
+| `theme=arcade` (90 dias) | `theme=material&mode=light` (1 ano) |
 |:---:|:---:|
 | <img src="docs/themes/snake_arcade.png" alt="cobrinha arcade" width="400" /> | <img src="docs/themes/snake_material_light.png" alt="cobrinha material claro" width="400" /> |
 

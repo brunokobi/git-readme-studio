@@ -15,9 +15,8 @@ from .base import MONO, SANS, RenderOptions, esc, fmt_int, svg_document, truncat
 
 SERIF = "'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif"
 
-CELL = 11
-GAP = 3
-STEP = CELL + GAP
+MARGIN = 34
+MAX_STEP = 26  # short calendars (REST fallback, ~13 weeks) get bigger cells instead of a narrow strip
 SEGMENTS = 5  # head + body
 
 
@@ -115,10 +114,16 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
     pal = palette_for(theme_id, opts.mode)
     w = 800
     cells, columns = _grid(stats)
-    grid_w = max(1, columns) * STEP - GAP
-    x0 = (w - grid_w) / 2
+    # leave room on the left for the snake waiting to enter (2 cells)
+    step = min(MAX_STEP, (w - 2 * MARGIN) / (max(1, columns) + 2))
+    step = round(step, 2)
+    gap = max(2, round(step * 0.2))
+    cell = round(step - gap, 2)
+    grid_w = max(1, columns) * step - gap
+    x0 = (w - grid_w + 2 * step) / 2
     y0 = 66
-    h = y0 + 7 * STEP - GAP + 52
+    h = round(y0 + 7 * step - gap + 52)
+    left, right = MARGIN, w - MARGIN
 
     level_of = {}
     active = [c for c in cells if c[2] > 0]
@@ -129,9 +134,9 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
     total = sum(c[2] for c in cells)
     title = opts.custom_title or "SNAKE"
     header = (
-        f'<text x="{x0}" y="34" font-size="15" font-weight="700" fill="{pal.text}">'
+        f'<text x="{left}" y="34" font-size="15" font-weight="700" fill="{pal.text}">'
         f'{esc(truncate(title.upper(), 20))} <tspan fill="{pal.sub}" font-weight="400">// @{esc(truncate(stats.username, 24))}</tspan></text>'
-        f'<text x="{x0 + grid_w}" y="34" text-anchor="end" font-size="12" fill="{pal.sub}">'
+        f'<text x="{right}" y="34" text-anchor="end" font-size="12" fill="{pal.sub}">'
         f'{fmt_int(total)} contributions · {len(stats.calendar) // 7} weeks</text>'
     )
     body = [
@@ -142,7 +147,7 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
 
     # Empty grid -------------------------------------------------------------
     body.append("".join(
-        f'<rect x="{x0 + c * STEP:g}" y="{y0 + r * STEP:g}" width="{CELL}" height="{CELL}" rx="2" fill="{pal.empty}"/>'
+        f'<rect x="{x0 + c * step:g}" y="{y0 + r * step:g}" width="{cell}" height="{cell}" rx="2" fill="{pal.empty}"/>'
         for c, r, _ in cells
     ))
 
@@ -166,7 +171,7 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
         p = round(pct(eaten[(c, r)]), 1)
         cls = groups.setdefault(p, f"e{len(groups)}")
         colored.append(
-            f'<rect class="{cls}" x="{x0 + c * STEP:g}" y="{y0 + r * STEP:g}" width="{CELL}" height="{CELL}" rx="2" '
+            f'<rect class="{cls}" x="{x0 + c * step:g}" y="{y0 + r * step:g}" width="{cell}" height="{cell}" rx="2" '
             f'fill="{pal.levels[level]}"/>'
         )
     for p, cls in groups.items():
@@ -178,39 +183,39 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
 
     # Snake ------------------------------------------------------------------
     frames = "".join(
-        f"{pct(t):.2f}%{{transform:translate({x0 + c * STEP:g}px,{y0 + r * STEP:g}px)}}" for t, c, r in points
+        f"{pct(t):.2f}%{{transform:translate({x0 + c * step:g}px,{y0 + r * step:g}px)}}" for t, c, r in points
     )
     end_t, end_c, end_r = points[-1]
-    frames += f"100%{{transform:translate({x0 + end_c * STEP:g}px,{y0 + end_r * STEP:g}px)}}"
+    frames += f"100%{{transform:translate({x0 + end_c * step:g}px,{y0 + end_r * step:g}px)}}"
     style.append(f"@keyframes snake{{{frames}}}")
     style.append(f".sn{{animation:snake {duration:.2f}s linear infinite both}}")
     for i in range(SEGMENTS - 1, -1, -1):
-        size = CELL - (1 if i else 0) - i * 0.6
-        offset = (CELL - size) / 2
+        size = cell - (1 if i else 0) - i * 0.6
+        offset = (cell - size) / 2
         color = pal.head if i == 0 else pal.body
         opacity = 1 - i * 0.12
         # The transform attribute is where the snake rests when animations are off (reduced motion);
         # the CSS animation overrides it while running.
         body.append(
             f'<g class="sn" style="animation-delay:{i * step_time:.3f}s" '
-            f'transform="translate({x0 - (i + 2) * STEP:g},{y0:g})">'
+            f'transform="translate({x0 - 2 * step:g},{y0 + i * step:g})">'
             f'<rect x="{offset:.1f}" y="{offset:.1f}" width="{size:.1f}" height="{size:.1f}" rx="{3 if i == 0 else 2}" '
             f'fill="{color}" fill-opacity="{opacity:.2f}"/></g>'
         )
 
     # Footer -----------------------------------------------------------------
-    legend_x = x0 + grid_w - 5 * (CELL + 4) - 38
+    legend_x = right - 5 * 15 - 30
     fy = h - 20
     body.append(
-        f'<text x="{x0}" y="{fy}" font-size="11" fill="{pal.sub}">'
+        f'<text x="{left}" y="{fy}" font-size="11" fill="{pal.sub}">'
         f'{len(active)} active days · best streak {stats.longest_streak_days}d · current {stats.streak_days}d</text>'
         f'<text x="{legend_x - 6}" y="{fy}" text-anchor="end" font-size="11" fill="{pal.sub}">Less</text>'
         + "".join(
-            f'<rect x="{legend_x + k * (CELL + 4):g}" y="{fy - 10}" width="{CELL}" height="{CELL}" rx="2" '
+            f'<rect x="{legend_x + k * 15:g}" y="{fy - 10}" width="11" height="11" rx="2" '
             f'fill="{(pal.empty, *pal.levels)[k]}"/>'
             for k in range(5)
         )
-        + f'<text x="{legend_x + 5 * (CELL + 4) + 2}" y="{fy}" font-size="11" fill="{pal.sub}">More</text></g>'
+        + f'<text x="{legend_x + 5 * 15 + 2}" y="{fy}" font-size="11" fill="{pal.sub}">More</text></g>'
     )
     return svg_document(w, h, "".join(body), style="".join(style),
                         title=f"Contribution snake of @{stats.username}",
