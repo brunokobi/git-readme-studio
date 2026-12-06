@@ -3,10 +3,16 @@
 Card tier follows the overall rating (bronze, silver, gold, special), the six classic football
 attributes are mapped to developer metrics, and the right side shows the season stats, the
 language "chemistry" and the top repositories as the squad.
+
+Every text drawn here follows ``opts.lang`` (see ``TEXT``). The module-level helpers keep their
+language-neutral return values (attribute codes, position codes, W/D/L, "€1.2M"); the translation
+happens at draw time.
 """
 
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 
+from ..i18n import fit, is_wide, pick, text_units, weekday_name
 from ..models import UserStats
 from .base import (
     ARCHETYPES, SANS, RenderOptions, Theme, archetype, esc, fmt_compact, fmt_int, log_score, svg_document, truncate,
@@ -32,6 +38,303 @@ TIERS = {
     "gold": ("GOLD", ("#FFF1A8", "#E2B84A", "#8C6A17"), "#2A1F04", "#5E460B", 0.35),
     "special": ("TEAM OF THE YEAR", ("#2B4FD8", "#14247A", "#070D33"), "#F8E7A6", "#E8C25A", 0.45),
 }
+
+# --------------------------------------------------------------------------- texts
+
+TEXT = {
+    "en": {
+        "player_card": "PLAYER CARD",
+        "svg_title": "GitHub stats of @{user}",
+        "desc": "{ovr_label} {ovr} {pos}: {commits} commits, {stars} stars",
+        "desc_squad": ", squad of {n} repositories",
+        "season_year": "SEASON {year}",
+        "season_stats": "SEASON STATS",
+        "chemistry": "CHEMISTRY",
+        "xi_top": "STARTING XI · TOP REPOS",
+        "no_squad_compact": "No squad selected yet",
+        "embargo": "Season stats are under embargo",
+        "tactics_secret": "Tactics kept secret",
+        "no_chemistry": "No chemistry yet: the squad has not trained together",
+        "calendar": "SEASON CALENDAR · 12 WEEKS",
+        "no_fixtures": "Fixture list not published",
+        "off_season": "Off-season: no matches",
+        "form": "FORM",
+        "matchdays": "MATCHDAYS",
+        "peak": "PEAK {day}",
+        "matches_year": "{n} matches this year",
+        "squad_list": "SQUAD LIST",
+        "top10": "TOP 10 REPOSITORIES",
+        "xi": "STARTING XI",
+        "bench": "BENCH",
+        "confidential": "The squad list is confidential",
+        "no_squad": "No squad registered yet",
+        "sign_first": "Publish a repository to sign your first player.",
+        "vacant": "VACANT",
+        "col_pos": "POS", "col_player": "PLAYER", "col_style": "STYLE", "col_rtg": "RTG",
+        "code_fallback": "CODE",
+        "utility": "Utility",
+        "market": "MARKET VALUE {v}",
+        "supporters": "{n} SUPPORTERS",
+        "season_one": "{n} SEASON", "season_many": "{n} SEASONS",
+        "club_one": "{n} SEASON AT THE CLUB", "club_many": "{n} SEASONS AT THE CLUB",
+        "ovr": "OVR",
+        "live": "LIVE",
+        "visitor": "Supporter from {label}",
+        "money_m": "€{v}M", "money_b": "€{v}B",
+        "attrs": {"PAC": "PAC", "SHO": "SHO", "PAS": "PAS", "DRI": "DRI", "DEF": "DEF", "PHY": "PHY"},
+        "pos": {"CAM": "CAM", "LW": "LW", "CB": "CB", "CDM": "CDM", "CM": "CM", "GK": "GK", "RW": "RW", "ST": "ST"},
+        "tiers": {"bronze": "BRONZE", "silver": "SILVER", "gold": "GOLD", "special": "TEAM OF THE YEAR"},
+        "results": {"W": "W", "D": "D", "L": "L"},
+        "stats": {"goals": "GOALS", "assists": "ASSISTS", "fans": "FANS", "caps": "CAPS", "win_streak": "WIN STREAK",
+                  "tackles": "TACKLES", "transfers": "TRANSFERS", "supporters": "SUPPORTERS", "matches": "MATCHES",
+                  "best_run": "BEST RUN"},
+    },
+    "pt": {
+        "player_card": "CARTA DO JOGADOR",
+        "svg_title": "Estatísticas do GitHub de @{user}",
+        "desc": "{ovr_label} {ovr} {pos}: {commits} commits, {stars} estrelas",
+        "desc_squad": ", elenco de {n} repositórios",
+        "season_year": "TEMPORADA {year}",
+        "season_stats": "ESTATÍSTICAS DA TEMPORADA",
+        "chemistry": "ENTROSAMENTO",
+        "xi_top": "TITULARES · TOP REPOS",
+        "no_squad_compact": "Nenhum elenco escalado ainda",
+        "embargo": "Estatísticas da temporada sob sigilo",
+        "tactics_secret": "Tática mantida em segredo",
+        "no_chemistry": "Sem entrosamento ainda: o elenco nunca treinou junto",
+        "calendar": "CALENDÁRIO · 12 SEMANAS",
+        "no_fixtures": "Tabela de jogos não divulgada",
+        "off_season": "Férias: sem jogos",
+        "form": "FASE",
+        "matchdays": "RODADAS",
+        "peak": "PICO {day}",
+        "matches_year": "{n} jogos este ano",
+        "squad_list": "ELENCO",
+        "top10": "TOP 10 REPOSITÓRIOS",
+        "xi": "TITULARES",
+        "bench": "RESERVAS",
+        "confidential": "A lista do elenco é confidencial",
+        "no_squad": "Nenhum elenco inscrito ainda",
+        "sign_first": "Publique um repositório para contratar seu primeiro jogador.",
+        "vacant": "VAGO",
+        "col_pos": "POS", "col_player": "JOGADOR", "col_style": "ESTILO", "col_rtg": "NOTA",
+        "code_fallback": "CÓDIGO",
+        "utility": "Coringa",
+        "market": "VALOR DE MERCADO {v}",
+        "supporters": "{n} TORCEDORES",
+        "season_one": "{n} TEMPORADA", "season_many": "{n} TEMPORADAS",
+        "club_one": "{n} TEMPORADA NO CLUBE", "club_many": "{n} TEMPORADAS NO CLUBE",
+        "ovr": "GER",
+        "live": "AO VIVO",
+        "visitor": "Torcedor de {label}",
+        "money_m": "€ {v} mi", "money_b": "€ {v} bi",
+        "attrs": {"PAC": "RIT", "SHO": "FIN", "PAS": "PAS", "DRI": "DRI", "DEF": "DEF", "PHY": "FÍS"},
+        "pos": {"CAM": "MEI", "LW": "PE", "CB": "ZAG", "CDM": "VOL", "CM": "MC", "GK": "GOL", "RW": "PD", "ST": "ATA"},
+        "tiers": {"bronze": "BRONZE", "silver": "PRATA", "gold": "OURO", "special": "SELEÇÃO DO ANO"},
+        "results": {"W": "V", "D": "E", "L": "D"},
+        "stats": {"goals": "GOLS", "assists": "ASSIST.", "fans": "FÃS", "caps": "JOGOS", "win_streak": "SEQUÊNCIA",
+                  "tackles": "DESARMES", "transfers": "EMPRÉSTIMOS", "supporters": "TORCEDORES", "matches": "PARTIDAS",
+                  "best_run": "MELHOR SÉRIE"},
+    },
+    "de": {
+        "player_card": "SPIELERKARTE",
+        "svg_title": "GitHub-Statistiken von @{user}",
+        "desc": "{ovr_label} {ovr} {pos}: {commits} Commits, {stars} Sterne",
+        "desc_squad": ", Kader aus {n} Repositories",
+        "season_year": "SAISON {year}",
+        "season_stats": "SAISONSTATISTIK",
+        "chemistry": "CHEMIE",
+        "xi_top": "STARTELF · TOP-REPOS",
+        "no_squad_compact": "Noch kein Kader nominiert",
+        "embargo": "Saisonstatistik unter Verschluss",
+        "tactics_secret": "Taktik bleibt geheim",
+        "no_chemistry": "Noch keine Chemie: der Kader hat nie zusammen trainiert",
+        "calendar": "SPIELPLAN · 12 WOCHEN",
+        "no_fixtures": "Spielplan nicht veröffentlicht",
+        "off_season": "Sommerpause: keine Spiele",
+        "form": "FORM",
+        "matchdays": "SPIELTAGE",
+        "peak": "SPITZE {day}",
+        "matches_year": "{n} Spiele dieses Jahr",
+        "squad_list": "KADER",
+        "top10": "TOP-10-REPOSITORIES",
+        "xi": "STARTELF",
+        "bench": "BANK",
+        "confidential": "Die Kaderliste ist vertraulich",
+        "no_squad": "Noch kein Kader gemeldet",
+        "sign_first": "Veröffentliche ein Repository, um deinen ersten Spieler zu verpflichten.",
+        "vacant": "UNBESETZT",
+        "col_pos": "POS", "col_player": "SPIELER", "col_style": "STIL", "col_rtg": "WERT",
+        "code_fallback": "CODE",
+        "utility": "Allrounder",
+        "market": "MARKTWERT {v}",
+        "supporters": "{n} ANHÄNGER",
+        "season_one": "{n} SAISON", "season_many": "{n} SAISONS",
+        "club_one": "{n} SAISON IM VEREIN", "club_many": "{n} SAISONS IM VEREIN",
+        "ovr": "GES",
+        "live": "LIVE",
+        "visitor": "Fan aus {label}",
+        "money_m": "{v} Mio. €", "money_b": "{v} Mrd. €",
+        "attrs": {"PAC": "TEM", "SHO": "SCH", "PAS": "PAS", "DRI": "DRI", "DEF": "DEF", "PHY": "PHY"},
+        "pos": {"CAM": "ZOM", "LW": "LF", "CB": "IV", "CDM": "ZDM", "CM": "ZM", "GK": "TW", "RW": "RF", "ST": "ST"},
+        "tiers": {"bronze": "BRONZE", "silver": "SILBER", "gold": "GOLD", "special": "MANNSCHAFT DES JAHRES"},
+        "results": {"W": "S", "D": "U", "L": "N"},
+        "stats": {"goals": "TORE", "assists": "VORLAGEN", "fans": "FANS", "caps": "EINSÄTZE", "win_streak": "SIEGESSERIE",
+                  "tackles": "ZWEIKÄMPFE", "transfers": "TRANSFERS", "supporters": "ANHÄNGER", "matches": "SPIELE",
+                  "best_run": "BESTE SERIE"},
+    },
+    "hi": {
+        "player_card": "खिलाड़ी कार्ड",
+        "svg_title": "@{user} के GitHub आँकड़े",
+        "desc": "{ovr_label} {ovr} {pos}: {commits} कमिट, {stars} स्टार",
+        "desc_squad": ", {n} रिपॉज़िटरी की टीम",
+        "season_year": "सीज़न {year}",
+        "season_stats": "सीज़न के आँकड़े",
+        "chemistry": "तालमेल",
+        "xi_top": "प्लेइंग XI · टॉप रिपो",
+        "no_squad_compact": "अभी तक कोई टीम नहीं चुनी गई",
+        "embargo": "सीज़न के आँकड़े अभी गोपनीय हैं",
+        "tactics_secret": "रणनीति गुप्त रखी गई है",
+        "no_chemistry": "अभी तालमेल नहीं: टीम ने साथ अभ्यास नहीं किया",
+        "calendar": "सीज़न कैलेंडर · 12 हफ़्ते",
+        "no_fixtures": "मैच कार्यक्रम जारी नहीं हुआ",
+        "off_season": "ऑफ़-सीज़न: कोई मैच नहीं",
+        "form": "फ़ॉर्म",
+        "matchdays": "मैच के दिन",
+        "peak": "शिखर {day}",
+        "matches_year": "इस साल {n} मैच",
+        "squad_list": "टीम सूची",
+        "top10": "टॉप 10 रिपॉज़िटरी",
+        "xi": "प्लेइंग XI",
+        "bench": "बेंच",
+        "confidential": "टीम सूची गोपनीय है",
+        "no_squad": "अभी तक कोई टीम पंजीकृत नहीं",
+        "sign_first": "पहला खिलाड़ी साइन करने के लिए एक रिपॉज़िटरी प्रकाशित करें।",
+        "vacant": "खाली",
+        "col_pos": "पोज़ीशन", "col_player": "खिलाड़ी", "col_style": "शैली", "col_rtg": "रेटिंग",
+        "code_fallback": "कोड",
+        "utility": "ऑलराउंडर",
+        "market": "बाज़ार मूल्य {v}",
+        "supporters": "{n} समर्थक",
+        "season_one": "{n} सीज़न", "season_many": "{n} सीज़न",
+        "club_one": "क्लब में {n} सीज़न", "club_many": "क्लब में {n} सीज़न",
+        "ovr": "कुल",
+        "live": "लाइव",
+        "visitor": "{label} से समर्थक",
+        "money_m": "€{v} मिलियन", "money_b": "€{v} अरब",
+        "attrs": {"PAC": "गति", "SHO": "शॉट", "PAS": "पास", "DRI": "ड्रिबल", "DEF": "रक्षा", "PHY": "ताक़त"},
+        # Indian football broadcasts and games keep the English position codes.
+        "pos": {"CAM": "CAM", "LW": "LW", "CB": "CB", "CDM": "CDM", "CM": "CM", "GK": "GK", "RW": "RW", "ST": "ST"},
+        "tiers": {"bronze": "कांस्य", "silver": "रजत", "gold": "स्वर्ण", "special": "साल की टीम"},
+        "results": {"W": "ज", "D": "ड्र", "L": "हा"},
+        "stats": {"goals": "गोल", "assists": "असिस्ट", "fans": "फ़ैन", "caps": "कैप्स", "win_streak": "लगातार जीत",
+                  "tackles": "टैकल", "transfers": "ट्रांसफ़र", "supporters": "समर्थक", "matches": "मैच",
+                  "best_run": "सबसे लंबी लय"},
+    },
+    "zh": {
+        "player_card": "球员卡",
+        "svg_title": "@{user} 的 GitHub 数据",
+        "desc": "{ovr_label} {ovr} {pos}：{commits} 次提交，{stars} 个星标",
+        "desc_squad": "，{n} 个仓库组成的阵容",
+        "season_year": "{year} 赛季",
+        "season_stats": "赛季数据",
+        "chemistry": "默契度",
+        "xi_top": "首发阵容 · 热门仓库",
+        "no_squad_compact": "尚未选定阵容",
+        "embargo": "赛季数据暂不公开",
+        "tactics_secret": "战术保密",
+        "no_chemistry": "还没有默契：球队尚未一起训练",
+        "calendar": "赛程 · 12 周",
+        "no_fixtures": "赛程尚未公布",
+        "off_season": "休赛期：没有比赛",
+        "form": "近况",
+        "matchdays": "比赛日",
+        "peak": "高峰 {day}",
+        "matches_year": "今年 {n} 场比赛",
+        "squad_list": "球队名单",
+        "top10": "前 10 个仓库",
+        "xi": "首发",
+        "bench": "替补",
+        "confidential": "球队名单保密",
+        "no_squad": "尚未注册球队",
+        "sign_first": "发布一个仓库，签下你的第一位球员。",
+        "vacant": "空缺",
+        "col_pos": "位置", "col_player": "球员", "col_style": "风格", "col_rtg": "评分",
+        "code_fallback": "代码",
+        "utility": "多面手",
+        "market": "身价 {v}",
+        "supporters": "{n} 名球迷",
+        "season_one": "{n} 个赛季", "season_many": "{n} 个赛季",
+        "club_one": "效力 {n} 个赛季", "club_many": "效力 {n} 个赛季",
+        "ovr": "总评",
+        "live": "直播",
+        "visitor": "来自 {label} 的球迷",
+        "money_m": "{v}万欧元", "money_b": "{v}亿欧元",
+        "attrs": {"PAC": "速度", "SHO": "射门", "PAS": "传球", "DRI": "盘带", "DEF": "防守", "PHY": "身体"},
+        "pos": {"CAM": "前腰", "LW": "左锋", "CB": "中卫", "CDM": "后腰", "CM": "中场", "GK": "门将", "RW": "右锋", "ST": "中锋"},
+        "tiers": {"bronze": "铜卡", "silver": "银卡", "gold": "金卡", "special": "年度最佳阵容"},
+        "results": {"W": "胜", "D": "平", "L": "负"},
+        "stats": {"goals": "进球", "assists": "助攻", "fans": "粉丝", "caps": "出场", "win_streak": "连胜",
+                  "tackles": "抢断", "transfers": "转会", "supporters": "球迷", "matches": "比赛",
+                  "best_run": "最长连胜"},
+    },
+    "ja": {
+        "player_card": "選手カード",
+        "svg_title": "@{user} の GitHub 統計",
+        "desc": "{ovr_label} {ovr} {pos}：コミット {commits}、スター {stars}",
+        "desc_squad": "、リポジトリ {n} 件のメンバー",
+        "season_year": "{year} シーズン",
+        "season_stats": "シーズン成績",
+        "chemistry": "連携",
+        "xi_top": "スタメン · 人気リポジトリ",
+        "no_squad_compact": "まだメンバーが決まっていません",
+        "embargo": "シーズン成績は非公開です",
+        "tactics_secret": "戦術は秘密です",
+        "no_chemistry": "まだ連携なし：チームは一緒に練習していません",
+        "calendar": "日程 · 12 週間",
+        "no_fixtures": "日程は未発表です",
+        "off_season": "オフシーズン：試合なし",
+        "form": "調子",
+        "matchdays": "試合日",
+        "peak": "ピーク {day}",
+        "matches_year": "今年 {n} 試合",
+        "squad_list": "選手名鑑",
+        "top10": "トップ 10 リポジトリ",
+        "xi": "スタメン",
+        "bench": "ベンチ",
+        "confidential": "メンバーリストは非公開です",
+        "no_squad": "まだ選手登録がありません",
+        "sign_first": "リポジトリを公開して最初の選手と契約しよう。",
+        "vacant": "空き",
+        "col_pos": "位置", "col_player": "選手", "col_style": "スタイル", "col_rtg": "評価",
+        "code_fallback": "コード",
+        "utility": "万能型",
+        "market": "市場価値 {v}",
+        "supporters": "サポーター {n} 人",
+        "season_one": "{n} シーズン", "season_many": "{n} シーズン",
+        "club_one": "在籍 {n} シーズン", "club_many": "在籍 {n} シーズン",
+        "ovr": "総合",
+        "live": "ライブ",
+        "visitor": "{label} のサポーター",
+        "money_m": "{v}万ユーロ", "money_b": "{v}億ユーロ",
+        "attrs": {"PAC": "速度", "SHO": "決定力", "PAS": "パス", "DRI": "ドリブル", "DEF": "守備", "PHY": "体力"},
+        # The usual Japanese football-game abbreviations (OMF, DMF, CF...).
+        "pos": {"CAM": "OMF", "LW": "LWG", "CB": "CB", "CDM": "DMF", "CM": "CMF", "GK": "GK", "RW": "RWG", "ST": "CF"},
+        "tiers": {"bronze": "ブロンズ", "silver": "シルバー", "gold": "ゴールド", "special": "年間ベストイレブン"},
+        "results": {"W": "勝", "D": "分", "L": "敗"},
+        "stats": {"goals": "ゴール", "assists": "アシスト", "fans": "ファン", "caps": "出場", "win_streak": "連勝",
+                  "tackles": "タックル", "transfers": "移籍", "supporters": "サポーター", "matches": "試合",
+                  "best_run": "最長連勝"},
+    },
+}
+
+NO_SPACING = {"hi", "zh", "ja"}  # letter-spacing breaks Devanagari conjuncts and looks wrong in CJK
+
+
+def _ls(value: float, lang: str) -> str:
+    """letter-spacing attribute, dropped for scripts where tracking hurts."""
+    return "" if lang in NO_SPACING else f' letter-spacing="{value}"'
+
 
 STYLE = (
     f".s{{font-family:{SANS}}}.ink{{fill:{INK}}}.dim{{fill:{DIM}}}.gr{{fill:{GREEN}}}.gd{{fill:{GOLD}}}"
@@ -89,11 +392,30 @@ def tier_of(ovr: int) -> str:
     return "bronze"
 
 
+def _millions(stats: UserStats) -> float:
+    return 0.4 + stats.total_stars * 0.03 + stats.followers * 0.06 + stats.total_commits * 0.002
+
+
 def market_value(stats: UserStats) -> str:
-    millions = 0.4 + stats.total_stars * 0.03 + stats.followers * 0.06 + stats.total_commits * 0.002
+    millions = _millions(stats)
     if millions >= 1000:
         return f"€{millions / 1000:.1f}B"
     return f"€{millions:.1f}M"
+
+
+def market_value_text(stats: UserStats, lang: str) -> str:
+    """market_value written the way each language writes money (decimal comma, 万/亿 in CJK)."""
+    tx = pick(TEXT, lang)
+    millions = _millions(stats)
+    if lang in ("zh", "ja"):  # counted in 万 (10k) and 亿/億 (100M)
+        if millions >= 100:
+            return tx["money_b"].format(v=f"{millions / 100:.1f}")
+        return tx["money_m"].format(v=f"{millions * 100:.0f}")
+    big = millions >= 1000
+    number = f"{millions / 1000 if big else millions:.1f}"
+    if lang in ("pt", "de"):
+        number = number.replace(".", ",")
+    return tx["money_b" if big else "money_m"].format(v=number)
 
 
 def _card_path(x: float, y: float, w: float, h: float) -> str:
@@ -180,21 +502,48 @@ def form_guide(activity: list[int]) -> list[str]:
     return result
 
 
-def _text_px(text: str, size: float) -> float:
-    """Rough rendered width of `text` at `size` px (bold UI font); errs on the wide side."""
+def _text_px(text: str, size: float, spacing: float = 0.0) -> float:
+    """Rough rendered width of `text` at `size` px (bold UI font); errs on the wide side.
+
+    CJK glyphs are a full em, Devanagari letters a bit wider than Latin, combining marks take no room.
+    """
     wide, narrow = "MWmw@%#&", "iljI.,:;'|!() "
-    em = sum(0.95 if ch in wide else 0.32 if ch in narrow else 0.72 if ch.isupper() or ch.isdigit() else 0.6 for ch in text)
-    return em * size
+    em, count = 0.0, 0
+    for ch in text:
+        if unicodedata.combining(ch) or unicodedata.category(ch) == "Mn":
+            continue
+        count += 1
+        if is_wide(ch):
+            em += 1.0
+        elif "ऀ" <= ch <= "ॿ":
+            em += 0.66
+        elif ch in wide:
+            em += 0.95
+        elif ch in narrow:
+            em += 0.32
+        elif ch.isupper() or ch.isdigit():
+            em += 0.67
+        else:
+            em += 0.6
+    return em * size + spacing * count
 
 
-def _fit(text: str | None, max_px: float, size: float) -> str:
+def _fit(text: str | None, max_px: float, size: float, spacing: float = 0.0) -> str:
     """Truncate so the text stays within `max_px` at font size `size`."""
     text = truncate(text, 200)
-    if _text_px(text, size) <= max_px:
+    if _text_px(text, size, spacing) <= max_px:
         return text
-    while len(text) > 1 and _text_px(text + "…", size) > max_px:
+    while len(text) > 1 and _text_px(text + "…", size, spacing) > max_px:
         text = text[:-1]
     return text.rstrip() + "…"
+
+
+def _sized(text: str, size: float, max_px: float, spacing: float = 0.0, floor: float = 0.72) -> tuple[str, float]:
+    """Shrink the font (down to `floor` of it) so a label fits, then truncate as a last resort."""
+    current = size
+    while current > size * floor and _text_px(text, current, spacing) > max_px:
+        current = round(current - 0.25, 2)
+    return _fit(text, max_px, current, spacing), current
 
 
 def _shirt(cx: float, cy: float, color: str, number: str, vacant: bool = False) -> str:
@@ -219,9 +568,22 @@ class FootballManagerTheme(Theme):
     layouts = ("compact", "full")
     full_height = 820
 
-    def _card(self, stats: UserStats, opts: RenderOptions, attrs: list[tuple[str, float]], ovr: int) -> str:
+    def _heading(self, x: float, y: float, text: str, lang: str, anchor: str = "start", cls: str = "dim",
+                 size: float = 10, max_px: float = 432) -> str:
+        spacing = 0 if lang in NO_SPACING else 2
+        if lang in NO_SPACING:  # no tracking: one size up keeps the headings as visible as the Latin ones
+            size += 1
+        text = _fit(text, max_px, size, spacing)
+        anchor_attr = f' text-anchor="{anchor}"' if anchor != "start" else ""
+        return (f'<text x="{x}" y="{y}"{anchor_attr} class="s {cls}" font-size="{size}" font-weight="700"'
+                f'{_ls(2, lang)}>{esc(text)}</text>')
+
+    def _card(self, stats: UserStats, opts: RenderOptions, attrs: list[tuple[str, float]], ovr: int, tx: dict) -> str:
+        lang = opts.lang
         x, y, w, h = 34, 26, 262, 392
-        tier_name, (c1, c2, c3), ink, accent, shine = TIERS[tier_of(ovr)]
+        tier = tier_of(ovr)
+        _, (c1, c2, c3), ink, accent, shine = TIERS[tier]
+        tier_name = tx["tiers"][tier]
         path = _card_path(x, y, w, h)
         out = [
             '<defs>'
@@ -250,19 +612,20 @@ class FootballManagerTheme(Theme):
         out.append(f'<path d="{inner}" fill="none" stroke="{accent}" stroke-width="1" stroke-opacity=".45"/>')
 
         # rating block
+        pos, pos_size = _sized(tx["pos"][POSITIONS[archetype(stats)]], 19, 60)
         out.append(
             f'<g class="pop"><text x="{x + 52}" y="{y + 84}" text-anchor="middle" class="s" font-size="50" font-weight="800" fill="{ink}">{ovr}</text>'
-            f'<text x="{x + 52}" y="{y + 108}" text-anchor="middle" class="s" font-size="19" font-weight="700" fill="{ink}">'
-            f'{POSITIONS[archetype(stats)]}</text></g>'
+            f'<text x="{x + 52}" y="{y + 108}" text-anchor="middle" class="s" font-size="{pos_size}" font-weight="700" fill="{ink}">'
+            f'{esc(pos)}</text></g>'
             f'<line x1="{x + 34}" y1="{y + 118}" x2="{x + 70}" y2="{y + 118}" stroke="{ink}" stroke-opacity=".4"/>'
         )
         # "nation" = main language, "club" = GitHub mark-free crest with the initial
         if opts.show("languages") and stats.languages:
-            lang = stats.languages[0]
+            main = stats.languages[0]
             out.append(
-                f'<rect x="{x + 36}" y="{y + 126}" width="32" height="20" rx="3" fill="{esc(lang.color)}" stroke="{ink}" stroke-opacity=".5"/>'
+                f'<rect x="{x + 36}" y="{y + 126}" width="32" height="20" rx="3" fill="{esc(main.color)}" stroke="{ink}" stroke-opacity=".5"/>'
                 f'<text x="{x + 52}" y="{y + 140}" text-anchor="middle" class="s" font-size="9" font-weight="800" fill="#fff">'
-                f'{esc(lang.name[:3].upper())}</text>'
+                f'{esc(main.name[:3].upper())}</text>'
             )
         crest_y = y + 156
         out.append(
@@ -282,13 +645,14 @@ class FootballManagerTheme(Theme):
                 f'<circle cx="{cx}" cy="{y + 82}" r="30"/>'
                 f'<path d="M{cx - 64},{y + 186} Q{cx - 60},{y + 124} {cx},{y + 120} Q{cx + 60},{y + 124} {cx + 64},{y + 186} Z"/></g>'
             )
-        name = truncate(stats.display_name.upper(), 22)
-        size = 22 if len(name) <= 12 else 18 if len(name) <= 16 else 14
+        name = fit(stats.display_name.upper(), 22)
+        units = text_units(name)
+        size = 22 if units <= 12 else 18 if units <= 16 else 14
         if _text_px(name, size) > w - 36:  # very wide glyphs: keep the name on the card
             name = _fit(name, w - 36, size)
         out.append(
-            f'<text x="{x + w / 2}" y="{y + 214}" text-anchor="middle" class="s" font-size="{size}" font-weight="800" '
-            f'letter-spacing=".5" fill="{ink}">{esc(name)}</text>'
+            f'<text x="{x + w / 2}" y="{y + 214}" text-anchor="middle" class="s" font-size="{size}" font-weight="800"'
+            f'{_ls(.5, lang)} fill="{ink}">{esc(name)}</text>'
             f'<line x1="{x + 30}" y1="{y + 228}" x2="{x + w - 30}" y2="{y + 228}" stroke="{ink}" stroke-opacity=".35"/>'
             f'<line x1="{x + w / 2}" y1="{y + 238}" x2="{x + w / 2}" y2="{y + 320}" stroke="{ink}" stroke-opacity=".35"/>'
         )
@@ -296,38 +660,46 @@ class FootballManagerTheme(Theme):
             col, row = i // 3, i % 3
             ax = x + 66 + col * 110
             ay = y + 258 + row * 27
+            label, label_size = _sized(tx["attrs"][code], 16, 66)
             out.append(
                 f'<text x="{ax}" y="{ay}" text-anchor="end" class="s" font-size="20" font-weight="800" fill="{ink}">{rating(norm)}</text>'
-                f'<text x="{ax + 8}" y="{ay}" class="s" font-size="16" font-weight="500" fill="{ink}">{code}</text>'
+                f'<text x="{ax + 8}" y="{ay}" class="s" font-size="{label_size}" font-weight="500" fill="{ink}">{esc(label)}</text>'
             )
+        tier_size = 9 if lang not in NO_SPACING else 10
         out.append(
-            f'<text x="{x + w / 2}" y="{y + 346}" text-anchor="middle" class="s" font-size="9" font-weight="700" '
-            f'letter-spacing="2" fill="{ink}" fill-opacity=".75">{tier_name}</text>'
+            f'<text x="{x + w / 2}" y="{y + 346}" text-anchor="middle" class="s" font-size="{tier_size}" font-weight="700"'
+            f'{_ls(2, lang)} fill="{ink}" fill-opacity=".75">{esc(_fit(tier_name, w - 60, tier_size, 0 if lang in NO_SPACING else 2))}</text>'
         )
         return "".join(out)
 
-    def _season(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _stat_box(self, bx: float, by: float, bh: float, label: str, value: int, size: float, lang: str) -> str:
+        spacing = 0 if lang in NO_SPACING else 0.8
+        text, label_size = _sized(label, size if lang not in NO_SPACING else size + 1, 74, spacing)
+        return (
+            f'<rect x="{bx}" y="{by}" width="80" height="{bh}" rx="8" fill="#fff" fill-opacity=".05" stroke="{LINE}"/>'
+            f'<text x="{bx + 40}" y="{by + bh * 0.56:.1f}" text-anchor="middle" class="s ink" font-size="{20 if bh < 54 else 21}" font-weight="800">'
+            f'{esc(fmt_compact(value))}</text>'
+            f'<text x="{bx + 40}" y="{by + bh - 8}" text-anchor="middle" class="s gd" font-size="{label_size}" font-weight="700"'
+            f'{_ls(0.8, lang)}>{esc(text)}</text>'
+        )
+
+    def _season(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         x, y = 330, 98
-        items = [("commits", "GOALS", stats.total_commits), ("prs", "ASSISTS", stats.total_prs),
-                 ("stars", "FANS", stats.total_stars), ("repos", "CAPS", stats.public_repos),
-                 ("streak", "WIN STREAK", stats.streak_days)]
+        st = tx["stats"]
+        items = [("commits", st["goals"], stats.total_commits), ("prs", st["assists"], stats.total_prs),
+                 ("stars", st["fans"], stats.total_stars), ("repos", st["caps"], stats.public_repos),
+                 ("streak", st["win_streak"], stats.streak_days)]
         items = [i for i in items if opts.show(i[0])][:5]
-        out = [f'<text x="{x}" y="{y}" class="s dim" font-size="10" font-weight="700" letter-spacing="2">SEASON STATS</text>']
+        out = [self._heading(x, y, tx["season_stats"], opts.lang)]
         for i, (_, label, value) in enumerate(items):
-            bx = x + i * 88
-            out.append(
-                f'<rect x="{bx}" y="{y + 10}" width="80" height="54" rx="8" fill="#fff" fill-opacity=".05" stroke="{LINE}"/>'
-                f'<text x="{bx + 40}" y="{y + 40}" text-anchor="middle" class="s ink" font-size="21" font-weight="800">'
-                f'{esc(fmt_compact(value))}</text>'
-                f'<text x="{bx + 40}" y="{y + 56}" text-anchor="middle" class="s gd" font-size="8.5" font-weight="700" letter-spacing="1">{label}</text>'
-            )
+            out.append(self._stat_box(x + i * 88, y + 10, 54, label, value, 8.5, opts.lang))
         return "".join(out)
 
-    def _chemistry(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _chemistry(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         if not opts.show("languages") or not stats.languages:
             return ""
         x, y, w = 330, 196, 432
-        out = [f'<text x="{x}" y="{y}" class="s dim" font-size="10" font-weight="700" letter-spacing="2">CHEMISTRY</text>']
+        out = [self._heading(x, y, tx["chemistry"], opts.lang)]
         cursor = x
         bar = []
         for lang in stats.languages:
@@ -345,126 +717,139 @@ class FootballManagerTheme(Theme):
             lx += 18 + len(label) * 6
         return "".join(out)
 
-    def _squad(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _squad(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         x, y = 330, 262
-        out = [f'<text x="{x}" y="{y}" class="s dim" font-size="10" font-weight="700" letter-spacing="2">STARTING XI · TOP REPOS</text>']
+        out = [self._heading(x, y, tx["xi_top"], opts.lang)]
         if not opts.show("top_repos") or not stats.top_repos:
-            out.append(f'<text x="{x}" y="{y + 40}" class="s dim" font-size="12">No squad selected yet</text>')
+            out.append(f'<text x="{x}" y="{y + 40}" class="s dim" font-size="12">{esc(_fit(tx["no_squad_compact"], 432, 12))}</text>')
             return "".join(out)
         for i, repo in enumerate(stats.top_repos[:3]):
             bx = x + i * 146
             score = max(40, min(99, round(40 + 59 * log_score(repo.stars + repo.forks * 2, 5000))))
+            language = repo.primary_language or tx["code_fallback"]
             out.append(
                 f'<g class="pop" style="animation-delay:{0.15 * i + 0.3:.2f}s">'
                 f'<rect x="{bx}" y="{y + 10}" width="136" height="76" rx="9" fill="#fff" fill-opacity=".06" stroke="{GOLD}" stroke-opacity=".45"/>'
                 f'<rect x="{bx}" y="{y + 10}" width="5" height="76" rx="2" fill="{esc(repo.language_color)}"/>'
                 f'<text x="{bx + 16}" y="{y + 38}" class="s gd" font-size="22" font-weight="800">{score}</text>'
-                f'<text x="{bx + 50}" y="{y + 30}" class="s dim" font-size="9" font-weight="700">{esc(truncate(repo.primary_language or "CODE", 12).upper())}</text>'
+                f'<text x="{bx + 50}" y="{y + 30}" class="s dim" font-size="9" font-weight="700">{esc(_fit(language.upper(), 80, 9))}</text>'
                 f'<text x="{bx + 50}" y="{y + 42}" class="s ink" font-size="10">★ {esc(fmt_compact(repo.stars))} · ⑂ {esc(fmt_compact(repo.forks))}</text>'
                 f'<text x="{bx + 16}" y="{y + 70}" class="s ink" font-size="12" font-weight="700">{esc(truncate(repo.name, 18))}</text></g>'
             )
         return "".join(out)
 
     def render(self, stats: UserStats, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         if opts.layout == "full":
-            return self._render_full(stats, opts)
-        return self._render_compact(stats, opts)
+            return self._render_full(stats, opts, tx)
+        return self._render_compact(stats, opts, tx)
 
-    def _render_compact(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _header(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
+        """Title, @user · location and the live SEASON badge (right-aligned, sized to its text)."""
+        lang, w = opts.lang, self.width
+        season = datetime.now(timezone.utc).year
+        badge = tx["season_year"].format(year=season)
+        badge_px = _text_px(badge, 10, 0 if lang in NO_SPACING else 1.5)
+        title = (opts.custom_title or tx["player_card"]).upper()[:22]
+        room = (w - 34) - badge_px - 30 - 330
+        title = _fit(title, min(room, 280), 21.5, 0 if lang in NO_SPACING else 1.5)
+        where = f" · {fit(stats.location, 26)}" if stats.location else ""
+        return (
+            f'<text x="330" y="52" class="s ink" font-size="20" font-weight="800"{_ls(1.5, lang)}>{esc(title)}</text>'
+            f'<text x="330" y="72" class="s dim" font-size="12">@{esc(truncate(stats.username, 24))}{esc(where)}</text>'
+            f'<circle class="live" cx="{w - 34 - badge_px - 10:.1f}" cy="47" r="4" fill="{GREEN}"/>'
+            f'<text x="{w - 34}" y="51" text-anchor="end" class="s gr" font-size="10" font-weight="700"{_ls(1.5, lang)}>{esc(badge)}</text>'
+        )
+
+    def _desc(self, stats: UserStats, tx: dict, ovr: int, squad: int | None = None) -> str:
+        text = tx["desc"].format(ovr_label=tx["ovr"], ovr=ovr, pos=tx["pos"][POSITIONS[archetype(stats)]],
+                                 commits=stats.total_commits, stars=stats.total_stars)
+        if squad is not None:
+            text += tx["desc_squad"].format(n=squad)
+        return text
+
+    def _seasons(self, tx: dict, years: int, key: str) -> str:
+        return tx[f"{key}_one" if years == 1 else f"{key}_many"].format(n=years)
+
+    def _render_compact(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         w, h = self.width, self.height
+        lang = opts.lang
         attrs = attributes(stats)
         ovr = overall(attrs)
-        season = datetime.now(timezone.utc).year
-        title = (opts.custom_title or "PLAYER CARD").upper()[:22]
-        parts = [_stadium(w, h), self._card(stats, opts, attrs, ovr)]
-        parts.append(
-            f'<text x="330" y="52" class="s ink" font-size="20" font-weight="800" letter-spacing="1.5">{esc(title)}</text>'
-            f'<text x="330" y="72" class="s dim" font-size="12">@{esc(truncate(stats.username, 24))}'
-            f'{" · " + esc(truncate(stats.location, 26)) if stats.location else ""}</text>'
-            f'<circle class="live" cx="{w - 150}" cy="47" r="4" fill="{GREEN}"/>'
-            f'<text x="{w - 140}" y="51" class="s gr" font-size="10" font-weight="700" letter-spacing="1.5">SEASON {season}</text>'
-        )
-        parts.append(self._season(stats, opts))
-        parts.append(self._chemistry(stats, opts))
-        parts.append(self._squad(stats, opts))
-        foot = [f"MARKET VALUE {market_value(stats)}"]
+        parts = [_stadium(w, h), self._card(stats, opts, attrs, ovr, tx), self._header(stats, opts, tx)]
+        parts.append(self._season(stats, opts, tx))
+        parts.append(self._chemistry(stats, opts, tx))
+        parts.append(self._squad(stats, opts, tx))
+        foot = [tx["market"].format(v=market_value_text(stats, lang))]
         if opts.show("followers"):
-            foot.append(f"{fmt_compact(stats.followers)} SUPPORTERS")
+            foot.append(tx["supporters"].format(n=fmt_compact(stats.followers)))
         if opts.show("age"):
-            foot.append(f"{stats.account_age_years} SEASON{'S' if stats.account_age_years != 1 else ''}")
+            foot.append(self._seasons(tx, stats.account_age_years, "season"))
+        spacing = 0 if lang in NO_SPACING else 1
+        left = _fit(foot[0], 300, 12, spacing)
+        right = _fit(" · ".join(foot[1:]), (w - 34 - 330) - _text_px(left, 12, spacing) - 16, 11, spacing)
         parts.append(
-            f'<text x="330" y="392" class="s gd" font-size="12" font-weight="800" letter-spacing="1">{esc(foot[0])}</text>'
-            f'<text x="{w - 34}" y="392" text-anchor="end" class="s dim" font-size="11" font-weight="700" letter-spacing="1">'
-            f'{esc(" · ".join(foot[1:]))}</text>'
+            f'<text x="330" y="392" class="s gd" font-size="12" font-weight="800"{_ls(1, lang)}>{esc(left)}</text>'
+            f'<text x="{w - 34}" y="392" text-anchor="end" class="s dim" font-size="11" font-weight="700"{_ls(1, lang)}>'
+            f'{esc(right)}</text>'
         )
-        return svg_document(w, h, "".join(parts), style=STYLE, title=f"GitHub stats of @{stats.username}",
-                            desc=f"OVR {ovr} {POSITIONS[archetype(stats)]}: {stats.total_commits} commits, {stats.total_stars} stars")
+        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["svg_title"].format(user=stats.username),
+                            desc=self._desc(stats, tx, ovr))
 
     # ------------------------------------------------------------------ full layout
 
-    def _render_full(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _render_full(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         w, h = self.width, self.full_height
+        lang = opts.lang
         attrs = attributes(stats)
         ovr = overall(attrs)
-        season = datetime.now(timezone.utc).year
-        title = (opts.custom_title or "PLAYER CARD").upper()[:22]
-        parts = [_stadium(w, h, pitch=370), self._card(stats, opts, attrs, ovr)]
-        title = _fit(title, 280, 21.5)
-        parts.append(
-            f'<text x="330" y="52" class="s ink" font-size="20" font-weight="800" letter-spacing="1.5">{esc(title)}</text>'
-            f'<text x="330" y="72" class="s dim" font-size="12">@{esc(truncate(stats.username, 24))}'
-            f'{" · " + esc(truncate(stats.location, 26)) if stats.location else ""}</text>'
-            f'<circle class="live" cx="{w - 150}" cy="47" r="4" fill="{GREEN}"/>'
-            f'<text x="{w - 140}" y="51" class="s gr" font-size="10" font-weight="700" letter-spacing="1.5">SEASON {season}</text>'
-        )
-        parts.append(self._season_full(stats, opts))
-        parts.append(self._chemistry_full(stats, opts))
-        parts.append(self._form(stats, opts))
-        parts.append(self._squad_list(stats, opts, 446))
-        foot = [f"MARKET VALUE {market_value(stats)}"]
+        parts = [_stadium(w, h, pitch=370), self._card(stats, opts, attrs, ovr, tx), self._header(stats, opts, tx)]
+        parts.append(self._season_full(stats, opts, tx))
+        parts.append(self._chemistry_full(stats, opts, tx))
+        parts.append(self._form(stats, opts, tx))
+        parts.append(self._squad_list(stats, opts, 446, tx))
+        foot = [tx["market"].format(v=market_value_text(stats, lang))]
         if opts.show("age"):
-            foot.append(f"{stats.account_age_years} SEASON{'S' if stats.account_age_years != 1 else ''} AT THE CLUB")
-        foot.append(f"OVR {ovr} · {POSITIONS[archetype(stats)]}")
+            foot.append(self._seasons(tx, stats.account_age_years, "club"))
+        foot.append(f"{tx['ovr']} {ovr} · {tx['pos'][POSITIONS[archetype(stats)]]}")
+        spacing = 0 if lang in NO_SPACING else 1
+        left = _fit(foot[0], 340, 12, spacing)
+        right = _fit(" · ".join(foot[1:]), (w - 68) - _text_px(left, 12, spacing) - 20, 11, spacing)
         parts.append(
-            f'<text x="34" y="{h - 22}" class="s gd" font-size="12" font-weight="800" letter-spacing="1">{esc(foot[0])}</text>'
-            f'<text x="{w - 34}" y="{h - 22}" text-anchor="end" class="s dim" font-size="11" font-weight="700" letter-spacing="1">'
-            f'{esc(" · ".join(foot[1:]))}</text>'
+            f'<text x="34" y="{h - 22}" class="s gd" font-size="12" font-weight="800"{_ls(1, lang)}>{esc(left)}</text>'
+            f'<text x="{w - 34}" y="{h - 22}" text-anchor="end" class="s dim" font-size="11" font-weight="700"{_ls(1, lang)}>'
+            f'{esc(right)}</text>'
         )
         shown = min(10, len(stats.top_repos))
-        return svg_document(w, h, "".join(parts), style=FULL_STYLE, title=f"GitHub stats of @{stats.username}",
-                            desc=f"OVR {ovr} {POSITIONS[archetype(stats)]}: {stats.total_commits} commits, "
-                                 f"{stats.total_stars} stars, squad of {shown} repositories")
+        return svg_document(w, h, "".join(parts), style=FULL_STYLE, title=tx["svg_title"].format(user=stats.username),
+                            desc=self._desc(stats, tx, ovr, shown))
 
-    def _season_full(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _season_full(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         x, y = 330, 98
-        items = [("commits", "GOALS", stats.total_commits), ("prs", "ASSISTS", stats.total_prs),
-                 ("issues", "TACKLES", stats.total_issues), ("stars", "FANS", stats.total_stars),
-                 ("forks", "TRANSFERS", stats.total_forks), ("repos", "CAPS", stats.public_repos),
-                 ("followers", "SUPPORTERS", stats.followers), ("activity", "MATCHES", stats.contributions_last_year),
-                 ("streak", "WIN STREAK", stats.streak_days), ("streak", "BEST RUN", stats.longest_streak_days)]
+        st = tx["stats"]
+        items = [("commits", st["goals"], stats.total_commits), ("prs", st["assists"], stats.total_prs),
+                 ("issues", st["tackles"], stats.total_issues), ("stars", st["fans"], stats.total_stars),
+                 ("forks", st["transfers"], stats.total_forks), ("repos", st["caps"], stats.public_repos),
+                 ("followers", st["supporters"], stats.followers),
+                 ("activity", st["matches"], stats.contributions_last_year),
+                 ("streak", st["win_streak"], stats.streak_days), ("streak", st["best_run"], stats.longest_streak_days)]
         items = [i for i in items if opts.show(i[0])]
-        out = [f'<text x="{x}" y="{y}" class="s dim" font-size="10" font-weight="700" letter-spacing="2">SEASON STATS</text>']
+        out = [self._heading(x, y, tx["season_stats"], opts.lang)]
         if not items:
-            out.append(f'<text x="{x}" y="{y + 40}" class="s dim" font-size="12">Season stats are under embargo</text>')
+            out.append(f'<text x="{x}" y="{y + 40}" class="s dim" font-size="12">{esc(_fit(tx["embargo"], 432, 12))}</text>')
         for i, (_, label, value) in enumerate(items):
-            bx, by = x + (i % 5) * 88, y + 10 + (i // 5) * 58
-            out.append(
-                f'<rect x="{bx}" y="{by}" width="80" height="52" rx="8" fill="#fff" fill-opacity=".05" stroke="{LINE}"/>'
-                f'<text x="{bx + 40}" y="{by + 29}" text-anchor="middle" class="s ink" font-size="20" font-weight="800">'
-                f'{esc(fmt_compact(value))}</text>'
-                f'<text x="{bx + 40}" y="{by + 44}" text-anchor="middle" class="s gd" font-size="8" font-weight="700" letter-spacing=".8">{label}</text>'
-            )
+            out.append(self._stat_box(x + (i % 5) * 88, y + 10 + (i // 5) * 58, 52, label, value, 8, opts.lang))
         return "".join(out)
 
-    def _chemistry_full(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _chemistry_full(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         x, y, w = 330, 240, 432
-        out = [f'<text x="{x}" y="{y}" class="s dim" font-size="10" font-weight="700" letter-spacing="2">CHEMISTRY</text>']
+        out = [self._heading(x, y, tx["chemistry"], opts.lang)]
         if not opts.show("languages"):
-            out.append(f'<text x="{x}" y="{y + 24}" class="s dim" font-size="11">Tactics kept secret</text>')
+            out.append(f'<text x="{x}" y="{y + 24}" class="s dim" font-size="11">{esc(_fit(tx["tactics_secret"], w, 11))}</text>')
             return "".join(out)
         if not stats.languages:
             out.append(f'<rect x="{x}" y="{y + 10}" width="{w}" height="10" rx="2" fill="#fff" fill-opacity=".06"/>'
-                       f'<text x="{x}" y="{y + 38}" class="s dim" font-size="11">No chemistry yet: the squad has not trained together</text>')
+                       f'<text x="{x}" y="{y + 38}" class="s dim" font-size="11">{esc(_fit(tx["no_chemistry"], w, 11))}</text>')
             return "".join(out)
         cursor, bar = x, []
         for lang in stats.languages:
@@ -485,16 +870,19 @@ class FootballManagerTheme(Theme):
             lx += width
         return "".join(out)
 
-    def _form(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _form(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
+        lang = opts.lang
         x, y = 330, 300
-        out = [f'<text x="{x}" y="{y}" class="s dim" font-size="10" font-weight="700" letter-spacing="2">SEASON CALENDAR · 12 WEEKS</text>']
+        out = [self._heading(x, y, tx["calendar"], lang, max_px=218)]
         if not opts.show("activity"):
-            out.append(f'<text x="{x}" y="{y + 40}" class="s dim" font-size="12">Fixture list not published</text>')
+            out.append(f'<text x="{x}" y="{y + 40}" class="s dim" font-size="12">{esc(_fit(tx["no_fixtures"], 432, 12))}</text>')
             return "".join(out)
+        day_names = [weekday_name(d, lang).upper() for d in range(7)]
         cell, gap = 11, 3
         gx, gy = x + 22, y + 12
         for d in range(7):
-            out.append(f'<text x="{x}" y="{gy + d * (cell + gap) + 9}" class="s dim" font-size="7.5" font-weight="700">{WEEKDAYS[d][:2]}</text>')
+            label, label_size = _sized(day_names[d], 7.5, 20)
+            out.append(f'<text x="{x}" y="{gy + d * (cell + gap) + 9}" class="s dim" font-size="{label_size}" font-weight="700">{esc(label)}</text>')
             for c in range(13):
                 out.append(f'<rect x="{gx + c * (cell + gap)}" y="{gy + d * (cell + gap)}" width="{cell}" height="{cell}" rx="2" fill="#fff" fill-opacity=".04"/>')
         activity = stats.recent_activity[-84:]
@@ -515,27 +903,37 @@ class FootballManagerTheme(Theme):
                 out.append(f'<rect x="{gx + col * (cell + gap)}" y="{gy + day.weekday() * (cell + gap)}" width="{cell}" height="{cell}" '
                            f'rx="2" fill="{HEAT[level]}"/>')
         else:
-            out.append(f'<rect x="{gx + 22}" y="{gy + 37}" width="138" height="22" rx="6" fill="{PITCH}" fill-opacity=".95"/>'
-                       f'<text x="{gx + 91}" y="{gy + 52}" text-anchor="middle" class="s ink" font-size="11">Off-season: no matches</text>')
+            msg = _fit(tx["off_season"], 170, 11)
+            box = min(178, max(120, _text_px(msg, 11) * 0.92 + 16))
+            cx = gx + 91
+            out.append(f'<rect x="{cx - box / 2:.1f}" y="{gy + 37}" width="{box:.1f}" height="22" rx="6" fill="{PITCH}" fill-opacity=".95"/>'
+                       f'<text x="{cx}" y="{gy + 52}" text-anchor="middle" class="s ink" font-size="11">{esc(msg)}</text>')
         # form guide (last five weeks)
         form = form_guide(activity) if any(activity) else []
         fy = gy + 7 * (cell + gap) + 14
-        out.append(f'<text x="{x}" y="{fy + 4}" class="s dim" font-size="9" font-weight="700" letter-spacing="1.5">FORM</text>')
+        form_label = _fit(tx["form"], 60, 9, 0 if lang in NO_SPACING else 1.5)
+        form_px = _text_px(form_label, 9, 0 if lang in NO_SPACING else 1.5)
+        out.append(f'<text x="{x}" y="{fy + 4}" class="s dim" font-size="9" font-weight="700"{_ls(1.5, lang)}>{esc(form_label)}</text>')
         colors = {"W": GREEN, "D": "#A3A3A3", "L": "#EF4444"}
+        first = x + max(52, form_px + 16)
         for i, res in enumerate(form):
-            cx = x + 52 + i * 21
+            cx = first + i * 21
             out.append(f'<circle class="pop" style="animation-delay:{0.1 * i + 0.4:.1f}s" cx="{cx}" cy="{fy}" r="8.5" fill="{colors[res]}"/>'
-                       f'<text x="{cx}" y="{fy + 3.5}" text-anchor="middle" class="s" font-size="9.5" font-weight="800" fill="#0B1F14">{res}</text>')
+                       f'<text x="{cx}" y="{fy + 3.5}" text-anchor="middle" class="s" font-size="9.5" font-weight="800" fill="#0B1F14">'
+                       f'{esc(tx["results"][res])}</text>')
         if not form:
-            out.append(f'<text x="{x + 44}" y="{fy + 4}" class="s dim" font-size="10">— — — — —</text>')
+            out.append(f'<text x="{first - 8}" y="{fy + 4}" class="s dim" font-size="10">— — — — —</text>')
 
         # matchday load: weekday totals as vertical bars
         mx, base = 560, gy + 84
         totals = (list(stats.weekday_totals) + [0] * 7)[:7]
         top = max(totals)
-        peak_day = WEEKDAYS[totals.index(top)] if top else "—"
-        out.append(f'<text x="{mx}" y="{y}" class="s dim" font-size="10" font-weight="700" letter-spacing="2">MATCHDAYS</text>'
-                   f'<text x="766" y="{y}" text-anchor="end" class="s gd" font-size="10" font-weight="800" letter-spacing="1">PEAK {peak_day}</text>')
+        peak_day = day_names[totals.index(top)] if top else "—"
+        peak = tx["peak"].format(day=peak_day)
+        spacing = 0 if lang in NO_SPACING else 1
+        peak_px = _text_px(peak, 10, spacing)
+        out.append(self._heading(mx, y, tx["matchdays"], lang, max_px=766 - mx - peak_px - 10)
+                   + f'<text x="766" y="{y}" text-anchor="end" class="s gd" font-size="10" font-weight="800"{_ls(1, lang)}>{esc(peak)}</text>')
         for d, total in enumerate(totals):
             bx = mx + d * 30
             bh = 70 * total / top if top else 0
@@ -544,37 +942,50 @@ class FootballManagerTheme(Theme):
             if bh:
                 out.append(f'<rect class="rise" x="{bx}" y="{base - bh:.1f}" width="20" height="{bh:.1f}" rx="3" '
                            f'fill="{GOLD if is_peak else GREEN}" fill-opacity="{1 if is_peak else .75}"/>')
+            label, label_size = _sized(day_names[d], 8, 28)
             out.append(f'<text x="{bx + 10}" y="{base + 13}" text-anchor="middle" class="s {"gd" if is_peak else "dim"}" '
-                       f'font-size="8" font-weight="700">{WEEKDAYS[d][:2]}</text>')
-        out.append(f'<text x="{mx}" y="{fy + 4}" class="s dim" font-size="10">{esc(fmt_int(stats.contributions_last_year))} matches this year</text>')
+                       f'font-size="{label_size}" font-weight="700">{esc(label)}</text>')
+        matches = tx["matches_year"].format(n=fmt_int(stats.contributions_last_year))
+        out.append(f'<text x="{mx}" y="{fy + 4}" class="s dim" font-size="10">{esc(_fit(matches, 206, 10))}</text>')
         return "".join(out)
 
-    def _squad_list(self, stats: UserStats, opts: RenderOptions, y: float) -> str:
+    def _squad_list(self, stats: UserStats, opts: RenderOptions, y: float, tx: dict) -> str:
+        lang = opts.lang
         x, w = 34, 732
         rh = 26
         top = y + 52
+        title_spacing = 0 if lang in NO_SPACING else 2
+        title_px = _text_px(tx["squad_list"], 12, title_spacing)
         out = [
             f'<rect x="{x}" y="{y}" width="{w}" height="{52 + rh * 10 + 10}" rx="12" fill="#04100A" fill-opacity=".72" stroke="{LINE}"/>',
-            f'<text x="{x + 16}" y="{y + 22}" class="s ink" font-size="12" font-weight="800" letter-spacing="2">SQUAD LIST</text>'
-            f'<text x="{x + 112}" y="{y + 22}" class="s dim" font-size="10" font-weight="700" letter-spacing="1.5">TOP 10 REPOSITORIES</text>',
+            f'<text x="{x + 16}" y="{y + 22}" class="s ink" font-size="12" font-weight="800"{_ls(2, lang)}>{esc(tx["squad_list"])}</text>'
+            f'<text x="{x + 16 + title_px + 14:.1f}" y="{y + 22}" class="s dim" font-size="10" font-weight="700"{_ls(1.5, lang)}>'
+            f'{esc(tx["top10"])}</text>',
         ]
         if not opts.show("top_repos"):
-            out.append(f'<text x="{x + w / 2}" y="{top + 130}" text-anchor="middle" class="s dim" font-size="13">The squad list is confidential</text>')
+            out.append(f'<text x="{x + w / 2}" y="{top + 130}" text-anchor="middle" class="s dim" font-size="13">'
+                       f'{esc(_fit(tx["confidential"], w - 40, 13))}</text>')
             return "".join(out)
         repos = stats.top_repos[:10]
         if not repos:
             out.append(
-                f'<text x="{x + w / 2}" y="{top + 120}" text-anchor="middle" class="s ink" font-size="15" font-weight="700">No squad registered yet</text>'
-                f'<text x="{x + w / 2}" y="{top + 142}" text-anchor="middle" class="s dim" font-size="11">Publish a repository to sign your first player.</text>'
+                f'<text x="{x + w / 2}" y="{top + 120}" text-anchor="middle" class="s ink" font-size="15" font-weight="700">'
+                f'{esc(_fit(tx["no_squad"], w - 40, 15))}</text>'
+                f'<text x="{x + w / 2}" y="{top + 142}" text-anchor="middle" class="s dim" font-size="11">'
+                f'{esc(_fit(tx["sign_first"], w - 40, 11))}</text>'
             )
             return "".join(out)
-        cols = ((x + 52, "start", "No"), (x + 92, "middle", "POS"), (x + 122, "start", "PLAYER"),
-                (x + 486, "start", "STYLE"), (x + 616, "middle", "RTG"), (x + 676, "end", "★"), (x + w - 16, "end", "⑂"))
-        out.append(f'<text x="{x + w - 16}" y="{y + 22}" text-anchor="end" class="s dim" font-size="9" font-weight="700" letter-spacing="1">'
-                   f'<tspan class="gr">▌</tspan> STARTING XI   <tspan fill="#5B6B60">▌</tspan> BENCH</text>'
+        cols = ((x + 92, "middle", tx["col_pos"], 40), (x + 122, "start", tx["col_player"], 300),
+                (x + 486, "start", tx["col_style"], 100), (x + 616, "middle", tx["col_rtg"], 50),
+                (x + 676, "end", "★", 20), (x + w - 16, "end", "⑂", 20))
+        out.append(f'<text x="{x + w - 16}" y="{y + 22}" text-anchor="end" class="s dim" font-size="9" font-weight="700"{_ls(1, lang)}>'
+                   f'<tspan class="gr">▌</tspan> {esc(tx["xi"])}   <tspan fill="#5B6B60">▌</tspan> {esc(tx["bench"])}</text>'
                    f'<line x1="{x + 12}" y1="{y + 32}" x2="{x + w - 12}" y2="{y + 32}" stroke="{LINE}"/>')
-        out.append("".join(f'<text x="{cx}" y="{y + 45}" text-anchor="{anchor}" class="s dim" font-size="9" font-weight="700" '
-                           f'letter-spacing="1">{label}</text>' for cx, anchor, label in cols[1:]))
+        head_spacing = 0 if lang in NO_SPACING else 1
+        out.append("".join(f'<text x="{cx}" y="{y + 45}" text-anchor="{anchor}" class="s dim" font-size="9" font-weight="700"'
+                           f'{_ls(1, lang)}>{esc(_fit(label, room, 9, head_spacing))}</text>'
+                           for cx, anchor, label, room in cols))
+        vacant = esc(tx["vacant"])
         for i in range(10):
             ry = top + i * rh
             mid = ry + rh / 2
@@ -582,10 +993,11 @@ class FootballManagerTheme(Theme):
                 out.append(f'<rect x="{x + 8}" y="{ry}" width="{w - 16}" height="{rh}" rx="4" fill="#fff" fill-opacity=".035"/>')
             if i >= len(repos):
                 out.append(_shirt(x + 52, mid, DIM, "", vacant=True)
-                           + f'<text x="{x + 122}" y="{mid + 4}" class="s dim" font-size="11" letter-spacing="2" fill-opacity=".6">VACANT</text>')
+                           + f'<text x="{x + 122}" y="{mid + 4}" class="s dim" font-size="11"{_ls(2, lang)} fill-opacity=".6">{vacant}</text>')
                 continue
             repo = repos[i]
             pos = repo_position(repo.primary_language)
+            pos_label, pos_size = _sized(tx["pos"][pos], 9, 27)
             rtg = repo_rating(repo.stars, repo.forks)
             badge_bg, badge_ink = TIER_BADGE[tier_of(rtg)]
             zone = GREEN if i < 3 else "#3B4A40"
@@ -600,12 +1012,14 @@ class FootballManagerTheme(Theme):
                 f'<text x="{x + 24}" y="{mid + 4}" text-anchor="middle" class="s dim" font-size="10" font-weight="700">{i + 1}</text>'
                 + _shirt(x + 52, mid, repo.language_color, str(SHIRTS[i]))
                 + f'<rect x="{x + 77}" y="{mid - 8}" width="30" height="16" rx="3" fill="{POS_GROUP[pos]}"/>'
-                f'<text x="{x + 92}" y="{mid + 4}" text-anchor="middle" class="s" font-size="9" font-weight="800" fill="#fff">{pos}</text>'
+                f'<text x="{x + 92}" y="{mid + 3.5}" text-anchor="middle" class="s" font-size="{pos_size}" font-weight="800" fill="#fff">'
+                f'{esc(pos_label)}</text>'
                 f'<text x="{x + 122}" y="{mid + 4.5}" class="s ink" font-size="12.5" font-weight="700">{esc(name)}'
                 + (f'<tspan class="dim" font-size="10" font-weight="400" dx="8">{esc(desc)}</tspan>' if desc else "")
                 + '</text>'
                 f'<circle cx="{x + 490}" cy="{mid}" r="4" fill="{esc(repo.language_color)}"/>'
-                f'<text x="{x + 500}" y="{mid + 4}" class="s ink" font-size="10.5">{esc(_fit(repo.primary_language or "Utility", 88, 10.5))}</text>'
+                f'<text x="{x + 500}" y="{mid + 4}" class="s ink" font-size="10.5">'
+                f'{esc(_fit(repo.primary_language or tx["utility"], 88, 10.5))}</text>'
                 f'<rect x="{x + 600}" y="{mid - 9}" width="32" height="18" rx="4" fill="{badge_bg}"/>'
                 f'<text x="{x + 616}" y="{mid + 4.5}" text-anchor="middle" class="s" font-size="11.5" font-weight="800" fill="{badge_ink}">{rtg}</text>'
                 f'<text x="{x + 676}" y="{mid + 4}" text-anchor="end" class="s gd" font-size="11.5" font-weight="700">{esc(fmt_compact(repo.stars))}</text>'
@@ -618,18 +1032,24 @@ class FootballManagerTheme(Theme):
         body = (
             _pitch(w, h)
             + f'<rect x="{w / 2 - 22}" y="34" width="44" height="58" rx="5" fill="#DC2626" transform="rotate(10 {w / 2} 63)"/>'
-            + f'<text x="{w / 2}" y="132" text-anchor="middle" class="s ink" font-size="26" font-weight="800">{esc(truncate(title, 36))}</text>'
-            + f'<text x="{w / 2}" y="160" text-anchor="middle" class="s dim" font-size="13">{esc(truncate(detail, 80))}</text>'
+            + f'<text x="{w / 2}" y="132" text-anchor="middle" class="s ink" font-size="26" font-weight="800">'
+            f'{esc(_fit(title, w - 60, 26))}</text>'
+            + f'<text x="{w / 2}" y="160" text-anchor="middle" class="s dim" font-size="13">{esc(_fit(detail, w - 60, 13))}</text>'
         )
         return svg_document(w, h, body, style=STYLE, title=title, desc=detail)
 
     def render_visitor(self, label: str, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = 540, 64
-        text = f"Torcedor de {truncate(label, 32)}"
+        live_spacing = 0 if opts.lang in NO_SPACING else 1.5
+        live_px = _text_px(tx["live"], 11, live_spacing)
+        text_x = 46 + live_px + 14
+        text = tx["visitor"].format(label=fit(label, 32))
+        shown = _fit(text, w - text_x - 18, 15)
         body = (
             f'<rect width="{w}" height="{h}" rx="12" fill="{PITCH}" stroke="{GREEN}" stroke-opacity=".6" stroke-width="2"/>'
             + f'<circle class="live" cx="28" cy="32" r="6" fill="{GREEN}"/>'
-            + f'<text x="46" y="37" class="s gr" font-size="11" font-weight="800" letter-spacing="1.5">LIVE</text>'
-            + f'<text x="90" y="38" class="s ink" font-size="15" font-weight="700">{esc(text)}</text>'
+            + f'<text x="46" y="37" class="s gr" font-size="11" font-weight="800"{_ls(1.5, opts.lang)}>{esc(tx["live"])}</text>'
+            + f'<text x="{text_x:.1f}" y="38" class="s ink" font-size="15" font-weight="700">{esc(shown)}</text>'
         )
         return svg_document(w, h, body, style=STYLE, title=text)

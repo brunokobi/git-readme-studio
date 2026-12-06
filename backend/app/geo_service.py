@@ -57,7 +57,7 @@ async def visitor_label(request: Request) -> str:
     ip = client_ip(request)
     cf_country = (request.headers.get("cf-ipcountry") or "").upper()
     if not ip or not _is_public(ip):
-        return "REDE LOCAL"
+        return "@local"
     key = hashlib.sha256(_SALT + ip.encode()).hexdigest()
     if (cached := _cache.get(key)) is not None:
         return cached
@@ -72,6 +72,6 @@ async def visitor_label(request: Request) -> str:
                     label = _label(data)
     except (httpx.HTTPError, ValueError) as exc:
         log.info("geo lookup failed: %s", exc)
-    label = label or (cf_country if cf_country and cf_country != "XX" else "LOCAL DESCONHECIDO")
+    label = label or (cf_country if cf_country and cf_country != "XX" else "@unknown")
     _cache[key] = label
     return label

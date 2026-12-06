@@ -10,8 +10,77 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from ..i18n import fit, pick, text_units
 from ..models import UserStats
-from .base import MONO, SANS, RenderOptions, esc, fmt_int, svg_document, truncate
+from .base import MONO, SANS, RenderOptions, esc, fmt_int, svg_document
+
+# HUD strings shared by the snake and every mini-game in games.py.
+TEXT: dict[str, dict[str, str]] = {
+    "en": {
+        "title": "SNAKE",
+        "contributions": "{n} contributions · {w} weeks",
+        "active": "{n} active days",
+        "streak": "best streak {best}d · current {cur}d",
+        "less": "Less", "more": "More",
+        "empty": "Nothing to eat yet. Push some commits!",
+        "svg_title": "Contribution snake of @{user}",
+        "desc": "A snake eats {n} contributions from the last {d} days",
+    },
+    "pt": {
+        "title": "COBRINHA",
+        "contributions": "{n} contribuições · {w} semanas",
+        "active": "{n} dias ativos",
+        "streak": "melhor sequência {best}d · atual {cur}d",
+        "less": "Menos", "more": "Mais",
+        "empty": "Nada para comer ainda. Manda uns commits!",
+        "svg_title": "Cobrinha das contribuições de @{user}",
+        "desc": "Uma cobrinha come {n} contribuições dos últimos {d} dias",
+    },
+    "de": {
+        "title": "SNAKE",
+        "contributions": "{n} Beiträge · {w} Wochen",
+        "active": "{n} aktive Tage",
+        "streak": "längste Serie {best} T. · aktuell {cur} T.",
+        "less": "Weniger", "more": "Mehr",
+        "empty": "Noch nichts zu fressen. Pushe ein paar Commits!",
+        "svg_title": "Beitrags-Snake von @{user}",
+        "desc": "Eine Schlange frisst {n} Beiträge der letzten {d} Tage",
+    },
+    "hi": {
+        "title": "स्नेक",
+        "contributions": "{n} योगदान · {w} सप्ताह",
+        "active": "{n} सक्रिय दिन",
+        "streak": "सबसे लंबी स्ट्रीक {best} दिन · मौजूदा {cur} दिन",
+        "less": "कम", "more": "ज़्यादा",
+        "empty": "अभी खाने को कुछ नहीं। कुछ कमिट पुश करें!",
+        "svg_title": "@{user} के योगदान वाला स्नेक",
+        "desc": "एक साँप पिछले {d} दिनों के {n} योगदान खाता है",
+    },
+    "zh": {
+        "title": "贪吃蛇",
+        "contributions": "{n} 次贡献 · {w} 周",
+        "active": "{n} 个活跃日",
+        "streak": "最长连续 {best} 天 · 当前 {cur} 天",
+        "less": "少", "more": "多",
+        "empty": "还没有可吃的，快去推送提交吧！",
+        "svg_title": "@{user} 的贡献贪吃蛇",
+        "desc": "一条蛇吃掉了最近 {d} 天的 {n} 次贡献",
+    },
+    "ja": {
+        "title": "スネーク",
+        "contributions": "{n} 件の貢献 · {w} 週",
+        "active": "活動日 {n} 日",
+        "streak": "最長連続 {best} 日 · 現在 {cur} 日",
+        "less": "少", "more": "多",
+        "empty": "まだ食べるものがない。コミットをプッシュしよう！",
+        "svg_title": "@{user} のコントリビューション・スネーク",
+        "desc": "ヘビが直近 {d} 日間の {n} 件の貢献を食べる",
+    },
+}
+
+
+def hud(lang: str) -> dict[str, str]:
+    return pick(TEXT, lang)
 
 SERIF = "'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif"
 
@@ -132,12 +201,13 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
         level_of[(col, row)] = min(3, int(4 * count / (peak + 1)))
 
     total = sum(c[2] for c in cells)
-    title = opts.custom_title or "SNAKE"
+    tx = hud(opts.lang)
+    title = opts.custom_title or tx["title"]
     header = (
         f'<text x="{left}" y="34" font-size="15" font-weight="700" fill="{pal.text}">'
-        f'{esc(truncate(title.upper(), 20))} <tspan fill="{pal.sub}" font-weight="400">// @{esc(truncate(stats.username, 24))}</tspan></text>'
+        f'{esc(fit(title.upper(), 20))} <tspan fill="{pal.sub}" font-weight="400">// @{esc(fit(stats.username, 24))}</tspan></text>'
         f'<text x="{right}" y="34" text-anchor="end" font-size="12" fill="{pal.sub}">'
-        f'{fmt_int(total)} contributions · {len(stats.calendar) // 7} weeks</text>'
+        f'{esc(tx["contributions"].format(n=fmt_int(total), w=len(stats.calendar) // 7))}</text>'
     )
     body = [
         f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="{pal.bg}" stroke="{pal.border}" stroke-width="2"/>',
@@ -152,9 +222,14 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
     ))
 
     if not active:
-        body.append(f'<text x="{w / 2}" y="{y0 + 54}" text-anchor="middle" font-size="14" fill="{pal.sub}">'
-                    "Nothing to eat yet. Push some commits!</text></g>")
-        return svg_document(w, h, "".join(body), style="", title=f"Contribution snake of @{stats.username}")
+        cy = y0 + (7 * step - gap) / 2
+        unit = 8.6 if pal.font == MONO else 7.6
+        tw = text_units(tx["empty"]) * unit * (1.12 if opts.lang == "hi" else 1) + 32
+        body.append(f'<rect x="{w / 2 - tw / 2:g}" y="{cy - 20:g}" width="{tw:g}" height="30" rx="8" fill="{pal.bg}" '
+                    f'fill-opacity=".92" stroke="{pal.border}" stroke-opacity=".6"/>'
+                    f'<text x="{w / 2}" y="{cy:g}" text-anchor="middle" font-size="14" fill="{pal.sub}">'
+                    f'{esc(tx["empty"])}</text></g>')
+        return svg_document(w, h, "".join(body), style="", title=tx["svg_title"].format(user=stats.username))
 
     points, eaten = plan_path(set(level_of), (-2, 0))
     steps = points[-1][0] + SEGMENTS + 6  # leave the tail time to finish, then pause a bit
@@ -206,17 +281,24 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
     # Footer -----------------------------------------------------------------
     legend_x = right - 5 * 15 - 30
     fy = h - 20
+    footer = f'{tx["active"].format(n=len(active))} · {tx["streak"].format(best=stats.longest_streak_days, cur=stats.streak_days)}'
     body.append(
-        f'<text x="{left}" y="{fy}" font-size="11" fill="{pal.sub}">'
-        f'{len(active)} active days · best streak {stats.longest_streak_days}d · current {stats.streak_days}d</text>'
-        f'<text x="{legend_x - 6}" y="{fy}" text-anchor="end" font-size="11" fill="{pal.sub}">Less</text>'
-        + "".join(
-            f'<rect x="{legend_x + k * 15:g}" y="{fy - 10}" width="11" height="11" rx="2" '
-            f'fill="{(pal.empty, *pal.levels)[k]}"/>'
-            for k in range(5)
-        )
-        + f'<text x="{legend_x + 5 * 15 + 2}" y="{fy}" font-size="11" fill="{pal.sub}">More</text></g>'
+        f'<text x="{left}" y="{fy}" font-size="11" fill="{pal.sub}">{esc(fit(footer, 92))}</text>'
+        + legend(legend_x, fy, pal, tx)
+        + "</g>"
     )
     return svg_document(w, h, "".join(body), style="".join(style),
-                        title=f"Contribution snake of @{stats.username}",
-                        desc=f"A snake eats {total} contributions from the last {len(stats.calendar)} days")
+                        title=tx["svg_title"].format(user=stats.username),
+                        desc=tx["desc"].format(n=fmt_int(total), d=len(stats.calendar)))
+
+
+def legend(x: float, y: float, pal: SnakePalette, tx: dict[str, str]) -> str:
+    """'Less ■■■■■ More' scale at the bottom right; x is the first swatch."""
+    return (
+        f'<text x="{x - 6:g}" y="{y}" text-anchor="end" font-size="11" fill="{pal.sub}">{esc(tx["less"])}</text>'
+        + "".join(
+            f'<rect x="{x + k * 15:g}" y="{y - 10}" width="11" height="11" rx="2" fill="{(pal.empty, *pal.levels)[k]}"/>'
+            for k in range(5)
+        )
+        + f'<text x="{x + 5 * 15 + 2:g}" y="{y}" font-size="11" fill="{pal.sub}">{esc(tx["more"])}</text>'
+    )

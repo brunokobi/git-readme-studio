@@ -35,7 +35,7 @@ O **Git README Studio BK** transforma o seu perfil do GitHub em cards animados p
 - **Minijogo de contribuições** por tema: cobrinha, corrida noturna, caça ao tesouro, defesa espacial, jogo da memória, drible, campo minado e quebra-blocos, montados sobre o seu calendário.
 - **Contatos e redes** como badges clicáveis no estilo do tema (LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail, Telegram).
 - **Notícias de IA ao vivo**: as manchetes mais importantes do momento, vindas de [brunokobi.tech/news](https://brunokobi.tech/news), no estilo do tema.
-- **Estúdio em 6 idiomas**: português (padrão), inglês, hindi, mandarim, japonês e alemão, no seletor 🌐 do cabeçalho (ou `?lang=en|hi|zh|ja|de` no link). Os códigos copiados saem no idioma escolhido.
+- **6 idiomas**: português (padrão), inglês, hindi, mandarim, japonês e alemão. O seletor 🌐 do estúdio traduz a interface **e os textos de todas as imagens** (cards, minijogos, badges, notícias e erros); nas URLs é o parâmetro `lang=en|hi|zh|ja|de`.
 - **Público e sem cadastro**: ninguém precisa de token nem de login. Quem preferir não depender do servidor usa a GitHub Action, que gera os SVGs dentro do próprio repositório.
 
 Feito com FastAPI (Python) no servidor e React + Vite + Tailwind no estúdio, num único container Docker. O estúdio usa a mesma identidade visual do [portfólio brunokobi.tech](https://brunokobi.tech): fundo preto, verde `#42c920` com brilho, Poppins e o 🛸. Os SVGs não têm script nem fonte externa, então passam pelo proxy de imagens do GitHub.
@@ -95,6 +95,12 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 |:---:|:---:|
 | <img src="docs/themes/material_light.png" alt="material · mode=light" width="400" /> | <img src="docs/themes/material_dark.png" alt="material · mode=dark" width="400" /> |
 | Estilo de app web do Google (Material 3): barra de pesquisa, scorecards nas 4 cores e tabela top 10 |  |
+
+### Idiomas
+
+Todo texto desenhado nas imagens segue o parâmetro `lang` (padrão `pt`): títulos, rótulos, datas, dias da semana, conquistas, posições, raridades, mensagens de erro. Os termos de jogo usam o que cada idioma costuma usar (`FIM DE JOGO`, `SPIEL VORBEI`, `ゲームオーバー`...). Os seus dados (nome, repositórios, linguagens) e as manchetes das notícias ficam como estão.
+
+<img src="docs/themes/languages.png" alt="O mesmo card em português, inglês, hindi, mandarim, japonês e alemão" width="820" />
 
 ### Minijogos de contribuições (extra)
 
@@ -188,6 +194,7 @@ Centralizado, com HTML:
 | `hide` | métricas a ocultar, separadas por vírgula: `commits`, `prs`, `issues`, `stars`, `forks`, `repos`, `followers`, `streak`, `age`, `languages`, `top_repos`, `avatar`, `activity` | |
 | `custom_title` | título ou assinatura curta (até 24 caracteres) | depende do tema |
 | `layout` | `full` (card completo: top 10 e mais estatísticas) ou `compact` (card menor) | `full` |
+| `lang` | idioma dos textos do card: `pt`, `en`, `hi` (hindi), `zh` (mandarim), `ja` (japonês), `de` (alemão) | `pt` |
 
 Exemplos:
 
@@ -196,9 +203,10 @@ Exemplos:
 /api/card?user=octocat&theme=rpg&hide=issues,forks
 /api/card?user=octocat&theme=matrix_8bit&custom_title=BK
 /api/card?user=octocat&theme=arcade&layout=compact
+/api/card?user=octocat&theme=tcg_card&lang=ja
 ```
 
-**Minijogo:** rota `/api/game` (ou `/api/snake`, mesmo resultado), com `user`, `theme`, `mode` e `custom_title`. O jogo muda conforme o tema. Cole embaixo do card:
+**Minijogo:** rota `/api/game` (ou `/api/snake`, mesmo resultado), com `user`, `theme`, `mode`, `lang` e `custom_title`. O jogo muda conforme o tema. Cole embaixo do card:
 
 ```markdown
 ![Minijogo de contribuições](https://readme.brunokobi.tech/api/game?user=SEU_USUARIO&theme=arcade)
@@ -237,6 +245,7 @@ O próprio GitHub gera o card uma vez por dia e salva no seu repositório. **Nã
              # hide: issues,forks
              # custom_title: "BK"
              # layout: compact         # card menor (o padrão é o completo, com top 10)
+             # lang: en                # pt (padrão), en, hi, zh, ja, de
              out: stats.svg
              snake_out: snake.svg      # opcional: gera também o minijogo do tema
          - name: Commit card

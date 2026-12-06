@@ -1,5 +1,7 @@
+import unicodedata
 from datetime import date, timedelta
 
+from ..i18n import fit, is_wide, pick, text_units, weekday_name
 from ..models import UserStats
 from .base import (
     MONO, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, pixel_frame, seeded_rng, segments,
@@ -11,7 +13,147 @@ DARK = "#003B00"
 MID = "#008F11"
 LIGHT = "#D1FFD6"
 BG = "#050505"
-WEEKDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+
+TEXT = {
+    "en": {
+        "title": "GitHub stats of @{user}",
+        "desc": "{name}: {commits} commits, {stars} stars",
+        "desc_top": ", top {n} repositories",
+        "sys_user": "SYS.USER",
+        "uptime": "UPTIME", "commits": "COMMITS", "prs": "PULL_REQS", "issues": "ISSUES", "stars": "STARS",
+        "forks": "FORKS", "repos": "REPOS", "followers": "FOLLOWERS", "streak": "STREAK", "max_streak": "MAX_STREAK",
+        "st_ok": "[ OK ]", "st_online": "[ONLINE]", "st_idle": "[IDLE]", "st_best": "[BEST]",
+        "years": "{n}y", "days": "{n}d",
+        "h_boot": "[ BOOT_TELEMETRY ]", "h_lang": "[ LANG_MODULES ]", "h_repos": "[ TOP_REPOS ]",
+        "no_modules": "NO_MODULES_FOUND", "muted": "ALL_SENSORS_MUTED",
+        "mod_loaded": "MODULES_LOADED: ", "size": "SIZE: ",
+        "total0": "total 0",
+        "no_repos": "> no public repositories yet. run `git init` and come back soon :)",
+        "eof": "-- EOF: {n} repos listed --", "eof_one": "-- EOF: 1 repo listed --",
+        "col_perms": "PERMS", "col_stars": "STARS", "col_forks": "FORKS", "col_load": "LOAD",
+        "col_lang": "LANG", "col_name": "NAME",
+        "h_activity": "[ ACTIVITY_MAP // 12W ]", "no_signal": "NO_SIGNAL",
+        "contrib": "CONTRIB_1Y", "active_days": "ACTIVE_DAYS", "avg": "AVG_PER_DAY", "peak": "PEAK_DAY",
+        "less": "LESS", "more": "MORE", "h_cron": "[ CRON // WEEKDAYS ]",
+        "src": "SRC", "top": "TOP {n}", "exit": "EXIT 0", "err": "ERR",
+        "visitor": "RADAR ON // VISITOR FROM: ",
+    },
+    "pt": {
+        "title": "Estatísticas do GitHub de @{user}",
+        "desc": "{name}: {commits} commits, {stars} estrelas",
+        "desc_top": ", top {n} repositórios",
+        "sys_user": "SYS.USUÁRIO",
+        "uptime": "TEMPO_ATIVO", "commits": "COMMITS", "prs": "PULL_REQS", "issues": "ISSUES", "stars": "ESTRELAS",
+        "forks": "FORKS", "repos": "REPOS", "followers": "SEGUIDORES", "streak": "SEQUÊNCIA", "max_streak": "SEQ_MÁXIMA",
+        "st_ok": "[ OK ]", "st_online": "[ATIVO]", "st_idle": "[OCIOSO]", "st_best": "[RECORDE]",
+        "years": "{n}a", "days": "{n}d",
+        "h_boot": "[ TELEMETRIA_DE_BOOT ]", "h_lang": "[ MÓDULOS_DE_LINGUAGEM ]", "h_repos": "[ REPOS_EM_DESTAQUE ]",
+        "no_modules": "NENHUM_MÓDULO_ENCONTRADO", "muted": "TODOS_OS_SENSORES_MUDOS",
+        "mod_loaded": "MÓDULOS_CARREGADOS: ", "size": "TAMANHO: ",
+        "total0": "total 0",
+        "no_repos": "> nenhum repositório público ainda. rode `git init` e volte logo :)",
+        "eof": "-- EOF: {n} repos listados --", "eof_one": "-- EOF: 1 repo listado --",
+        "col_perms": "PERMS", "col_stars": "ESTRELAS", "col_forks": "FORKS", "col_load": "CARGA",
+        "col_lang": "LING", "col_name": "NOME",
+        "h_activity": "[ MAPA_DE_ATIVIDADE // 12S ]", "no_signal": "SEM_SINAL",
+        "contrib": "CONTRIB_1A", "active_days": "DIAS_ATIVOS", "avg": "MÉDIA_DIA", "peak": "DIA_PICO",
+        "less": "MENOS", "more": "MAIS", "h_cron": "[ CRON // DIAS_DA_SEMANA ]",
+        "src": "FONTE", "top": "TOP {n}", "exit": "SAÍDA 0", "err": "ERRO",
+        "visitor": "RADAR ATIVO // VISITANTE DE: ",
+    },
+    "de": {
+        "title": "GitHub-Statistiken von @{user}",
+        "desc": "{name}: {commits} Commits, {stars} Sterne",
+        "desc_top": ", Top {n} Repositories",
+        "sys_user": "SYS.NUTZER",
+        "uptime": "LAUFZEIT", "commits": "COMMITS", "prs": "PULL_REQS", "issues": "ISSUES", "stars": "STERNE",
+        "forks": "FORKS", "repos": "REPOS", "followers": "FOLLOWER", "streak": "SERIE", "max_streak": "MAX_SERIE",
+        "st_ok": "[ OK ]", "st_online": "[ONLINE]", "st_idle": "[LEERLAUF]", "st_best": "[REKORD]",
+        "years": "{n}J", "days": "{n}T",
+        "h_boot": "[ BOOT_TELEMETRIE ]", "h_lang": "[ SPRACHMODULE ]", "h_repos": "[ TOP_REPOS ]",
+        "no_modules": "KEINE_MODULE_GEFUNDEN", "muted": "ALLE_SENSOREN_STUMM",
+        "mod_loaded": "MODULE_GELADEN: ", "size": "GRÖSSE: ",
+        "total0": "insgesamt 0",
+        "no_repos": "> noch keine öffentlichen Repos. führ `git init` aus und komm bald wieder :)",
+        "eof": "-- EOF: {n} Repos gelistet --", "eof_one": "-- EOF: 1 Repo gelistet --",
+        "col_perms": "RECHTE", "col_stars": "STERNE", "col_forks": "FORKS", "col_load": "LAST",
+        "col_lang": "SPRACHE", "col_name": "NAME",
+        "h_activity": "[ AKTIVITÄT // 12W ]", "no_signal": "KEIN_SIGNAL",
+        "contrib": "BEITR_1J", "active_days": "AKTIVE_TAGE", "avg": "SCHNITT_TAG", "peak": "TOP_TAG",
+        "less": "WENIG", "more": "VIEL", "h_cron": "[ CRON // WOCHENTAGE ]",
+        "src": "QUELLE", "top": "TOP {n}", "exit": "EXIT 0", "err": "FEHLER",
+        "visitor": "RADAR AN // BESUCHER AUS: ",
+    },
+    "hi": {
+        "title": "@{user} के GitHub आँकड़े",
+        "desc": "{name}: {commits} कमिट, {stars} स्टार",
+        "desc_top": ", शीर्ष {n} रिपॉज़िटरी",
+        "sys_user": "सिस.यूज़र",
+        "uptime": "अपटाइम", "commits": "कमिट", "prs": "पुल_रिक्वेस्ट", "issues": "इश्यू", "stars": "स्टार",
+        "forks": "फ़ोर्क", "repos": "रिपो", "followers": "फ़ॉलोअर", "streak": "स्ट्रीक", "max_streak": "अधिकतम_स्ट्रीक",
+        "st_ok": "[ ठीक ]", "st_online": "[ऑनलाइन]", "st_idle": "[निष्क्रिय]", "st_best": "[सर्वश्रेष्ठ]",
+        "years": "{n} वर्ष", "days": "{n} दिन",
+        "h_boot": "[ बूट_टेलीमेट्री ]", "h_lang": "[ भाषा_मॉड्यूल ]", "h_repos": "[ शीर्ष_रिपो ]",
+        "no_modules": "कोई_मॉड्यूल_नहीं_मिला", "muted": "सभी_सेंसर_म्यूट",
+        "mod_loaded": "लोड_मॉड्यूल: ", "size": "आकार: ",
+        "total0": "कुल 0",
+        "no_repos": "> अभी कोई सार्वजनिक रिपॉज़िटरी नहीं। `git init` चलाएँ और जल्द लौटें :)",
+        "eof": "-- EOF: {n} रिपो सूचीबद्ध --", "eof_one": "-- EOF: 1 रिपो सूचीबद्ध --",
+        "col_perms": "अनुमति", "col_stars": "स्टार", "col_forks": "फ़ोर्क", "col_load": "लोड",
+        "col_lang": "भाषा", "col_name": "नाम",
+        "h_activity": "[ गतिविधि // 12 सप्ताह ]", "no_signal": "सिग्नल_नहीं",
+        "contrib": "योगदान_1वर्ष", "active_days": "सक्रिय_दिन", "avg": "औसत/दिन", "peak": "शीर्ष_दिन",
+        "less": "कम", "more": "अधिक", "h_cron": "[ CRON // सप्ताह_के_दिन ]",
+        "src": "स्रोत", "top": "शीर्ष {n}", "exit": "निकास 0", "err": "त्रुटि",
+        "visitor": "रडार चालू // आगंतुक: ",
+    },
+    "zh": {
+        "title": "@{user} 的 GitHub 统计",
+        "desc": "{name}：{commits} 次提交，{stars} 个星标",
+        "desc_top": "，前 {n} 个仓库",
+        "sys_user": "系统.用户",
+        "uptime": "运行时间", "commits": "提交", "prs": "拉取请求", "issues": "议题", "stars": "星标",
+        "forks": "复刻", "repos": "仓库", "followers": "关注者", "streak": "连续天数", "max_streak": "最长连续",
+        "st_ok": "[正常]", "st_online": "[在线]", "st_idle": "[空闲]", "st_best": "[最佳]",
+        "years": "{n}年", "days": "{n}天",
+        "h_boot": "[ 启动遥测 ]", "h_lang": "[ 语言模块 ]", "h_repos": "[ 热门仓库 ]",
+        "no_modules": "未找到模块", "muted": "所有传感器已静音",
+        "mod_loaded": "已加载模块: ", "size": "大小: ",
+        "total0": "总计 0",
+        "no_repos": "> 还没有公开仓库。运行 `git init`，稍后再来 :)",
+        "eof": "-- EOF: 已列出 {n} 个仓库 --", "eof_one": "-- EOF: 已列出 1 个仓库 --",
+        "col_perms": "权限", "col_stars": "星标", "col_forks": "复刻", "col_load": "负载",
+        "col_lang": "语言", "col_name": "名称",
+        "h_activity": "[ 活动图 // 12周 ]", "no_signal": "无信号",
+        "contrib": "年度贡献", "active_days": "活跃天数", "avg": "日均", "peak": "高峰日",
+        "less": "少", "more": "多", "h_cron": "[ CRON // 星期 ]",
+        "src": "来源", "top": "前 {n}", "exit": "退出码 0", "err": "错误",
+        "visitor": "雷达开启 // 访客来自: ",
+    },
+    "ja": {
+        "title": "@{user} の GitHub 統計",
+        "desc": "{name}: {commits} コミット、{stars} スター",
+        "desc_top": "、上位 {n} リポジトリ",
+        "sys_user": "システム.ユーザー",
+        "uptime": "稼働時間", "commits": "コミット", "prs": "プルリク", "issues": "Issue", "stars": "スター",
+        "forks": "フォーク", "repos": "リポジトリ", "followers": "フォロワー", "streak": "連続記録", "max_streak": "最長記録",
+        "st_ok": "[ OK ]", "st_online": "[稼働中]", "st_idle": "[待機]", "st_best": "[最高]",
+        "years": "{n}年", "days": "{n}日",
+        "h_boot": "[ 起動テレメトリ ]", "h_lang": "[ 言語モジュール ]", "h_repos": "[ 人気リポジトリ ]",
+        "no_modules": "モジュールが見つかりません", "muted": "全センサー消音",
+        "mod_loaded": "読込モジュール: ", "size": "サイズ: ",
+        "total0": "合計 0",
+        "no_repos": "> 公開リポジトリはまだありません。`git init` して、また来てね :)",
+        "eof": "-- EOF: {n} 件のリポジトリ --", "eof_one": "-- EOF: 1 件のリポジトリ --",
+        "col_perms": "権限", "col_stars": "スター", "col_forks": "フォーク", "col_load": "負荷",
+        "col_lang": "言語", "col_name": "名前",
+        "h_activity": "[ 活動マップ // 12週 ]", "no_signal": "信号なし",
+        "contrib": "年間貢献", "active_days": "活動日数", "avg": "日平均", "peak": "ピーク曜日",
+        "less": "少", "more": "多", "h_cron": "[ CRON // 曜日 ]",
+        "src": "ソース", "top": "上位 {n}", "exit": "終了コード 0", "err": "エラー",
+        "visitor": "レーダー稼働 // 訪問者: ",
+    },
+}
 
 STYLE = (
     f".m{{font-family:{MONO}}}"
@@ -54,6 +196,32 @@ def _frame(width: int, height: int) -> str:
     )
 
 
+def _mono_w(text: str, size: float) -> float:
+    """Rendered width estimate in a monospace font: Latin 0.6em, CJK ~1em, combining marks 0."""
+    return sum(0 if unicodedata.category(ch) == "Mn" else size if is_wide(ch) else size * 0.6 for ch in text)
+
+
+def _desc(tx: dict, stats: UserStats) -> str:
+    return tx["desc"].format(name=stats.display_name, commits=stats.total_commits, stars=stats.total_stars)
+
+
+def _telemetry_row(label: str, value: str, status: str, idle: bool, y: float) -> str:
+    """One `▸ LABEL ...... value [STATUS]` line; widths measured with text_units (CJK = 2)."""
+    label = fit(label, 18)
+    leader_x1 = 40 + _mono_w(f"▸ {label}", 13) + 6
+    leader_x2 = 262 - _mono_w(value, 13)
+    leader = (
+        f'<line x1="{leader_x1:.1f}" y1="{y - 4}" x2="{leader_x2:.1f}" y2="{y - 4}" '
+        f'stroke="{DARK}" stroke-width="2" stroke-dasharray="2 4"/>'
+        if leader_x2 > leader_x1 + 8 else ""
+    )
+    return (
+        f'<text x="40" y="{y}" class="m g" font-size="13">▸ {esc(label)}</text>{leader}'
+        f'<text x="270" y="{y}" text-anchor="end" class="m lt" font-size="13" font-weight="700">{esc(value)}</text>'
+        f'<text x="282" y="{y}" class="m {"mid" if idle else "g"}" font-size="12">{esc(fit(status, 15))}</text>'
+    )
+
+
 def _badge(text: str, right: int, y: int) -> str:
     text = truncate(text, 8)
     width = max(56, len(text) * 15 + 28)
@@ -83,6 +251,7 @@ class Matrix8BitTheme(Theme):
         return self._render_compact(stats, opts)
 
     def _render_compact(self, stats: UserStats, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = self.width, self.height
         parts = [_frame(w, h), _rain(stats.username, w, h)]
 
@@ -98,10 +267,10 @@ class Matrix8BitTheme(Theme):
                 f'<rect x="40" y="30" width="52" height="52" fill="none" stroke="{GREEN}" stroke-width="2"/>'
             )
             text_x = 108
-        header = f"> SYS.USER // @{truncate(stats.username, 28)}"
+        header = f"> {tx['sys_user']} // @{truncate(stats.username, 28)}"
         parts.append(
             f'<text x="{text_x}" y="54" class="m g" font-size="18" font-weight="700">{esc(header)}</text>'
-            f'<rect class="blink" x="{text_x + len(header) * 10.8 + 4}" y="40" width="10" height="17" fill="{GREEN}"/>'
+            f'<rect class="blink" x="{text_x + _mono_w(header, 18) + 4:.1f}" y="40" width="10" height="17" fill="{GREEN}"/>'
         )
         sub = " · ".join(p for p in (stats.display_name, stats.location, stats.company) if p)
         parts.append(f'<text x="{text_x}" y="76" class="m mid" font-size="13">{esc(truncate(sub, 52))}</text>')
@@ -109,44 +278,35 @@ class Matrix8BitTheme(Theme):
         parts.append(f'<line x1="40" y1="96" x2="{w - 40}" y2="96" stroke="{DARK}" stroke-width="2" stroke-dasharray="6 4"/>')
 
         # Left column: boot telemetry ------------------------------------------
+        ok, idle = (tx["st_ok"], False), (tx["st_idle"], True)
         rows = [
-            ("age", "UPTIME", f"{stats.account_age_years}y", "[ONLINE]"),
-            ("commits", "COMMITS", fmt_int(stats.total_commits), "[ OK ]"),
-            ("prs", "PULL_REQS", fmt_int(stats.total_prs), "[ OK ]"),
-            ("issues", "ISSUES", fmt_int(stats.total_issues), "[ OK ]"),
-            ("stars", "STARS", fmt_int(stats.total_stars), "[ OK ]"),
-            ("repos", "REPOS", fmt_int(stats.public_repos), "[ OK ]"),
-            ("followers", "FOLLOWERS", fmt_int(stats.followers), "[ OK ]"),
-            ("streak", "STREAK", f"{stats.streak_days}d", "[ OK ]" if stats.streak_days else "[IDLE]"),
+            ("age", tx["uptime"], tx["years"].format(n=stats.account_age_years), (tx["st_online"], False)),
+            ("commits", tx["commits"], fmt_int(stats.total_commits), ok),
+            ("prs", tx["prs"], fmt_int(stats.total_prs), ok),
+            ("issues", tx["issues"], fmt_int(stats.total_issues), ok),
+            ("stars", tx["stars"], fmt_int(stats.total_stars), ok),
+            ("repos", tx["repos"], fmt_int(stats.public_repos), ok),
+            ("followers", tx["followers"], fmt_int(stats.followers), ok),
+            ("streak", tx["streak"], tx["days"].format(n=stats.streak_days), ok if stats.streak_days else idle),
         ]
         rows = [r for r in rows if opts.show(r[0])]
-        parts.append('<text x="40" y="124" class="m lt" font-size="13" font-weight="700">[ BOOT_TELEMETRY ]</text>')
-        for i, (_, label, value, status) in enumerate(rows):
+        parts.append(f'<text x="40" y="124" class="m lt" font-size="13" font-weight="700">{esc(tx["h_boot"])}</text>')
+        for i, (_, label, value, (status, is_idle)) in enumerate(rows):
             y = 150 + i * 26
-            delay = f'style="animation-delay:{0.15 + i * 0.12:.2f}s"'
-            leader_x1 = 40 + (len(label) + 2) * 7.8 + 6
-            leader_x2 = 262 - len(value) * 7.8
-            leader = (
-                f'<line x1="{leader_x1:.1f}" y1="{y - 4}" x2="{leader_x2:.1f}" y2="{y - 4}" '
-                f'stroke="{DARK}" stroke-width="2" stroke-dasharray="2 4"/>'
-                if leader_x2 > leader_x1 + 8 else ""
-            )
             parts.append(
-                f'<g class="boot" {delay}>'
-                f'<text x="40" y="{y}" class="m g" font-size="13">▸ {label}</text>{leader}'
-                f'<text x="270" y="{y}" text-anchor="end" class="m lt" font-size="13" font-weight="700">{esc(value)}</text>'
-                f'<text x="282" y="{y}" class="m {"mid" if status == "[IDLE]" else "g"}" font-size="12">{status}</text>'
-                "</g>"
+                f'<g class="boot" style="animation-delay:{0.15 + i * 0.12:.2f}s">'
+                + _telemetry_row(label, value, status, is_idle, y)
+                + "</g>"
             )
 
         # Right column: language modules + top repos ---------------------------
         x0, x1 = 400, w - 40
         y = 124
         if opts.show("languages"):
-            parts.append(f'<text x="{x0}" y="{y}" class="m lt" font-size="13" font-weight="700">[ LANG_MODULES ]</text>')
+            parts.append(f'<text x="{x0}" y="{y}" class="m lt" font-size="13" font-weight="700">{esc(tx["h_lang"])}</text>')
             y += 26
             if not stats.languages:
-                parts.append(f'<text x="{x0}" y="{y}" class="m mid" font-size="12">NO_MODULES_FOUND</text>')
+                parts.append(f'<text x="{x0}" y="{y}" class="m mid" font-size="12">{esc(fit(tx["no_modules"], 48))}</text>')
                 y += 26
             count, gap = 22, 3
             seg_w = (x1 - x0 - gap * (count - 1)) / count
@@ -168,7 +328,7 @@ class Matrix8BitTheme(Theme):
                 y += 31
             y += 8
         if opts.show("top_repos") and stats.top_repos:
-            parts.append(f'<text x="{x0}" y="{y}" class="m lt" font-size="13" font-weight="700">[ TOP_REPOS ]</text>')
+            parts.append(f'<text x="{x0}" y="{y}" class="m lt" font-size="13" font-weight="700">{esc(tx["h_repos"])}</text>')
             for i, repo in enumerate(stats.top_repos[:3]):
                 ry = y + 22 + i * 20
                 parts.append(
@@ -182,14 +342,14 @@ class Matrix8BitTheme(Theme):
             f'<text x="40" y="{h - 34}" class="m mid" font-size="11">{esc(footer)}</text>'
             f'<rect class="blink" x="{40 + len(footer) * 6.6 + 4}" y="{h - 43}" width="7" height="11" fill="{MID}"/>'
             f'<text x="{w - 40}" y="{h - 34}" text-anchor="end" class="m mid" font-size="11">'
-            f'SRC:{"GRAPHQL.V4" if stats.source == "graphql" else stats.source.upper()}</text>'
+            f'{esc(tx["src"])}:{"GRAPHQL.V4" if stats.source == "graphql" else esc(stats.source.upper())}</text>'
         )
-        return svg_document(w, h, "".join(parts), style=STYLE, title=f"GitHub stats of @{stats.username}",
-                            desc=f"{stats.display_name}: {stats.total_commits} commits, {stats.total_stars} stars")
+        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
+                            desc=_desc(tx, stats))
 
     # ------------------------------------------------------------------ full
 
-    def _full_header(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _full_header(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         w = self.width
         out = []
         text_x = 40
@@ -206,10 +366,10 @@ class Matrix8BitTheme(Theme):
                 f'<rect x="40" y="30" width="70" height="70" fill="none" stroke="{GREEN}" stroke-width="2"/>'
             )
             text_x = 126
-        header = f"> SYS.USER // @{truncate(stats.username, 28)}"
+        header = f"> {tx['sys_user']} // @{truncate(stats.username, 28)}"
         out.append(
             f'<text x="{text_x}" y="52" class="m g" font-size="18" font-weight="700">{esc(header)}</text>'
-            f'<rect class="blink" x="{text_x + len(header) * 10.8 + 4}" y="38" width="10" height="17" fill="{GREEN}"/>'
+            f'<rect class="blink" x="{text_x + _mono_w(header, 18) + 4:.1f}" y="38" width="10" height="17" fill="{GREEN}"/>'
         )
         sub = " · ".join(p for p in (stats.display_name, stats.location, stats.company) if p)
         out.append(f'<text x="{text_x}" y="74" class="m lt" font-size="13">{esc(truncate(sub, 52))}</text>')
@@ -223,47 +383,39 @@ class Matrix8BitTheme(Theme):
         )
         return "".join(out)
 
-    def _full_telemetry(self, stats: UserStats, opts: RenderOptions, y0: float) -> str:
-        best = "[BEST]" if stats.longest_streak_days else "[IDLE]"
+    def _full_telemetry(self, stats: UserStats, opts: RenderOptions, y0: float, tx: dict) -> str:
+        ok, idle = (tx["st_ok"], False), (tx["st_idle"], True)
+        best = (tx["st_best"], False) if stats.longest_streak_days else idle
         rows = [
-            ("age", "UPTIME", f"{stats.account_age_years}y", "[ONLINE]"),
-            ("commits", "COMMITS", fmt_int(stats.total_commits), "[ OK ]"),
-            ("prs", "PULL_REQS", fmt_int(stats.total_prs), "[ OK ]"),
-            ("issues", "ISSUES", fmt_int(stats.total_issues), "[ OK ]"),
-            ("stars", "STARS", fmt_int(stats.total_stars), "[ OK ]"),
-            ("forks", "FORKS", fmt_int(stats.total_forks), "[ OK ]"),
-            ("repos", "REPOS", fmt_int(stats.public_repos), "[ OK ]"),
-            ("followers", "FOLLOWERS", fmt_int(stats.followers), "[ OK ]"),
-            ("streak", "STREAK", f"{stats.streak_days}d", "[ OK ]" if stats.streak_days else "[IDLE]"),
-            ("streak", "MAX_STREAK", f"{stats.longest_streak_days}d", best),
+            ("age", tx["uptime"], tx["years"].format(n=stats.account_age_years), (tx["st_online"], False)),
+            ("commits", tx["commits"], fmt_int(stats.total_commits), ok),
+            ("prs", tx["prs"], fmt_int(stats.total_prs), ok),
+            ("issues", tx["issues"], fmt_int(stats.total_issues), ok),
+            ("stars", tx["stars"], fmt_int(stats.total_stars), ok),
+            ("forks", tx["forks"], fmt_int(stats.total_forks), ok),
+            ("repos", tx["repos"], fmt_int(stats.public_repos), ok),
+            ("followers", tx["followers"], fmt_int(stats.followers), ok),
+            ("streak", tx["streak"], tx["days"].format(n=stats.streak_days), ok if stats.streak_days else idle),
+            ("streak", tx["max_streak"], tx["days"].format(n=stats.longest_streak_days), best),
         ]
         rows = [r for r in rows if opts.show(r[0])]
-        out = [f'<text x="40" y="{y0}" class="m lt" font-size="13" font-weight="700">[ BOOT_TELEMETRY ]</text>']
+        out = [f'<text x="40" y="{y0}" class="m lt" font-size="13" font-weight="700">{esc(tx["h_boot"])}</text>']
         if not rows:
-            out.append(f'<text x="40" y="{y0 + 26}" class="m mid" font-size="12">ALL_SENSORS_MUTED</text>')
-        for i, (_, label, value, status) in enumerate(rows):
+            out.append(f'<text x="40" y="{y0 + 26}" class="m mid" font-size="12">{esc(fit(tx["muted"], 44))}</text>')
+        for i, (_, label, value, (status, is_idle)) in enumerate(rows):
             y = y0 + 26 + i * 22
-            leader_x1 = 40 + (len(label) + 2) * 7.8 + 6
-            leader_x2 = 262 - len(value) * 7.8
-            leader = (
-                f'<line x1="{leader_x1:.1f}" y1="{y - 4}" x2="{leader_x2:.1f}" y2="{y - 4}" '
-                f'stroke="{DARK}" stroke-width="2" stroke-dasharray="2 4"/>'
-                if leader_x2 > leader_x1 + 8 else ""
-            )
             out.append(
                 f'<g class="boot" style="animation-delay:{0.15 + i * 0.1:.2f}s">'
-                f'<text x="40" y="{y}" class="m g" font-size="13">▸ {label}</text>{leader}'
-                f'<text x="270" y="{y}" text-anchor="end" class="m lt" font-size="13" font-weight="700">{esc(value)}</text>'
-                f'<text x="282" y="{y}" class="m {"mid" if status == "[IDLE]" else "g"}" font-size="12">{status}</text>'
-                "</g>"
+                + _telemetry_row(label, value, status, is_idle, y)
+                + "</g>"
             )
         return "".join(out)
 
-    def _full_languages(self, stats: UserStats, x0: float, x1: float, y: float) -> str:
-        out = [f'<text x="{x0}" y="{y}" class="m lt" font-size="13" font-weight="700">[ LANG_MODULES ]</text>']
+    def _full_languages(self, stats: UserStats, x0: float, x1: float, y: float, tx: dict) -> str:
+        out = [f'<text x="{x0}" y="{y}" class="m lt" font-size="13" font-weight="700">{esc(tx["h_lang"])}</text>']
         y += 26
         if not stats.languages:
-            out.append(f'<text x="{x0}" y="{y}" class="m mid" font-size="12">NO_MODULES_FOUND</text>'
+            out.append(f'<text x="{x0}" y="{y}" class="m mid" font-size="12">{esc(fit(tx["no_modules"], 48))}</text>'
                        f'<text x="{x0}" y="{y + 20}" class="m mid" font-size="12">$ git push something --force-with-love</text>')
             return "".join(out)
         count, gap = 24, 3
@@ -286,12 +438,12 @@ class Matrix8BitTheme(Theme):
             y += 31
         total = stats.total_code_bytes
         out.append(
-            f'<text x="{x0}" y="{y + 6}" class="m mid" font-size="12">MODULES_LOADED: '
-            f'<tspan class="lt">{len(stats.languages[:5])}</tspan> · SIZE: <tspan class="lt">{esc(fmt_compact(total))}B</tspan></text>'
+            f'<text x="{x0}" y="{y + 6}" class="m mid" font-size="12">{esc(tx["mod_loaded"])}'
+            f'<tspan class="lt">{len(stats.languages[:5])}</tspan> · {esc(tx["size"])}<tspan class="lt">{esc(fmt_compact(total))}B</tspan></text>'
         )
         return "".join(out)
 
-    def _full_repos(self, stats: UserStats, y0: float) -> str:
+    def _full_repos(self, stats: UserStats, y0: float, tx: dict) -> str:
         w = self.width
         x0, x1 = 40, w - 40
         cmd = "ls -lS ~/repos --sort=stars | head -10"
@@ -302,21 +454,20 @@ class Matrix8BitTheme(Theme):
         repos = stats.top_repos[:10]
         if not repos:
             out.append(
-                f'<text x="{x0}" y="{y0 + 30}" class="m mid" font-size="13">total 0</text>'
-                f'<text x="{x0}" y="{y0 + 54}" class="m g" font-size="13">'
-                "&gt; no public repositories yet. run `git init` and come back soon :)</text>"
+                f'<text x="{x0}" y="{y0 + 30}" class="m mid" font-size="13">{esc(tx["total0"])}</text>'
+                f'<text x="{x0}" y="{y0 + 54}" class="m g" font-size="13">{esc(fit(tx["no_repos"], 90))}</text>'
             )
             return "".join(out)
         hy = y0 + 22
         cols = (
             f'<rect x="{x0 - 4}" y="{hy - 13}" width="{x1 - x0 + 8}" height="18" fill="{DARK}"/>'
             f'<text x="{x0}" y="{hy}" class="m lt" font-size="11" font-weight="700">'
-            f'<tspan x="{x0}">PID</tspan><tspan x="{x0 + 34}">PERMS</tspan></text>'
-            f'<text x="{x0 + 196}" y="{hy}" text-anchor="end" class="m lt" font-size="11" font-weight="700">STARS</text>'
-            f'<text x="{x0 + 246}" y="{hy}" text-anchor="end" class="m lt" font-size="11" font-weight="700">FORKS</text>'
-            f'<text x="{x0 + 262}" y="{hy}" class="m lt" font-size="11" font-weight="700">LOAD</text>'
-            f'<text x="{x0 + 352}" y="{hy}" class="m lt" font-size="11" font-weight="700">LANG</text>'
-            f'<text x="{x0 + 446}" y="{hy}" class="m lt" font-size="11" font-weight="700">NAME</text>'
+            f'<tspan x="{x0}">PID</tspan><tspan x="{x0 + 34}">{esc(fit(tx["col_perms"], 12))}</tspan></text>'
+            f'<text x="{x0 + 196}" y="{hy}" text-anchor="end" class="m lt" font-size="11" font-weight="700">{esc(fit(tx["col_stars"], 9))}</text>'
+            f'<text x="{x0 + 246}" y="{hy}" text-anchor="end" class="m lt" font-size="11" font-weight="700">{esc(fit(tx["col_forks"], 7))}</text>'
+            f'<text x="{x0 + 262}" y="{hy}" class="m lt" font-size="11" font-weight="700">{esc(fit(tx["col_load"], 12))}</text>'
+            f'<text x="{x0 + 352}" y="{hy}" class="m lt" font-size="11" font-weight="700">{esc(fit(tx["col_lang"], 12))}</text>'
+            f'<text x="{x0 + 446}" y="{hy}" class="m lt" font-size="11" font-weight="700">{esc(fit(tx["col_name"], 12))}</text>'
         )
         out.append(cols)
         top_score = repos[0].stars + repos[0].forks
@@ -356,28 +507,30 @@ class Matrix8BitTheme(Theme):
         if len(repos) < 10:
             out.append(
                 f'<text x="{x0}" y="{hy + 22 + len(repos) * 21}" class="m mid" font-size="12">'
-                f'-- EOF: {len(repos)} repo{"s" if len(repos) != 1 else ""} listed --</text>'
+                f'{esc(tx["eof_one"] if len(repos) == 1 else tx["eof"].format(n=len(repos)))}</text>'
             )
         return "".join(out)
 
-    def _full_activity(self, stats: UserStats, opts: RenderOptions, y0: float) -> str:
-        w = self.width
+    def _full_activity(self, stats: UserStats, opts: RenderOptions, y0: float, tx: dict) -> str:
+        w, lang = self.width, opts.lang
         out = [
             f'<line x1="40" y1="{y0 - 24}" x2="{w - 40}" y2="{y0 - 24}" stroke="{DARK}" stroke-width="2" stroke-dasharray="6 4"/>',
-            f'<text x="40" y="{y0}" class="m lt" font-size="13" font-weight="700">[ ACTIVITY_MAP // 12W ]</text>',
+            f'<text x="40" y="{y0}" class="m lt" font-size="13" font-weight="700">{esc(fit(tx["h_activity"], 30))}</text>',
         ]
         # heatmap ------------------------------------------------------------------
         gx, gy, cell, gap = 62, y0 + 14, 12, 3
-        for d, label in ((0, "M"), (2, "W"), (4, "F"), (6, "S")):
-            out.append(f'<text x="40" y="{gy + d * (cell + gap) + 10}" class="m mid" font-size="10">{label}</text>')
+        for d in (0, 2, 4, 6):
+            out.append(f'<text x="40" y="{gy + d * (cell + gap) + 10}" class="m mid" font-size="10">'
+                       f'{esc(fit(weekday_name(d, lang), 4))}</text>')
         activity = stats.recent_activity
         heat = ("#0B1F0B", DARK, MID, "#00C832", GREEN)
         if not any(activity):
             for col in range(12):
                 for row in range(7):
                     out.append(f'<rect x="{gx + col * (cell + gap)}" y="{gy + row * (cell + gap)}" width="{cell}" height="{cell}" fill="{heat[0]}"/>')
-            out.append(f'<rect x="{gx + 50}" y="{gy + 44}" width="80" height="20" fill="{BG}" stroke="{DARK}"/>'
-                       f'<text x="{gx + 90}" y="{gy + 58}" text-anchor="middle" class="m g" font-size="11">NO_SIGNAL</text>')
+            box = max(80, text_units(tx["no_signal"]) * 6.6 + 16)
+            out.append(f'<rect x="{gx + 90 - box / 2:.1f}" y="{gy + 44}" width="{box:.1f}" height="20" fill="{BG}" stroke="{DARK}"/>'
+                       f'<text x="{gx + 90}" y="{gy + 58}" text-anchor="middle" class="m g" font-size="11">{esc(tx["no_signal"])}</text>')
         else:
             try:
                 end = date.fromisoformat(stats.recent_activity_end) if stats.recent_activity_end else date.today()
@@ -402,27 +555,27 @@ class Matrix8BitTheme(Theme):
         active = sum(1 for d in activity if d > 0)
         days = len(activity)
         totals = stats.weekday_totals if len(stats.weekday_totals) == 7 else [0] * 7
-        peak_day = WEEKDAYS[max(range(7), key=lambda d: totals[d])] if any(totals) else "---"
+        peak_day = weekday_name(max(range(7), key=lambda d: totals[d]), lang).upper() if any(totals) else "---"
         facts = [
-            ("CONTRIB_1Y", fmt_int(stats.contributions_last_year)),
-            ("ACTIVE_DAYS", f"{active}/{days}" if days else "0"),
-            ("AVG_PER_DAY", f"{sum(activity) / days:.1f}" if days else "0.0"),
-            ("PEAK_DAY", peak_day),
+            (tx["contrib"], fmt_int(stats.contributions_last_year)),
+            (tx["active_days"], f"{active}/{days}" if days else "0"),
+            (tx["avg"], f"{sum(activity) / days:.1f}" if days else "0.0"),
+            (tx["peak"], peak_day),
         ]
         for i, (label, value) in enumerate(facts):
             y = y0 + 26 + i * 24
             out.append(
-                f'<text x="{sx}" y="{y}" class="m g" font-size="12">{label}</text>'
+                f'<text x="{sx}" y="{y}" class="m g" font-size="12">{esc(fit(label, 13))}</text>'
                 f'<text x="{sx + 150}" y="{y}" text-anchor="end" class="m lt" font-size="13" font-weight="700">{esc(value)}</text>'
             )
         ly = y0 + 26 + 4 * 24
-        out.append(f'<text x="{sx}" y="{ly}" class="m mid" font-size="10">LESS</text>')
+        out.append(f'<text x="{sx}" y="{ly}" class="m mid" font-size="10">{esc(fit(tx["less"], 6))}</text>')
         out.extend(f'<rect x="{sx + 36 + k * 15}" y="{ly - 9}" width="11" height="11" fill="{heat[k]}"/>' for k in range(5))
-        out.append(f'<text x="{sx + 150}" y="{ly}" text-anchor="end" class="m mid" font-size="10">MORE</text>')
+        out.append(f'<text x="{sx + 150}" y="{ly}" text-anchor="end" class="m mid" font-size="10">{esc(fit(tx["more"], 6))}</text>')
 
         # weekday histogram ----------------------------------------------------------
         hx, x1 = 480, w - 40
-        out.append(f'<text x="{hx}" y="{y0}" class="m lt" font-size="13" font-weight="700">[ CRON // WEEKDAYS ]</text>')
+        out.append(f'<text x="{hx}" y="{y0}" class="m lt" font-size="13" font-weight="700">{esc(fit(tx["h_cron"], 35))}</text>')
         top = max(totals) if any(totals) else 0
         col_w = (x1 - hx) / 7
         seg_h, seg_gap, count = 7, 3, 8
@@ -439,48 +592,51 @@ class Matrix8BitTheme(Theme):
                 out.append(f'<rect{cls} x="{bx:.1f}" y="{sy}" width="{bw:.1f}" height="{seg_h}" fill="{color}"/>')
             out.append(
                 f'<text x="{bx + bw / 2:.1f}" y="{base_y + 16}" text-anchor="middle" class="m {"lt" if is_peak else "mid"}" '
-                f'font-size="11" font-weight="{"700" if is_peak else "400"}">{WEEKDAYS[d][:2]}</text>'
+                f'font-size="11" font-weight="{"700" if is_peak else "400"}">{esc(fit(weekday_name(d, lang), 4))}</text>'
             )
         return "".join(out)
 
     def _render_full(self, stats: UserStats, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = self.width, self.full_height
-        parts = [_frame(w, h), _rain(stats.username, w, h), self._full_header(stats, opts)]
-        parts.append(self._full_telemetry(stats, opts, 142))
+        parts = [_frame(w, h), _rain(stats.username, w, h), self._full_header(stats, opts, tx)]
+        parts.append(self._full_telemetry(stats, opts, 142, tx))
         if opts.show("languages"):
-            parts.append(self._full_languages(stats, 400, w - 40, 142))
+            parts.append(self._full_languages(stats, 400, w - 40, 142, tx))
         if opts.show("top_repos"):
             parts.append(f'<line x1="40" y1="388" x2="{w - 40}" y2="388" stroke="{DARK}" stroke-width="2" stroke-dasharray="6 4"/>')
-            parts.append(self._full_repos(stats, 416))
+            parts.append(self._full_repos(stats, 416, tx))
         if opts.show("activity"):
-            parts.append(self._full_activity(stats, opts, 690))
+            parts.append(self._full_activity(stats, opts, 690, tx))
 
         footer = f"root@github:~$ ./render --user=@{truncate(stats.username, 20)} --theme={self.id} --full"
         parts.append(
             f'<text x="40" y="{h - 34}" class="m mid" font-size="11">{esc(footer)}</text>'
             f'<rect class="blink" x="{40 + len(footer) * 6.6 + 4}" y="{h - 43}" width="7" height="11" fill="{MID}"/>'
             f'<text x="{w - 40}" y="{h - 34}" text-anchor="end" class="m mid" font-size="11">'
-            f'TOP {min(10, len(stats.top_repos))} · EXIT 0</text>'
+            f'{esc(tx["top"].format(n=min(10, len(stats.top_repos))))} · {esc(tx["exit"])}</text>'
         )
-        return svg_document(w, h, "".join(parts), style=STYLE, title=f"GitHub stats of @{stats.username}",
-                            desc=f"{stats.display_name}: {stats.total_commits} commits, {stats.total_stars} stars, "
-                                 f"top {min(10, len(stats.top_repos))} repositories")
+        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
+                            desc=_desc(tx, stats) + tx["desc_top"].format(n=min(10, len(stats.top_repos))))
 
     def render_error(self, title: str, detail: str, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = self.width, 200
+        prefix = f"> {tx['err']}: "
         body = (
             _frame(w, h)
             + _rain(title, w, h)
-            + f'<text x="40" y="80" class="m g" font-size="26" font-weight="700">{esc(truncate(title, 40))}</text>'
-            + f'<text x="40" y="118" class="m lt" font-size="14">&gt; ERR: {esc(truncate(detail, 70))}</text>'
+            + f'<text x="40" y="80" class="m g" font-size="26" font-weight="700">{esc(fit(title, 40))}</text>'
+            + f'<text x="40" y="118" class="m lt" font-size="14">{esc(prefix + fit(detail, 84 - text_units(prefix)))}</text>'
             + f'<rect class="blink" x="40" y="138" width="10" height="17" fill="{GREEN}"/>'
             + _badge(opts.custom_title or "BK", w - 40, 28)
         )
         return svg_document(w, h, body, style=STYLE, title=title, desc=detail)
 
     def render_visitor(self, label: str, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = 560, 64
-        text = f"RADAR ATIVO // VISITANTE DE: {truncate(label, 32)}"
+        text = tx["visitor"] + fit(label, max(8, 57 - text_units(tx["visitor"])))
         body = (
             f'<rect width="{w}" height="{h}" fill="{BG}"/>'
             f'<polygon points="{pixel_frame(4, 4, w - 8, h - 8, 4)}" fill="none" stroke="{GREEN}" stroke-width="2"/>'

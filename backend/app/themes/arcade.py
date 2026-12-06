@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from ..i18n import fit, pick, text_units, weekday_name
 from ..models import UserStats
 from .base import MONO, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, svg_document, truncate
 
@@ -12,8 +13,179 @@ ORANGE = "#FF9F43"
 DIM = "#6B7AB8"
 TRACK = "#1B2155"
 
-RANKS = ("1ST", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH", "8TH", "9TH", "10TH")
-WEEKDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+TEXT = {
+    "en": {
+        "ranks": ("1ST", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH", "8TH", "9TH", "10TH"),
+        "insert_coin": "INSERT COIN", "high_scores": "HIGH SCORES", "credits": "CREDITS {n:02d}",
+        "combo": "COMBO x{n}", "score": "SCORE",
+        "stage_select": "STAGE SELECT", "no_stages": "NO STAGES",
+        "col_rank": "RANK", "col_name": "NAME", "col_score": "SCORE",
+        "no_entries": "NO ENTRIES", "no_entries_full": "NO ENTRIES · BE THE FIRST!",
+        "strip": {"commits": "COMMITS", "prs": "PR", "prs_full": "PULL REQS", "issues": "ISSUES",
+                  "stars": "STARS", "forks": "FORKS", "followers": "FANS"},
+        "best_combo": "BEST COMBO", "peak": "PEAK", "year": "YEAR", "pts": "PTS", "lv": "LV", "grade": "RANK",
+        "stage_map": "STAGE MAP // {n} WEEKS", "no_map": "NO MAP DATA", "cleared": "CLEARED", "days": "DAYS",
+        "achievements": "ACHIEVEMENTS", "unlocked": "{u}/{n} UNLOCKED", "locked": "LOCKED",
+        "badges": {
+            "POLYGLOT": ("POLYGLOT", "5+ LANGS"), "COMBO 30": ("COMBO 30", "30D STREAK"),
+            "STAR HUNTER": ("STAR HUNTER", "100+ STARS"), "VETERAN": ("VETERAN", "5+ YEARS"),
+            "PR MACHINE": ("PR MACHINE", "100+ PRS"), "WEEKEND": ("WEEKEND", "25% SAT+SUN"),
+            "MARATHON": ("MARATHON", "1K/YEAR"), "INFLUENCER": ("INFLUENCER", "100+ FANS"),
+        },
+        "press_start": "PRESS START",
+        "title": "GitHub stats of @{user}",
+        "desc": "Score {score}: {commits} commits, {stars} stars",
+        "desc_full": "Score {score}: top {n} repositories, {stars} stars",
+        "game_over": "GAME OVER", "continue": "CONTINUE? 9",
+        "visitor": "PLAYER 2 FROM {place}", "joined": "JOINED!",
+    },
+    "pt": {
+        "ranks": ("1º", "2º", "3º", "4º", "5º", "6º", "7º", "8º", "9º", "10º"),
+        "insert_coin": "INSIRA FICHA", "high_scores": "RECORDES", "credits": "CRÉDITOS {n:02d}",
+        "combo": "COMBO x{n}", "score": "PONTOS",
+        "stage_select": "SELEÇÃO DE FASE", "no_stages": "SEM FASES",
+        "col_rank": "POS", "col_name": "NOME", "col_score": "PONTOS",
+        "no_entries": "SEM RECORDES", "no_entries_full": "SEM RECORDES · SEJA O PRIMEIRO!",
+        "strip": {"commits": "COMMITS", "prs": "PRS", "prs_full": "PULL REQS", "issues": "ISSUES",
+                  "stars": "ESTRELAS", "forks": "FORKS", "followers": "FÃS"},
+        "best_combo": "MELHOR COMBO", "peak": "PICO", "year": "ANO", "pts": "PTS", "lv": "NV", "grade": "NOTA",
+        "stage_map": "MAPA // {n} SEMANAS", "no_map": "SEM DADOS DO MAPA", "cleared": "VENCIDOS", "days": "DIAS",
+        "achievements": "CONQUISTAS", "unlocked": "{u}/{n} DESBLOQUEADAS", "locked": "BLOQUEADA",
+        "badges": {
+            "POLYGLOT": ("POLIGLOTA", "5+ LINGS"), "COMBO 30": ("COMBO 30", "30D SEGUIDOS"),
+            "STAR HUNTER": ("ASTRÔNOMO", "100+ ESTRELAS"), "VETERAN": ("VETERANO", "5+ ANOS"),
+            "PR MACHINE": ("PR TURBO", "100+ PRS"), "WEEKEND": ("FIM DE SEMANA", "25% SÁB+DOM"),
+            "MARATHON": ("MARATONA", "1K/ANO"), "INFLUENCER": ("INFLUENCER", "100+ FÃS"),
+        },
+        "press_start": "APERTE START",
+        "title": "Estatísticas do GitHub de @{user}",
+        "desc": "Pontos {score}: {commits} commits, {stars} estrelas",
+        "desc_full": "Pontos {score}: top {n} repositórios, {stars} estrelas",
+        "game_over": "FIM DE JOGO", "continue": "CONTINUAR? 9",
+        "visitor": "JOGADOR 2 DE {place}", "joined": "ENTROU!",
+    },
+    "hi": {
+        "ranks": ("#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8", "#9", "#10"),
+        "insert_coin": "सिक्का डालें", "high_scores": "हाई स्कोर", "credits": "क्रेडिट {n:02d}",
+        "combo": "कॉम्बो x{n}", "score": "स्कोर",
+        "stage_select": "स्टेज चुनें", "no_stages": "कोई स्टेज नहीं",
+        "col_rank": "रैंक", "col_name": "नाम", "col_score": "स्कोर",
+        "no_entries": "कोई रिकॉर्ड नहीं", "no_entries_full": "कोई रिकॉर्ड नहीं · पहले बनें!",
+        "strip": {"commits": "कमिट", "prs": "PR", "prs_full": "पुल रिक्वेस्ट", "issues": "इश्यू",
+                  "stars": "स्टार", "forks": "फ़ोर्क", "followers": "फ़ैन"},
+        "best_combo": "बेस्ट कॉम्बो", "peak": "शिखर", "year": "साल", "pts": "अंक", "lv": "LV", "grade": "रैंक",
+        "stage_map": "स्टेज मैप // {n} सप्ताह", "no_map": "मैप डेटा नहीं", "cleared": "पूरे", "days": "दिन",
+        "achievements": "उपलब्धियाँ", "unlocked": "{u}/{n} अनलॉक", "locked": "लॉक",
+        "badges": {
+            "POLYGLOT": ("बहुभाषी", "5+ भाषाएँ"), "COMBO 30": ("कॉम्बो 30", "30 दिन लगातार"),
+            "STAR HUNTER": ("तारा शिकारी", "100+ स्टार"), "VETERAN": ("दिग्गज", "5+ साल"),
+            "PR MACHINE": ("PR मशीन", "100+ PR"), "WEEKEND": ("वीकेंड योद्धा", "25% शनि+रवि"),
+            "MARATHON": ("मैराथन", "1K/साल"), "INFLUENCER": ("इन्फ्लुएंसर", "100+ फ़ैन"),
+        },
+        "press_start": "स्टार्ट दबाएँ",
+        "title": "@{user} के GitHub आँकड़े",
+        "desc": "स्कोर {score}: {commits} कमिट, {stars} स्टार",
+        "desc_full": "स्कोर {score}: शीर्ष {n} रिपॉज़िटरी, {stars} स्टार",
+        "game_over": "गेम ओवर", "continue": "जारी रखें? 9",
+        "visitor": "{place} से प्लेयर 2", "joined": "जुड़ गया!",
+    },
+    "zh": {
+        "ranks": ("第1", "第2", "第3", "第4", "第5", "第6", "第7", "第8", "第9", "第10"),
+        "insert_coin": "请投币", "high_scores": "最高分", "credits": "币数 {n:02d}",
+        "combo": "连击 x{n}", "score": "得分",
+        "stage_select": "选择关卡", "no_stages": "无关卡",
+        "col_rank": "名次", "col_name": "名称", "col_score": "得分",
+        "no_entries": "暂无记录", "no_entries_full": "暂无记录 · 来抢第一！",
+        "strip": {"commits": "提交", "prs": "PR", "prs_full": "拉取请求", "issues": "议题",
+                  "stars": "星标", "forks": "复刻", "followers": "粉丝"},
+        "best_combo": "最高连击", "peak": "高峰", "year": "年度", "pts": "分", "lv": "等级", "grade": "评级",
+        "stage_map": "关卡地图 // {n} 周", "no_map": "无地图数据", "cleared": "通关", "days": "天",
+        "achievements": "成就", "unlocked": "已解锁 {u}/{n}", "locked": "未解锁",
+        "badges": {
+            "POLYGLOT": ("多语达人", "5+ 种语言"), "COMBO 30": ("30 连击", "连续 30 天"),
+            "STAR HUNTER": ("摘星者", "100+ 星标"), "VETERAN": ("老兵", "5 年以上"),
+            "PR MACHINE": ("PR 机器", "100+ PR"), "WEEKEND": ("周末战士", "周末占 25%"),
+            "MARATHON": ("马拉松", "年 1K"), "INFLUENCER": ("人气王", "100+ 粉丝"),
+        },
+        "press_start": "按下开始键",
+        "title": "@{user} 的 GitHub 统计",
+        "desc": "得分 {score}：{commits} 次提交，{stars} 星标",
+        "desc_full": "得分 {score}：前 {n} 个仓库，{stars} 星标",
+        "game_over": "游戏结束", "continue": "继续？9",
+        "visitor": "来自{place}的 2P", "joined": "加入！",
+    },
+    "ja": {
+        "ranks": ("1位", "2位", "3位", "4位", "5位", "6位", "7位", "8位", "9位", "10位"),
+        "insert_coin": "コインを入れてね", "high_scores": "ハイスコア", "credits": "クレジット {n:02d}",
+        "combo": "コンボ x{n}", "score": "スコア",
+        "stage_select": "ステージセレクト", "no_stages": "ステージなし",
+        "col_rank": "順位", "col_name": "なまえ", "col_score": "スコア",
+        "no_entries": "記録なし", "no_entries_full": "記録なし · 一番乗りを目指せ！",
+        "strip": {"commits": "コミット", "prs": "PR", "prs_full": "プルリク", "issues": "イシュー",
+                  "stars": "スター", "forks": "フォーク", "followers": "ファン"},
+        "best_combo": "最大コンボ", "peak": "ピーク", "year": "年間", "pts": "点", "lv": "LV", "grade": "ランク",
+        "stage_map": "ステージマップ // {n}週", "no_map": "マップデータなし", "cleared": "クリア", "days": "日",
+        "achievements": "実績", "unlocked": "{u}/{n} 解除", "locked": "未解除",
+        "badges": {
+            "POLYGLOT": ("多言語使い", "5言語以上"), "COMBO 30": ("30コンボ", "30日連続"),
+            "STAR HUNTER": ("星ハンター", "スター100+"), "VETERAN": ("ベテラン", "5年以上"),
+            "PR MACHINE": ("PRマシン", "PR 100+"), "WEEKEND": ("週末戦士", "土日25%"),
+            "MARATHON": ("マラソン", "年1K"), "INFLUENCER": ("人気者", "ファン100+"),
+        },
+        "press_start": "スタートを押してね",
+        "title": "@{user} の GitHub 統計",
+        "desc": "スコア {score}：{commits} コミット、{stars} スター",
+        "desc_full": "スコア {score}：上位 {n} リポジトリ、{stars} スター",
+        "game_over": "ゲームオーバー", "continue": "コンティニュー？9",
+        "visitor": "{place}から 2P が乱入", "joined": "参戦！",
+    },
+    "de": {
+        "ranks": ("1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9.", "10."),
+        "insert_coin": "MÜNZE EINWERFEN", "high_scores": "BESTENLISTE", "credits": "KREDIT {n:02d}",
+        "combo": "KOMBO x{n}", "score": "PUNKTE",
+        "stage_select": "LEVELAUSWAHL", "no_stages": "KEINE LEVEL",
+        "col_rank": "RANG", "col_name": "NAME", "col_score": "PUNKTE",
+        "no_entries": "KEINE EINTRÄGE", "no_entries_full": "KEINE EINTRÄGE · SEI DER ERSTE!",
+        "strip": {"commits": "COMMITS", "prs": "PRS", "prs_full": "PULL REQS", "issues": "ISSUES",
+                  "stars": "STERNE", "forks": "FORKS", "followers": "FANS"},
+        "best_combo": "BESTE KOMBO", "peak": "TOP-TAG", "year": "JAHR", "pts": "PKT", "lv": "LV", "grade": "RANG",
+        "stage_map": "KARTE // {n} WOCHEN", "no_map": "KEINE KARTENDATEN", "cleared": "GESCHAFFT", "days": "TAGE",
+        "achievements": "ERFOLGE", "unlocked": "{u}/{n} FREIGESCHALTET", "locked": "GESPERRT",
+        "badges": {
+            "POLYGLOT": ("POLYGLOTT", "5+ SPRACHEN"), "COMBO 30": ("KOMBO 30", "30 TAGE SERIE"),
+            "STAR HUNTER": ("STERNJÄGER", "100+ STERNE"), "VETERAN": ("VETERAN", "5+ JAHRE"),
+            "PR MACHINE": ("PR-MASCHINE", "100+ PRS"), "WEEKEND": ("WOCHENENDE", "25% SA+SO"),
+            "MARATHON": ("MARATHON", "1K/JAHR"), "INFLUENCER": ("INFLUENCER", "100+ FANS"),
+        },
+        "press_start": "START DRÜCKEN",
+        "title": "GitHub-Statistiken von @{user}",
+        "desc": "Punkte {score}: {commits} Commits, {stars} Sterne",
+        "desc_full": "Punkte {score}: Top {n} Repositories, {stars} Sterne",
+        "game_over": "SPIEL VORBEI", "continue": "WEITER? 9",
+        "visitor": "SPIELER 2 AUS {place}", "joined": "DABEI!",
+    },
+}
+NO_SPACING = ("hi", "zh", "ja")  # letter-spacing breaks Devanagari conjuncts and looks wrong in CJK
+
+
+def spacing(lang: str, value: float) -> str:
+    return "" if lang in NO_SPACING else f' letter-spacing="{value:g}"'
+
+
+def mono_px(text: str, size: float) -> float:
+    """Approximate width of `text` in the monospace font (CJK glyphs count as two cells)."""
+    return text_units(text) * 0.6 * size
+
+
+def fit_px(text: str, max_px: float, size: float) -> str:
+    return fit(text, max_px / (0.6 * size))
+
+
+def fit_size(text: str, max_px: float, size: float, floor: float = 6.5) -> float:
+    """Largest font size up to `size` at which `text` fits in `max_px` (shrinks long words in tiny tiles)."""
+    width = mono_px(text, 1)
+    return round(max(floor, min(size, max_px / width if width else size)), 1)
+
 HEAT = (TRACK, "#1F4E79", "#00A3C4", CYAN, YELLOW)
 
 STYLE = (
@@ -96,11 +268,11 @@ def score_of(stats: UserStats) -> int:
     return stats.total_commits * 10 + stats.total_prs * 50 + stats.total_stars * 100 + stats.followers * 20
 
 
-def _heatmap(stats: UserStats, x: float, y: float, cell: float = 12, gap: float = 3) -> tuple[str, float]:
+def _heatmap(stats: UserStats, x: float, y: float, tx: dict, cell: float = 12, gap: float = 3) -> tuple[str, float]:
     """12-week grid, one column per week (Mon..Sun rows). Returns (svg, width)."""
     activity = stats.recent_activity
     if not activity:
-        return f'<text x="{x}" y="{y + 20}" class="m dim" font-size="11">NO MAP DATA</text>', 120
+        return f'<text x="{x}" y="{y + 20}" class="m dim" font-size="11">{esc(tx["no_map"])}</text>', 120
     try:
         end = date.fromisoformat(stats.recent_activity_end) if stats.recent_activity_end else date.today()
     except ValueError:
@@ -203,8 +375,10 @@ ACHIEVEMENTS = (
 )
 
 
-def achievements(stats: UserStats) -> list[tuple[str, str, bool]]:
-    return [(name, hint, bool(test(stats))) for name, hint, test in ACHIEVEMENTS]
+def achievements(stats: UserStats, lang: str = "en") -> list[tuple[str, str, bool]]:
+    """(display name, hint, unlocked) in `lang`; ACHIEVEMENTS keeps the English names as ids."""
+    names = pick(TEXT, lang)["badges"]
+    return [(*names.get(key, (key, hint)), bool(test(stats))) for key, hint, test in ACHIEVEMENTS]
 
 
 def grade(stats: UserStats) -> str:
@@ -240,31 +414,37 @@ class ArcadeTheme(Theme):
 
     def _top_bar(self, stats: UserStats, opts: RenderOptions) -> str:
         w = self.width
+        tx = pick(TEXT, opts.lang)
+        coin = tx["insert_coin"]
+        coin_w = mono_px(coin, 13) + (0 if opts.lang in NO_SPACING else 2 * len(coin))
         out = [
-            f'<text x="34" y="44" class="m r blink" font-size="13" letter-spacing="2">INSERT COIN</text>',
-            _coin(160, 31, 2.2),
-            _shadow_text(w / 2, 58, (opts.custom_title or "HIGH SCORES").upper()[:16], 34, YELLOW, "middle"),
-            f'<text x="{w - 34}" y="66" text-anchor="end" class="m dim" font-size="11">CREDITS {stats.public_repos:02d}</text>',
+            f'<text x="34" y="44" class="m r blink" font-size="13"{spacing(opts.lang, 2)}>{esc(coin)}</text>',
+            _coin(max(160, 34 + coin_w + 12), 31, 2.2),
+            _shadow_text(w / 2, 58, fit((opts.custom_title or tx["high_scores"]).upper(), 16), 34, YELLOW, "middle"),
+            f'<text x="{w - 34}" y="66" text-anchor="end" class="m dim" font-size="11">'
+            f'{esc(tx["credits"].format(n=stats.public_repos))}</text>',
         ]
         if opts.show("streak"):
             combo_cls = "combo" if stats.streak_days else ""
             out.append(
                 f'<text x="{w - 34}" y="44" text-anchor="end" class="m {"y" if stats.streak_days else "dim"} {combo_cls}" '
-                f'font-size="18">COMBO x{stats.streak_days}</text>'
+                f'font-size="18">{esc(tx["combo"].format(n=stats.streak_days))}</text>'
             )
         return "".join(out)
 
     def _player_line(self, stats: UserStats, opts: RenderOptions, y: float, x: float) -> str:
         w = self.width
+        tx = pick(TEXT, opts.lang)
         return (
             f'<text x="{x}" y="{y}" class="m c" font-size="15">1UP  @{esc(truncate(stats.username, 20).upper())}</text>'
-            f'<text x="{w - 34}" y="{y}" text-anchor="end" class="m w" font-size="15">SCORE <tspan class="y">{score_of(stats):09d}</tspan></text>'
+            f'<text x="{w - 34}" y="{y}" text-anchor="end" class="m w" font-size="15">{esc(tx["score"])} '
+            f'<tspan class="y">{score_of(stats):09d}</tspan></text>'
         )
 
-    def _stages(self, stats: UserStats, x0: float, x1: float, y: float, step: float, count: int) -> str:
-        out = [f'<text x="{x0}" y="{y - 26}" class="m dim" font-size="12">STAGE SELECT</text>']
+    def _stages(self, stats: UserStats, tx: dict, x0: float, x1: float, y: float, step: float, count: int) -> str:
+        out = [f'<text x="{x0}" y="{y - 26}" class="m dim" font-size="12">{esc(fit_px(tx["stage_select"], x1 - x0, 12))}</text>']
         if not stats.languages:
-            out.append(f'<text x="{x0}" y="{y + 8}" class="m dim" font-size="14">NO STAGES</text>')
+            out.append(f'<text x="{x0}" y="{y + 8}" class="m dim" font-size="14">{esc(tx["no_stages"])}</text>')
         for i, lang in enumerate(stats.languages[:count]):
             ry = y + i * step
             bar_w = (x1 - x0) * lang.percentage / 100
@@ -281,6 +461,7 @@ class ArcadeTheme(Theme):
     # ------------------------------------------------------------------ compact
 
     def _render_compact(self, stats: UserStats, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = self.width, self.height
         parts = [DEFS, _screen(w, h), self._top_bar(stats, opts)]
         player_x = 34
@@ -293,34 +474,36 @@ class ArcadeTheme(Theme):
         if opts.show("top_repos"):
             x = 34
             parts.append(
-                f'<text x="{x}" y="146" class="m dim" font-size="12">RANK</text>'
-                f'<text x="{x + 70}" y="146" class="m dim" font-size="12">NAME</text>'
-                f'<text x="{x + 400}" y="146" text-anchor="end" class="m dim" font-size="12">SCORE</text>'
+                f'<text x="{x}" y="146" class="m dim" font-size="12">{esc(tx["col_rank"])}</text>'
+                f'<text x="{x + 70}" y="146" class="m dim" font-size="12">{esc(tx["col_name"])}</text>'
+                f'<text x="{x + 400}" y="146" text-anchor="end" class="m dim" font-size="12">{esc(tx["col_score"])}</text>'
             )
             colors = (YELLOW, WHITE, ORANGE)
             if not stats.top_repos:
-                parts.append(f'<text x="{x}" y="180" class="m dim" font-size="14">NO ENTRIES</text>')
+                parts.append(f'<text x="{x}" y="180" class="m dim" font-size="14">{esc(tx["no_entries"])}</text>')
             for i, repo in enumerate(stats.top_repos[:3]):
                 ry = 180 + i * 40
                 pts = repo.stars * 100 + repo.forks * 50
                 parts.append(
-                    f'<text x="{x}" y="{ry}" class="m" font-size="18" fill="{colors[i]}">{RANKS[i]}</text>'
+                    f'<text x="{x}" y="{ry}" class="m" font-size="18" fill="{colors[i]}">{tx["ranks"][i]}</text>'
                     f'<text x="{x + 70}" y="{ry}" class="m" font-size="16" fill="{colors[i]}">{esc(truncate(repo.name, 22).upper())}</text>'
                     f'<text x="{x + 400}" y="{ry}" text-anchor="end" class="m" font-size="16" fill="{colors[i]}">{pts:07d}</text>'
                     f'<text x="{x + 70}" y="{ry + 16}" class="m dim" font-size="10">★{esc(fmt_compact(repo.stars))}  ⑂{esc(fmt_compact(repo.forks))}'
                     f'{"  " + esc(truncate(repo.primary_language, 14).upper()) if repo.primary_language else ""}</text>'
                 )
         if opts.show("languages"):
-            parts.append(self._stages(stats, 470, w - 34, 172, 34, 5))
+            parts.append(self._stages(stats, tx, 470, w - 34, 172, 34, 5))
 
-        strip = [("commits", "COMMITS", stats.total_commits), ("prs", "PR", stats.total_prs),
-                 ("issues", "ISSUES", stats.total_issues), ("stars", "STARS", stats.total_stars),
-                 ("followers", "FANS", stats.followers)]
+        names = tx["strip"]
+        strip = [("commits", names["commits"], stats.total_commits), ("prs", names["prs"], stats.total_prs),
+                 ("issues", names["issues"], stats.total_issues), ("stars", names["stars"], stats.total_stars),
+                 ("followers", names["followers"], stats.followers)]
         parts.append(self._strip([s for s in strip if opts.show(s[0])], 334))
         parts.append(_level(stats, 396, 480, h - 14, w, 4 if opts.show("top_repos") else 0))
         parts.append(_overlay(w, h))
-        return svg_document(w, h, "".join(parts), style=STYLE, title=f"GitHub stats of @{stats.username}",
-                            desc=f"Score {score_of(stats)}: {stats.total_commits} commits, {stats.total_stars} stars")
+        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
+                            desc=tx["desc"].format(score=score_of(stats), commits=stats.total_commits,
+                                                   stars=stats.total_stars))
 
     def _strip(self, items: list[tuple[str, str, int | str]], y: float, label_size: int = 11, value_size: int = 16) -> str:
         if not items:
@@ -332,37 +515,42 @@ class ArcadeTheme(Theme):
             cx = 34 + seg * i + seg / 2
             text = fmt_compact(value) if isinstance(value, int) else value
             out.append(
-                f'<text x="{cx:.1f}" y="{y + 24}" text-anchor="middle" class="m r" font-size="{label_size}">{label}</text>'
+                f'<text x="{cx:.1f}" y="{y + 24}" text-anchor="middle" class="m r" font-size="{label_size}">'
+                f'{esc(fit_px(label, seg - 8, label_size))}</text>'
                 f'<text x="{cx:.1f}" y="{y + 26 + value_size + 2}" text-anchor="middle" class="m w" font-size="{value_size}">{esc(text)}</text>'
             )
         return "".join(out)
 
     # ------------------------------------------------------------------ full
 
-    def _achievements(self, stats: UserStats, y: float) -> str:
-        items = achievements(stats)
+    def _achievements(self, stats: UserStats, tx: dict, lang: str, y: float) -> str:
+        items = achievements(stats, lang)
         unlocked = sum(1 for _, _, ok in items if ok)
         w = self.width
         out = [
-            f'<text x="34" y="{y}" class="m dim" font-size="12">ACHIEVEMENTS</text>',
-            f'<text x="{w - 34}" y="{y}" text-anchor="end" class="m y" font-size="12">{unlocked}/{len(items)} UNLOCKED</text>',
+            f'<text x="34" y="{y}" class="m dim" font-size="12">{esc(tx["achievements"])}</text>',
+            f'<text x="{w - 34}" y="{y}" text-anchor="end" class="m y" font-size="12">'
+            f'{esc(tx["unlocked"].format(u=unlocked, n=len(items)))}</text>',
         ]
         bw = (w - 68 - 7 * 8) / 8
         for i, (name, hint, ok) in enumerate(items):
             bx = 34 + i * (bw + 8)
             color = YELLOW if ok else DIM
+            title = f'{"★ " if ok else ""}{name}'
+            caption = hint if ok else tx["locked"]
             out.append(
                 f'<g class="badge" style="animation-delay:{0.2 + i * 0.1:.1f}s" opacity="{1 if ok else 0.45}">'
                 f'<rect x="{bx:.1f}" y="{y + 10}" width="{bw:.1f}" height="50" fill="{TRACK if ok else BG}" '
                 f'stroke="{color}" stroke-width="2" stroke-dasharray="{"none" if ok else "3 3"}"/>'
-                f'<text x="{bx + bw / 2:.1f}" y="{y + 30}" text-anchor="middle" class="m" font-size="10" fill="{color}">'
-                f'{"★ " if ok else ""}{name}</text>'
-                f'<text x="{bx + bw / 2:.1f}" y="{y + 48}" text-anchor="middle" class="m dim" font-size="8.5">'
-                f'{hint if ok else "LOCKED"}</text></g>'
+                f'<text x="{bx + bw / 2:.1f}" y="{y + 30}" text-anchor="middle" class="m" '
+                f'font-size="{fit_size(title, bw - 6, 10):g}" fill="{color}">{esc(title)}</text>'
+                f'<text x="{bx + bw / 2:.1f}" y="{y + 48}" text-anchor="middle" class="m dim" '
+                f'font-size="{fit_size(caption, bw - 6, 8.5):g}">{esc(caption)}</text></g>'
             )
         return "".join(out)
 
     def _render_full(self, stats: UserStats, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = self.width, self.full_height
         parts = [DEFS, _screen(w, h), self._top_bar(stats, opts)]
 
@@ -371,17 +559,18 @@ class ArcadeTheme(Theme):
             parts.append(_portrait(stats, 38, 82, 64))
             player_x = 122
         parts.append(self._player_line(stats, opts, 104, player_x))
-        peak_day = WEEKDAYS[max(range(7), key=lambda d: stats.weekday_totals[d])] if any(stats.weekday_totals) else "---"
+        peak_day = (weekday_name(max(range(7), key=lambda d: stats.weekday_totals[d]), opts.lang).upper()
+                    if any(stats.weekday_totals) else "---")
         parts.append(
             f'<text x="{player_x}" y="130" class="m dim" font-size="11">'
-            f'<tspan class="r">BEST COMBO</tspan> x{stats.longest_streak_days}   '
-            f'<tspan class="r">PEAK</tspan> {peak_day}   '
-            f'<tspan class="r">YEAR</tspan> {fmt_int(stats.contributions_last_year)} PTS   '
-            f'<tspan class="r">LV</tspan> {stats.account_age_years}</text>'
+            f'<tspan class="r">{esc(tx["best_combo"])}</tspan> x{stats.longest_streak_days}   '
+            f'<tspan class="r">{esc(tx["peak"])}</tspan> {esc(peak_day)}   '
+            f'<tspan class="r">{esc(tx["year"])}</tspan> {fmt_int(stats.contributions_last_year)} {esc(tx["pts"])}   '
+            f'<tspan class="r">{esc(tx["lv"])}</tspan> {stats.account_age_years}</text>'
         )
         letter = grade(stats)
         parts.append(
-            f'<text x="{w - 74}" y="142" text-anchor="end" class="m dim" font-size="11">RANK</text>'
+            f'<text x="{w - 74}" y="142" text-anchor="end" class="m dim" font-size="11">{esc(tx["grade"])}</text>'
             + _shadow_text(w - 34, 146, letter, 30, GRADE_COLORS[letter], "end")
         )
         parts.append(f'<line x1="34" y1="156" x2="{w - 34}" y2="156" stroke="{CYAN}" stroke-opacity=".35" stroke-dasharray="4 4"/>')
@@ -390,13 +579,14 @@ class ArcadeTheme(Theme):
         if opts.show("top_repos"):
             x = 34
             parts.append(
-                f'<text x="{x}" y="182" class="m dim" font-size="12">RANK</text>'
-                f'<text x="{x + 64}" y="182" class="m dim" font-size="12">NAME</text>'
+                f'<text x="{x}" y="182" class="m dim" font-size="12">{esc(tx["col_rank"])}</text>'
+                f'<text x="{x + 64}" y="182" class="m dim" font-size="12">{esc(tx["col_name"])}</text>'
                 f'<text x="{x + 318}" y="182" text-anchor="end" class="m dim" font-size="12">★</text>'
-                f'<text x="{x + 412}" y="182" text-anchor="end" class="m dim" font-size="12">SCORE</text>'
+                f'<text x="{x + 412}" y="182" text-anchor="end" class="m dim" font-size="12">{esc(tx["col_score"])}</text>'
             )
             if not stats.top_repos:
-                parts.append(f'<text x="{x}" y="214" class="m dim" font-size="14">NO ENTRIES · BE THE FIRST!</text>')
+                parts.append(f'<text x="{x}" y="214" class="m dim" font-size="14">'
+                             f'{esc(fit_px(tx["no_entries_full"], 420, 14))}</text>')
             podium = (YELLOW, WHITE, ORANGE)
             for i, repo in enumerate(stats.top_repos[:10]):
                 ry = 210 + i * 26
@@ -405,7 +595,7 @@ class ArcadeTheme(Theme):
                 pts = repo.stars * 100 + repo.forks * 50
                 parts.append(
                     f'<g class="row" style="animation-delay:{0.1 + i * 0.08:.2f}s">'
-                    f'<text x="{x}" y="{ry}" class="m" font-size="{size}" fill="{color}">{RANKS[i]}</text>'
+                    f'<text x="{x}" y="{ry}" class="m" font-size="{size}" fill="{color}">{tx["ranks"][i]}</text>'
                     f'<text x="{x + 64}" y="{ry}" class="m" font-size="{size}" fill="{color}">{esc(truncate(repo.name, 20).upper())}</text>'
                     f'<text x="{x + 318}" y="{ry}" text-anchor="end" class="m" font-size="{size - 1}" fill="{color}">{esc(fmt_compact(repo.stars))}</text>'
                     f'<text x="{x + 412}" y="{ry}" text-anchor="end" class="m" font-size="{size}" fill="{color}">{pts:07d}</text>'
@@ -415,33 +605,38 @@ class ArcadeTheme(Theme):
         # Right column: stages + 12-week map ---------------------------------------
         x0, x1 = 486, w - 34
         if opts.show("languages"):
-            parts.append(self._stages(stats, x0, x1, 208, 30, 5))
+            parts.append(self._stages(stats, tx, x0, x1, 208, 30, 5))
         if opts.show("activity"):
             map_y = 382
-            grid, grid_w = _heatmap(stats, x0, map_y)
+            grid, grid_w = _heatmap(stats, x0, map_y, tx)
             active = sum(1 for d in stats.recent_activity if d > 0)
+            side = x1 - (x0 + grid_w + 14)
             parts.append(
-                f'<text x="{x0}" y="{map_y - 12}" class="m dim" font-size="12">STAGE MAP // {len(stats.recent_activity) // 7} WEEKS</text>'
+                f'<text x="{x0}" y="{map_y - 12}" class="m dim" font-size="12">'
+                f'{esc(fit_px(tx["stage_map"].format(n=len(stats.recent_activity) // 7), x1 - x0, 12))}</text>'
                 + grid
-                + f'<text x="{x0 + grid_w + 14:.0f}" y="{map_y + 12}" class="m c" font-size="11">CLEARED</text>'
+                + f'<text x="{x0 + grid_w + 14:.0f}" y="{map_y + 12}" class="m c" font-size="11">{esc(fit_px(tx["cleared"], side, 11))}</text>'
                 + f'<text x="{x0 + grid_w + 14:.0f}" y="{map_y + 30}" class="m w" font-size="16">{active}/{len(stats.recent_activity)}</text>'
-                + f'<text x="{x0 + grid_w + 14:.0f}" y="{map_y + 54}" class="m c" font-size="11">DAYS</text>'
+                + f'<text x="{x0 + grid_w + 14:.0f}" y="{map_y + 54}" class="m c" font-size="11">{esc(fit_px(tx["days"], side, 11))}</text>'
                 + "".join(
                     f'<rect x="{x0 + grid_w + 14 + k * 13:.0f}" y="{map_y + 80}" width="10" height="10" fill="{HEAT[k]}"/>'
                     for k in range(5)
                 )
             )
 
-        strip = [("commits", "COMMITS", stats.total_commits), ("prs", "PULL REQS", stats.total_prs),
-                 ("issues", "ISSUES", stats.total_issues), ("stars", "STARS", stats.total_stars),
-                 ("forks", "FORKS", stats.total_forks), ("followers", "FANS", stats.followers)]
+        names = tx["strip"]
+        strip = [("commits", names["commits"], stats.total_commits), ("prs", names["prs_full"], stats.total_prs),
+                 ("issues", names["issues"], stats.total_issues), ("stars", names["stars"], stats.total_stars),
+                 ("forks", names["forks"], stats.total_forks), ("followers", names["followers"], stats.followers)]
         parts.append(self._strip([s for s in strip if opts.show(s[0])], 512, 11, 18))
-        parts.append(self._achievements(stats, 590))
+        parts.append(self._achievements(stats, tx, opts.lang, 590))
         parts.append(_level(stats, 676, 790, h - 14, w, 6 if opts.show("top_repos") else 0))
-        parts.append(f'<text x="{w / 2}" y="700" text-anchor="middle" class="m y blink" font-size="13" letter-spacing="3">PRESS START</text>')
+        parts.append(f'<text x="{w / 2}" y="700" text-anchor="middle" class="m y blink" font-size="13"'
+                     f'{spacing(opts.lang, 3)}>{esc(tx["press_start"])}</text>')
         parts.append(_overlay(w, h))
-        return svg_document(w, h, "".join(parts), style=STYLE, title=f"GitHub stats of @{stats.username}",
-                            desc=f"Score {score_of(stats)}: top {min(10, len(stats.top_repos))} repositories, {stats.total_stars} stars")
+        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
+                            desc=tx["desc_full"].format(score=score_of(stats), n=min(10, len(stats.top_repos)),
+                                                        stars=stats.total_stars))
 
     # ------------------------------------------------------------------ API
 
@@ -451,24 +646,28 @@ class ArcadeTheme(Theme):
         return self._render_compact(stats, opts)
 
     def render_error(self, title: str, detail: str, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = self.width, 200
         body = (
             DEFS + _screen(w, h)
-            + _shadow_text(w / 2, 86, "GAME OVER", 38, YELLOW, "middle")
-            + f'<text x="{w / 2}" y="120" text-anchor="middle" class="m c" font-size="15">{esc(truncate(title, 40))}</text>'
-            + f'<text x="{w / 2}" y="144" text-anchor="middle" class="m dim" font-size="12">{esc(truncate(detail, 70))}</text>'
-            + f'<text x="{w / 2}" y="172" text-anchor="middle" class="m r blink" font-size="12">CONTINUE? 9</text>'
+            + _shadow_text(w / 2, 86, tx["game_over"], 38, YELLOW, "middle")
+            + f'<text x="{w / 2}" y="120" text-anchor="middle" class="m c" font-size="15">{esc(fit_px(title, w - 60, 15))}</text>'
+            + f'<text x="{w / 2}" y="144" text-anchor="middle" class="m dim" font-size="12">{esc(fit_px(detail, w - 60, 12))}</text>'
+            + f'<text x="{w / 2}" y="172" text-anchor="middle" class="m r blink" font-size="12">{esc(tx["continue"])}</text>'
             + _overlay(w, h)
         )
         return svg_document(w, h, body, style=STYLE, title=title, desc=detail)
 
     def render_visitor(self, label: str, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = 560, 64
-        text = f"PLAYER 2 FROM {truncate(label, 30)}"
+        joined = tx["joined"]
+        room = w - 60 - 20 - mono_px(joined, 11) - 14
+        text = fit_px(tx["visitor"].format(place=fit(label, 30)), room, 15)
         body = (
             DEFS + f'<rect width="{w}" height="{h}" rx="12" fill="{BG}" stroke="{CYAN}" stroke-width="3"/>'
             + _coin(20, 18, 3.5)
             + f'<text x="60" y="38" class="m y" font-size="15">{esc(text)}</text>'
-            + f'<text x="{w - 20}" y="38" text-anchor="end" class="m r blink" font-size="11">JOINED!</text>'
+            + f'<text x="{w - 20}" y="38" text-anchor="end" class="m r blink" font-size="11">{esc(joined)}</text>'
         )
         return svg_document(w, h, body, style=STYLE, title=text)

@@ -15,6 +15,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import ClassVar, Literal
 
+from ..i18n import DEFAULT_LANG, common
+from ..i18n import fmt_month as _fmt_month
 from ..models import UserStats
 
 HIDEABLE = frozenset(
@@ -34,6 +36,7 @@ class RenderOptions:
     hide: frozenset[str] = field(default_factory=frozenset)
     custom_title: str | None = None
     layout: Literal["compact", "full"] = "full"
+    lang: str = DEFAULT_LANG  # pt | en | hi | zh | ja | de, see app/i18n.py
 
     def show(self, key: str) -> bool:
         return key not in self.hide
@@ -87,11 +90,8 @@ def fmt_compact(value: int) -> str:
     return str(value)
 
 
-def fmt_month(iso: str) -> str:
-    try:
-        return datetime.fromisoformat(iso.replace("Z", "+00:00")).strftime("%b %Y")
-    except ValueError:
-        return ""
+def fmt_month(iso: str, lang: str = "en") -> str:
+    return _fmt_month(iso, lang)
 
 
 # --------------------------------------------------------------------------- svg
@@ -163,16 +163,17 @@ def seeded_rng(seed: str) -> random.Random:
 
 def metric_items(stats: UserStats, opts: RenderOptions) -> list[tuple[str, str, int]]:
     """(key, label, value) for every visible metric, in a stable order."""
+    names = common(opts.lang)["metrics"]
     items = [
-        ("commits", "Commits", stats.total_commits),
-        ("prs", "Pull Requests", stats.total_prs),
-        ("issues", "Issues", stats.total_issues),
-        ("stars", "Stars", stats.total_stars),
-        ("forks", "Forks", stats.total_forks),
-        ("repos", "Repositories", stats.public_repos),
-        ("followers", "Followers", stats.followers),
-        ("streak", "Streak", stats.streak_days),
-        ("age", "Account age", stats.account_age_years),
+        ("commits", names["commits"], stats.total_commits),
+        ("prs", names["prs"], stats.total_prs),
+        ("issues", names["issues"], stats.total_issues),
+        ("stars", names["stars"], stats.total_stars),
+        ("forks", names["forks"], stats.total_forks),
+        ("repos", names["repos"], stats.public_repos),
+        ("followers", names["followers"], stats.followers),
+        ("streak", names["streak"], stats.streak_days),
+        ("age", names["age"], stats.account_age_years),
     ]
     return [item for item in items if opts.show(item[0])]
 

@@ -12,7 +12,7 @@ interface Props {
 const GROUPS: ThemeGroup[] = ["games", "corporate"];
 
 export default function ThemeSelector({ themes, selected, mode, onSelect }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <div className="space-y-5">
       {GROUPS.map((group) => {
@@ -38,7 +38,7 @@ export default function ThemeSelector({ themes, selected, mode, onSelect }: Prop
                   >
                     <div className="aspect-[800/440] overflow-hidden bg-slate-900">
                       <img
-                        src={demoUrl({ theme: theme.id, mode: thumbMode, hide: [], customTitle: "", layout: "compact", snake: false, news: false, newsLimit: 5, contacts: {} }, theme)}
+                        src={demoUrl({ theme: theme.id, mode: thumbMode, hide: [], customTitle: "", layout: "compact", snake: false, news: false, newsLimit: 5, lang, contacts: {} }, theme)}
                         alt={t.thumbAlt(theme.name)}
                         loading="lazy"
                         className="h-full w-full object-cover object-top transition group-hover:scale-[1.03]"

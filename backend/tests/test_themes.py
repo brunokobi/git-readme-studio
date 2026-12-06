@@ -36,7 +36,7 @@ def test_render_sample(theme_id, mode):
 def test_render_full_layout(theme_id):
     svg = THEMES[theme_id].render(sample_stats(), build_options(None, None, None, "full"))
     assert_safe_svg(svg)
-    assert "10TH" in svg or theme_id != "arcade"
+    assert "10º" in svg or theme_id != "arcade"
     empty = sample_stats().model_copy(update={"languages": [], "top_repos": [], "recent_activity": []})
     assert_safe_svg(THEMES[theme_id].render(empty, build_options(None, ",".join(HIDEABLE), None, "full")))
     assert_safe_svg(THEMES[theme_id].render(empty, build_options(None, None, None, "full")))
@@ -121,7 +121,7 @@ def test_api_themes_and_demo():
 def test_api_card_invalid_username_returns_svg():
     resp = client.get("/api/card", params={"user": "-bad-", "theme": "neon_sunset"})
     assert resp.status_code == 200
-    assert "INVALID USERNAME" in resp.text
+    assert "USUÁRIO INVÁLIDO" in resp.text
     assert_safe_svg(resp.text)
 
 
@@ -175,7 +175,7 @@ def test_snake_renders_valid_svg(theme_id, mode):
 
 def test_snake_empty_calendar():
     stats = sample_stats().model_copy(update={"calendar": [0] * 30})
-    svg = render_snake(stats, "arcade", build_options())
+    svg = render_snake(stats, "arcade", build_options(lang="en"))
     assert_safe_svg(svg)
     assert "Nothing to eat yet" in svg
 
@@ -193,7 +193,7 @@ def test_api_snake_and_demo():
     r = client.get("/api/demo/snake?theme=material&mode=light")
     assert r.status_code == 200 and "image/svg+xml" in r.headers["content-type"]
     r = client.get("/api/snake?user=-bad-")
-    assert r.status_code == 200 and "INVALID USERNAME" in r.text
+    assert r.status_code == 200 and "USUÁRIO INVÁLIDO" in r.text
 
 
 def test_arcade_grade_and_achievements():

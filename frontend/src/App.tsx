@@ -64,7 +64,7 @@ export default function App() {
   const themeInfo = catalog.themes.find((t) => t.id === (catalog.aliases[theme] ?? theme)) ?? catalog.themes[0];
   const title = useDebounced(customTitle, 450);
   const contacts = useDebounced(contactInput, 500);
-  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, contacts };
+  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, lang, contacts };
 
   useEffect(() => {
     writeUrlState(options, lang);
@@ -81,7 +81,7 @@ export default function App() {
       html: user ? htmlSnippet(options, themeInfo, t.snippet, t.contactText) : "",
       actions: user ? actionsSnippet(options, themeInfo, t.snippet, t.contactText) : "",
     }),
-    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, contacts, t],
+    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, contacts, t, lang],
   );
 
   const onLoadProfile = (event: FormEvent) => {
@@ -344,7 +344,7 @@ export default function App() {
             </div>
           )}
           <CodeExporter snippets={snippets} disabled={!user} />
-          <VisitorRadar src={visitorUrl(themeInfo.id, supportsLight(themeInfo) ? mode : "dark")} />
+          <VisitorRadar src={visitorUrl(themeInfo.id, supportsLight(themeInfo) ? mode : "dark", lang)} />
         </section>
       </main>
 

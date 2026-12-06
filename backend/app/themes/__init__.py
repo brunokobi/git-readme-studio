@@ -1,4 +1,5 @@
 from .arcade import ArcadeTheme
+from ..i18n import normalize_lang
 from .base import HIDEABLE, RenderOptions, Theme
 from .fluent import FluentTheme
 from .football_manager import FootballManagerTheme
@@ -28,7 +29,8 @@ def get_theme(theme_id: str | None, default: str = "matrix_8bit") -> Theme:
 
 
 def build_options(
-    mode: str | None = None, hide: str | None = None, custom_title: str | None = None, layout: str | None = None
+    mode: str | None = None, hide: str | None = None, custom_title: str | None = None, layout: str | None = None,
+    lang: str | None = None,
 ) -> RenderOptions:
     hidden = frozenset(part.strip().lower() for part in (hide or "").split(",") if part.strip()) & HIDEABLE
     title = " ".join((custom_title or "").split())[:24] or None
@@ -37,6 +39,7 @@ def build_options(
         hide=hidden,
         custom_title=title,
         layout="compact" if (layout or "").lower() == "compact" else "full",
+        lang=normalize_lang(lang),
     )
 
 

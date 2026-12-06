@@ -6,9 +6,11 @@ each one in its own link. Icons are simple generic glyphs, not the brands' logos
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass
 
-from .base import MONO, SANS, esc, svg_document, truncate
+from ..i18n import fit, is_wide, pick
+from .base import MONO, SANS, esc, svg_document
 
 SERIF = "'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif"
 GSANS = "'Google Sans',Roboto,'Segoe UI',Arial,sans-serif"
@@ -25,6 +27,24 @@ KINDS: dict[str, tuple[str, str]] = {
     "email": ("E-mail", "#EA4335"),
     "telegram": ("Telegram", "#26A5E4"),
 }
+
+# Platform names that are plain words; brands (LinkedIn, WhatsApp, X...) keep the KINDS label.
+TEXT: dict[str, dict[str, str]] = {
+    "en": {"portfolio": "Portfolio", "phone": "Phone", "email": "E-mail", "title": "{name}: {value}"},
+    "pt": {"portfolio": "Portfólio", "phone": "Telefone", "email": "E-mail", "title": "{name}: {value}"},
+    "de": {"portfolio": "Portfolio", "phone": "Telefon", "email": "E-Mail", "title": "{name}: {value}"},
+    "hi": {"portfolio": "पोर्टफ़ोलियो", "phone": "फ़ोन", "email": "ईमेल", "title": "{name}: {value}"},
+    "zh": {"portfolio": "作品集", "phone": "电话", "email": "邮箱", "title": "{name}：{value}"},
+    "ja": {"portfolio": "ポートフォリオ", "phone": "電話", "email": "メール", "title": "{name}：{value}"},
+}
+
+# letter-spacing breaks Devanagari conjuncts and looks wrong in CJK
+SPACED_LANGS = frozenset({"pt", "en", "de"})
+
+
+def label_for(kind: str, lang: str) -> str:
+    return pick(TEXT, lang).get(kind) or KINDS[kind][0]
+
 
 # 16x16 glyphs; "S" is replaced by the stroke/fill color, "B" by the badge background.
 ICONS: dict[str, str] = {
@@ -80,12 +100,24 @@ def style_for(theme_id: str, mode: str) -> BadgeStyle:
     return STYLES.get((theme_id, mode)) or STYLES.get((theme_id, "dark")) or STYLES[("arcade", "dark")]
 
 
-def _text_width(text: str, size: float, mono: bool) -> float:
+def _char_width(ch: str, size: float, mono: bool) -> float:
+    if unicodedata.category(ch) == "Mn":
+        return 0.0  # combining mark (Devanagari vowel signs, virama...)
+    if is_wide(ch):
+        return size  # CJK: one em
+    if "\u0900" <= ch <= "\u097f":
+        return size * 0.62
     if mono:
-        return len(text) * size * 0.61
-    wide = sum(1 for ch in text if ch in "MWmw@%")
-    narrow = sum(1 for ch in text if ch in "il.,:;|!'1 ")
-    return (len(text) - wide - narrow) * size * 0.56 + wide * size * 0.85 + narrow * size * 0.3
+        return size * 0.61
+    if ch in "MWmw@%":
+        return size * 0.85
+    if ch in "il.,:;|!'1 ":
+        return size * 0.3
+    return size * 0.56
+
+
+def _text_width(text: str, size: float, mono: bool) -> float:
+    return sum(_char_width(ch, size, mono) for ch in text)
 
 
 def _outline(shape: str, w: float, h: float, st: BadgeStyle) -> str:
@@ -106,17 +138,19 @@ def _outline(shape: str, w: float, h: float, st: BadgeStyle) -> str:
     return f'<rect x="1" y="1" width="{w - 2:g}" height="{h - 2:g}" rx="8" fill="{st.bg}" stroke="{st.border}" stroke-width="1.5"/>'
 
 
-def render_badge(kind: str, value: str, theme_id: str, mode: str) -> str:
+def render_badge(kind: str, value: str, theme_id: str, mode: str, lang: str = "pt") -> str:
     """One contact badge: icon, platform name and the value the person chose to show."""
-    name, brand = KINDS[kind]
+    brand = KINDS[kind][1]
+    name = label_for(kind, lang)
     st = style_for(theme_id, mode)
     mono = st.font == MONO
+    spaced = st.upper and lang in SPACED_LANGS
     title = name.upper() if st.upper else name
-    shown = truncate(value, 34) if value else ""
+    shown = fit(value, 34) if value else ""
     h = 40
     icon_box = 40
     t_size, v_size = (9.5, 12.5) if shown else (13, 0)
-    text_w = max(_text_width(title, t_size, mono) * (1.15 if st.upper else 1), _text_width(shown, v_size, mono) if shown else 0)
+    text_w = max(_text_width(title, t_size, mono) * (1.15 if spaced else 1), _text_width(shown, v_size, mono) if shown else 0)
     w = round(icon_box + 8 + text_w + 16)
     color = brand if st.brand_icons else st.accent
     if st.brand_icons and kind == "x" and mode == "dark" and not st.icon_tile:
@@ -134,7 +168,7 @@ def render_badge(kind: str, value: str, theme_id: str, mode: str) -> str:
     parts.append(f'<g transform="translate(10 10) scale(1.25)">{icon}</g>')
     parts.append(f'<line x1="{icon_box}" y1="9" x2="{icon_box}" y2="{h - 9}" stroke="{st.border}" stroke-opacity=".5"/>')
     tx = icon_box + 9
-    letter = ' letter-spacing="1"' if st.upper else ""
+    letter = ' letter-spacing="1"' if spaced else ""
     if shown:
         parts.append(
             f'<text x="{tx}" y="17" font-family="{esc(st.font)}" font-size="{t_size}" font-weight="700" fill="{st.sub}"{letter}>{esc(title)}</text>'
@@ -142,4 +176,4 @@ def render_badge(kind: str, value: str, theme_id: str, mode: str) -> str:
         )
     else:
         parts.append(f'<text x="{tx}" y="25" font-family="{esc(st.font)}" font-size="{t_size}" font-weight="700" fill="{st.text}"{letter}>{esc(title)}</text>')
-    return svg_document(w, h, "".join(parts), style="", title=f"{name}: {value}" if value else name)
+    return svg_document(w, h, "".join(parts), style="", title=pick(TEXT, lang)["title"].format(name=name, value=value) if value else name)

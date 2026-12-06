@@ -65,6 +65,7 @@ function cardParams(opts: CardOptions, theme: ThemeInfo | undefined, withUser: b
   const params = new URLSearchParams();
   if (withUser) params.set("user", opts.user);
   params.set("theme", opts.theme);
+  if (opts.lang && opts.lang !== "pt") params.set("lang", opts.lang);
   if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
   if (opts.hide.length) params.set("hide", opts.hide.join(","));
   if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
@@ -84,6 +85,7 @@ function snakeParams(opts: Omit<CardOptions, "user"> & { user?: string }, theme:
   const params = new URLSearchParams();
   if (opts.user) params.set("user", opts.user);
   params.set("theme", opts.theme);
+  if (opts.lang && opts.lang !== "pt") params.set("lang", opts.lang);
   if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
   return params;
 }
@@ -100,15 +102,18 @@ export function demoSnakeUrl(opts: Omit<CardOptions, "user">, theme: ThemeInfo |
 export const NEWS_PAGE = "https://brunokobi.tech/news";
 export const NEWS_LIMITS = [3, 5, 10];
 
-export function newsUrl(opts: Pick<CardOptions, "theme" | "mode" | "newsLimit">, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
+export function newsUrl(opts: Pick<CardOptions, "theme" | "mode" | "newsLimit" | "lang">, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
   const params = new URLSearchParams({ theme: opts.theme });
+  if (opts.lang && opts.lang !== "pt") params.set("lang", opts.lang);
   if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
   if (opts.newsLimit !== 5) params.set("limit", String(opts.newsLimit));
   return `${base}/api/news?${params}`;
 }
 
-export function visitorUrl(themeId: string, mode: string): string {
-  return `/api/visitor.svg?${new URLSearchParams({ theme: themeId, mode })}`;
+export function visitorUrl(themeId: string, mode: string, lang = "pt"): string {
+  const params = new URLSearchParams({ theme: themeId, mode });
+  if (lang !== "pt") params.set("lang", lang);
+  return `/api/visitor.svg?${params}`;
 }
 
 // ------------------------------------------------------------------ contacts
@@ -165,8 +170,9 @@ export function contactLink(kind: ContactKind, raw: string): { shown: string; hr
   }
 }
 
-export function badgeUrl(kind: ContactKind, shown: string, opts: Pick<CardOptions, "theme" | "mode">, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
+export function badgeUrl(kind: ContactKind, shown: string, opts: Pick<CardOptions, "theme" | "mode" | "lang">, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
   const params = new URLSearchParams({ kind, value: shown, theme: opts.theme });
+  if (opts.lang && opts.lang !== "pt") params.set("lang", opts.lang);
   if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
   return `${base}/api/badge?${params}`;
 }
@@ -225,6 +231,7 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined, 
   if (opts.hide.length) inputs.push(`          hide: ${opts.hide.join(",")}`);
   if (opts.customTitle.trim()) inputs.push(`          custom_title: ${yamlQuote(opts.customTitle.trim())}`);
   if (opts.layout === "compact") inputs.push("          layout: compact");
+  if (opts.lang && opts.lang !== "pt") inputs.push(`          lang: ${opts.lang}`);
   inputs.push("          out: stats.svg");
   if (opts.snake) inputs.push("          snake_out: snake.svg");
   const readme = opts.snake ? "![GitHub stats](./stats.svg)  +  ![Mini-game](./snake.svg)" : "![GitHub stats](./stats.svg)";

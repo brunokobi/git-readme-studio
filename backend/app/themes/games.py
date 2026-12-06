@@ -18,14 +18,161 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ..i18n import fit, pick, text_units
 from ..models import UserStats
-from .base import RenderOptions, esc, fmt_int, svg_document, truncate
-from .snake import SnakePalette, _grid, palette_for, plan_path, render_snake
+from .base import MONO, RenderOptions, esc, fmt_int, svg_document
+from .snake import SnakePalette, _grid, hud, legend, palette_for, plan_path, render_snake
 
 W = 800
 MARGIN = 34
 MAX_STEP = 26
 FADE = ".fx{transform-box:fill-box;transform-origin:center}"
+
+# Per game: name (header + studio label), right (header counter, None = HUD "contributions"),
+# first (first item of the footer) and empty (message when there is nothing to play).
+# Shared HUD strings (streak, Less/More...) live in snake.TEXT.
+TEXT: dict[str, dict[str, object]] = {
+    "en": {
+        "neon_sunset": {"name": "Night Drive", "right": None, "first": "{n} pickups",
+                        "empty": "Empty streets tonight. Push some commits!"},
+        "rpg": {"name": "Treasure Hunt", "right": "{n} gold · {w} weeks", "first": "{n} chests",
+                "empty": "The dungeon is empty. Go on a quest (push commits)!"},
+        "scifi_hud": {"name": "Space Defense", "right": "{n} contacts · {w} weeks", "first": "{n} targets down",
+                      "empty": "Sector clear. No contacts on radar."},
+        "tcg_card": {"name": "Memory Duel", "right": None, "first": "{n} cards revealed",
+                     "empty": "No cards in the deck yet."},
+        "football_manager": {"name": "Dribble", "right": "{n} touches · {w} weeks", "first": "{n} active days",
+                             "empty": "Kick-off pending. Push some commits!"},
+        "fluent": {"name": "Minesweeper", "right": None, "first": "{n} active days", "empty": "Nothing to sweep yet."},
+        "material": {"name": "Breakout", "right": None, "first": "{n} bricks", "empty": "No bricks to break yet."},
+        "goal": "GOAL!",
+        "svg_title": "{game} over @{user}'s contributions",
+        "desc": "{game}: {n} contributions, {a} active days",
+    },
+    "pt": {
+        "neon_sunset": {"name": "Corrida Noturna", "right": None, "first": "{n} coletados",
+                        "empty": "Ruas vazias esta noite. Manda uns commits!"},
+        "rpg": {"name": "Caça ao Tesouro", "right": "{n} moedas de ouro · {w} semanas", "first": "{n} baús",
+                "empty": "A masmorra está vazia. Parta em missão (faça commits)!"},
+        "scifi_hud": {"name": "Defesa Espacial", "right": "{n} contatos · {w} semanas", "first": "{n} alvos abatidos",
+                      "empty": "Setor limpo. Nenhum contato no radar."},
+        "tcg_card": {"name": "Duelo da Memória", "right": None, "first": "{n} cartas reveladas",
+                     "empty": "Ainda não há cartas no baralho."},
+        "football_manager": {"name": "Drible", "right": "{n} toques · {w} semanas", "first": "{n} dias ativos",
+                             "empty": "Aguardando o pontapé inicial. Manda uns commits!"},
+        "fluent": {"name": "Campo Minado", "right": None, "first": "{n} dias ativos",
+                   "empty": "Nenhuma casa para abrir ainda."},
+        "material": {"name": "Quebra-Blocos", "right": None, "first": "{n} blocos",
+                     "empty": "Nenhum bloco para quebrar ainda."},
+        "goal": "GOL!",
+        "svg_title": "{game} nas contribuições de @{user}",
+        "desc": "{game}: {n} contribuições, {a} dias ativos",
+    },
+    "de": {
+        "neon_sunset": {"name": "Nachtfahrt", "right": None, "first": "{n} eingesammelt",
+                        "empty": "Leere Straßen heute Nacht. Pushe ein paar Commits!"},
+        "rpg": {"name": "Schatzsuche", "right": "{n} Gold · {w} Wochen", "first": "{n} Truhen",
+                "empty": "Der Dungeon ist leer. Auf zur Quest (pushe Commits)!"},
+        "scifi_hud": {"name": "Weltraumabwehr", "right": "{n} Kontakte · {w} Wochen", "first": "{n} Ziele zerstört",
+                      "empty": "Sektor frei. Keine Kontakte auf dem Radar."},
+        "tcg_card": {"name": "Memory-Duell", "right": None, "first": "{n} Karten aufgedeckt",
+                     "empty": "Noch keine Karten im Deck."},
+        "football_manager": {"name": "Dribbling", "right": "{n} Ballkontakte · {w} Wochen", "first": "{n} aktive Tage",
+                             "empty": "Anstoß steht noch aus. Pushe ein paar Commits!"},
+        "fluent": {"name": "Minesweeper", "right": None, "first": "{n} aktive Tage", "empty": "Noch nichts zu räumen."},
+        "material": {"name": "Breakout", "right": None, "first": "{n} Steine",
+                     "empty": "Noch keine Steine zum Zerschlagen."},
+        "goal": "TOR!",
+        "svg_title": "{game} mit den Beiträgen von @{user}",
+        "desc": "{game}: {n} Beiträge, {a} aktive Tage",
+    },
+    "hi": {
+        "neon_sunset": {"name": "नाइट ड्राइव", "right": None, "first": "{n} पिकअप",
+                        "empty": "आज रात सड़कें सूनी हैं। कुछ कमिट पुश करें!"},
+        "rpg": {"name": "ख़ज़ाने की खोज", "right": "{n} सोने के सिक्के · {w} सप्ताह", "first": "{n} संदूक",
+                "empty": "तहख़ाना ख़ाली है। क्वेस्ट पर निकलें (कमिट पुश करें)!"},
+        "scifi_hud": {"name": "अंतरिक्ष रक्षा", "right": "{n} रडार संपर्क · {w} सप्ताह", "first": "{n} लक्ष्य ढेर",
+                      "empty": "सेक्टर साफ़। रडार पर कोई संपर्क नहीं।"},
+        "tcg_card": {"name": "मेमोरी डुएल", "right": None, "first": "{n} कार्ड खुले",
+                     "empty": "डेक में अभी कोई कार्ड नहीं।"},
+        "football_manager": {"name": "ड्रिबल", "right": "{n} टच · {w} सप्ताह", "first": "{n} सक्रिय दिन",
+                             "empty": "किक-ऑफ़ बाकी है। कुछ कमिट पुश करें!"},
+        "fluent": {"name": "माइनस्वीपर", "right": None, "first": "{n} सक्रिय दिन",
+                   "empty": "अभी साफ़ करने को कुछ नहीं।"},
+        "material": {"name": "ब्रेकआउट", "right": None, "first": "{n} ईंटें",
+                     "empty": "अभी तोड़ने को कोई ईंट नहीं।"},
+        "goal": "गोल!",
+        "svg_title": "@{user} के योगदान पर {game}",
+        "desc": "{game}: {n} योगदान, {a} सक्रिय दिन",
+    },
+    "zh": {
+        "neon_sunset": {"name": "午夜飞驰", "right": None, "first": "拾取 {n} 个",
+                        "empty": "今夜街道空无一人，快去推送提交吧！"},
+        "rpg": {"name": "寻宝之旅", "right": "{n} 金币 · {w} 周", "first": "{n} 个宝箱",
+                "empty": "地牢空空如也，出发做任务（推送提交）吧！"},
+        "scifi_hud": {"name": "太空防线", "right": "{n} 个目标 · {w} 周", "first": "击落 {n} 个",
+                      "empty": "扇区安全，雷达上没有目标。"},
+        "tcg_card": {"name": "记忆对决", "right": None, "first": "翻开 {n} 张牌", "empty": "牌组里还没有卡牌。"},
+        "football_manager": {"name": "盘带过人", "right": "{n} 次触球 · {w} 周", "first": "{n} 个活跃日",
+                             "empty": "等待开球，快去推送提交吧！"},
+        "fluent": {"name": "扫雷", "right": None, "first": "{n} 个活跃日", "empty": "还没有可扫的格子。"},
+        "material": {"name": "打砖块", "right": None, "first": "{n} 块砖", "empty": "还没有可打的砖块。"},
+        "goal": "进球！",
+        "svg_title": "@{user} 的贡献 · {game}",
+        "desc": "{game}：{n} 次贡献，{a} 个活跃日",
+    },
+    "ja": {
+        "neon_sunset": {"name": "ナイトドライブ", "right": None, "first": "{n} 個ゲット",
+                        "empty": "今夜の街は空っぽ。コミットをプッシュしよう！"},
+        "rpg": {"name": "トレジャーハント", "right": "{n} ゴールド · {w} 週", "first": "宝箱 {n} 個",
+                "empty": "ダンジョンは空っぽ。クエストに出よう（コミットをプッシュ）！"},
+        "scifi_hud": {"name": "スペースディフェンス", "right": "敵影 {n} · {w} 週", "first": "撃墜 {n}",
+                      "empty": "セクタークリア。レーダーに反応なし。"},
+        "tcg_card": {"name": "神経衰弱デュエル", "right": None, "first": "{n} 枚オープン",
+                     "empty": "デッキにまだカードがない。"},
+        "football_manager": {"name": "ドリブル", "right": "{n} タッチ · {w} 週", "first": "活動日 {n} 日",
+                             "empty": "キックオフ待ち。コミットをプッシュしよう！"},
+        "fluent": {"name": "マインスイーパ", "right": None, "first": "活動日 {n} 日", "empty": "まだ開けるマスがない。"},
+        "material": {"name": "ブロック崩し", "right": None, "first": "ブロック {n} 個", "empty": "まだ崩すブロックがない。"},
+        "goal": "ゴール！",
+        "svg_title": "@{user} のコントリビューションで{game}",
+        "desc": "{game}：{n} 件の貢献、活動日 {a} 日",
+    },
+}
+
+
+@dataclass
+class Copy:
+    """Every string one game draws, already in the request language."""
+    name: str
+    title: str
+    right: str
+    footer: str
+    empty: str
+    svg_title: str
+    desc: str
+    goal: str
+    lang: str
+
+
+def _copy(stats: UserStats, theme_id: str, opts: RenderOptions, first_n: int, right_n: int, active_n: int) -> Copy:
+    tx = pick(TEXT, opts.lang)
+    hx = hud(opts.lang)
+    game = tx[theme_id]
+    weeks = len(stats.calendar) // 7
+    right = (game["right"] or hx["contributions"]).format(n=fmt_int(right_n), w=weeks)
+    streak = hx["streak"].format(best=stats.longest_streak_days, cur=stats.streak_days)
+    return Copy(
+        name=game["name"],
+        title=opts.custom_title or game["name"],
+        right=right,
+        footer=f'{game["first"].format(n=first_n)} · {streak}',
+        empty=game["empty"],
+        svg_title=tx["svg_title"].format(game=game["name"], user=stats.username),
+        desc=tx["desc"].format(game=game["name"], n=fmt_int(right_n), a=active_n),
+        goal=tx["goal"],
+        lang=opts.lang,
+    )
 
 
 @dataclass
@@ -73,37 +220,38 @@ def _board(stats: UserStats, theme_id: str, opts: RenderOptions, lead_cells: flo
                  sum(n for _, _, n in cells))
 
 
-def _frame(b: Board, h: float, title: str, right: str, footer: str, legend: bool = True, extra_bg: str = "") -> list[str]:
+def _frame(b: Board, h: float, cp: Copy, lang: str, legend_on: bool = True, extra_bg: str = "") -> list[str]:
     pal = b.pal
+    title = fit(cp.title.upper(), 22)
+    right = fit(cp.right, 40)
+    # the username gets what is left between the title (15px bold) and the counter (12px)
+    room = W - 2 * MARGIN - text_units(title) * 9.2 - text_units(right) * 6.8 - 40
+    user = fit(b.stats.username, max(6, min(24, int(room / 8.2))))
     out = [
         f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="{pal.bg}" stroke="{pal.border}" stroke-width="2"/>',
         extra_bg,
         f'<g font-family="{esc(pal.font)}">',
-        f'<text x="{MARGIN}" y="34" font-size="15" font-weight="700" fill="{pal.text}">{esc(truncate(title.upper(), 22))} '
-        f'<tspan fill="{pal.sub}" font-weight="400">// @{esc(truncate(b.stats.username, 24))}</tspan></text>'
+        f'<text x="{MARGIN}" y="34" font-size="15" font-weight="700" fill="{pal.text}">{esc(title)} '
+        f'<tspan fill="{pal.sub}" font-weight="400">// @{esc(user)}</tspan></text>'
         f'<text x="{W - MARGIN}" y="34" text-anchor="end" font-size="12" fill="{pal.sub}">{esc(right)}</text>',
     ]
     fy = h - 20
-    out.append(f'<text x="{MARGIN}" y="{fy}" font-size="11" fill="{pal.sub}">{esc(footer)}</text>')
-    if legend:
-        lx = W - MARGIN - 5 * 15 - 30
-        out.append(
-            f'<text x="{lx - 6}" y="{fy}" text-anchor="end" font-size="11" fill="{pal.sub}">Less</text>'
-            + "".join(f'<rect x="{lx + k * 15}" y="{fy - 10}" width="11" height="11" rx="2" fill="{(pal.empty, *pal.levels)[k]}"/>'
-                      for k in range(5))
-            + f'<text x="{lx + 77}" y="{fy}" font-size="11" fill="{pal.sub}">More</text>'
-        )
+    out.append(f'<text x="{MARGIN}" y="{fy}" font-size="11" fill="{pal.sub}">{esc(fit(cp.footer, 92 if legend_on else 110))}</text>')
+    if legend_on:
+        out.append(legend(W - MARGIN - 5 * 15 - 30, fy, pal, hud(lang)))
     out.append("</g>")
     return out
 
 
-def _empty(b: Board, h: float, parts: list[str], message: str) -> str:
-    tw = len(message) * 7.4 + 32
+def _empty(b: Board, h: float, parts: list[str], cp: Copy) -> str:
+    message = cp.empty
+    unit = 8.6 if b.pal.font == MONO else 7.6  # 14px glyph advance per text unit
+    tw = text_units(message) * unit * (1.12 if cp.lang == "hi" else 1) + 32  # Devanagari runs a bit wider
     parts.append(f'<rect x="{W / 2 - tw / 2:g}" y="{b.y0 + b.grid_h / 2 - 20:g}" width="{tw:g}" height="30" rx="8" '
                  f'fill="{b.pal.bg}" fill-opacity=".92" stroke="{b.pal.border}" stroke-opacity=".6"/>')
     parts.append(f'<text x="{W / 2}" y="{b.y0 + b.grid_h / 2}" text-anchor="middle" font-family="{esc(b.pal.font)}" '
                  f'font-size="14" fill="{b.pal.sub}">{esc(message)}</text>')
-    return svg_document(W, round(h), "".join(parts), style="", title=f"Contribution game of @{b.stats.username}")
+    return svg_document(W, round(h), "".join(parts), style="", title=cp.svg_title, desc=cp.desc)
 
 
 def _vanish(times: dict[tuple[int, int], float], prefix: str, duration: float) -> tuple[dict[tuple[int, int], str], str]:
@@ -177,10 +325,10 @@ def _night_drive(stats: UserStats, opts: RenderOptions) -> str:
         + "".join(f'<line x1="16" y1="{h - 8 - i * 9}" x2="{W - 16}" y2="{h - 8 - i * 9}" stroke="#FF2A85" stroke-opacity=".08"/>'
                   for i in range(4))
     )
-    parts = _frame(b, h, opts.custom_title or "NIGHT DRIVE", f"{fmt_int(b.total)} contributions · {len(stats.calendar) // 7} weeks",
-                   f"{len(b.active)} pickups · best streak {stats.longest_streak_days}d · current {stats.streak_days}d", extra_bg=horizon)
+    cp = _copy(stats, "neon_sunset", opts, len(b.active), b.total, len(b.active))
+    parts = _frame(b, h, cp, opts.lang, extra_bg=horizon)
     if not b.active:
-        return _empty(b, h, parts, "Empty streets tonight. Push some commits!")
+        return _empty(b, h, parts, cp)
     # Serpentine through the rows that have something to pick up.
     rows = sorted({r for _, r in b.active})
     points: list[tuple[int, float, float]] = [(0, -2, rows[0])]
@@ -217,8 +365,7 @@ def _night_drive(stats: UserStats, opts: RenderOptions) -> str:
     parts.append(car)
     css += _sprite_frames(b, points, steps, "drive", half, half, flips)
     css += f".car{{animation:drive {duration:.2f}s linear infinite both}}"
-    return svg_document(W, round(h), "".join(parts), style=css, title=f"Night Drive with @{stats.username}'s contributions",
-                        desc=f"A neon car picks up {b.total} contributions")
+    return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
 # --------------------------------------------------------------------------- Treasure Hunt (rpg)
@@ -228,15 +375,15 @@ def _treasure_hunt(stats: UserStats, opts: RenderOptions) -> str:
     b = _board(stats, "rpg", opts)
     h = b.y0 + b.grid_h + 54
     gold_total = sum(n for _, _, n in b.cells)
-    parts = _frame(b, h, opts.custom_title or "TREASURE HUNT", f"{fmt_int(gold_total)} gold · {len(stats.calendar) // 7} weeks",
-                   f"{len(b.active)} chests · best streak {stats.longest_streak_days}d · current {stats.streak_days}d", legend=False)
+    cp = _copy(stats, "rpg", opts, len(b.active), gold_total, len(b.active))
+    parts = _frame(b, h, cp, opts.lang, legend_on=False)
     # stone floor
     parts.append("".join(
         f'<rect x="{b.x(c)}" y="{b.y(r)}" width="{b.cell}" height="{b.cell}" rx="1" fill="{b.pal.empty}" stroke="#000" stroke-opacity=".35"/>'
         for c, r, _ in b.cells
     ))
     if not b.active:
-        return _empty(b, h, parts, "The dungeon is empty. Go on a quest (push commits)!")
+        return _empty(b, h, parts, cp)
     points, eaten = plan_path(set(b.level_of), (-2, 0))
     steps = points[-1][0] + 6
     step_time = max(0.04, min(0.11, 70 / steps))
@@ -267,8 +414,7 @@ def _treasure_hunt(stats: UserStats, opts: RenderOptions) -> str:
     parts.append(hero)
     css += _sprite_frames(b, points, steps, "walk")
     css += f".hero{{animation:walk {duration:.2f}s linear infinite both}}"
-    return svg_document(W, round(h), "".join(parts), style=css, title=f"Treasure hunt in @{stats.username}'s contributions",
-                        desc=f"A hero collects {b.total} contributions as gold")
+    return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
 # --------------------------------------------------------------------------- Space Defense (scifi_hud)
@@ -278,11 +424,11 @@ def _space_defense(stats: UserStats, opts: RenderOptions) -> str:
     b = _board(stats, "scifi_hud", opts, lead_cells=0.5)
     ship_y = b.y0 + b.grid_h + 14
     h = ship_y + b.step + 50
-    parts = _frame(b, h, opts.custom_title or "SPACE DEFENSE", f"{fmt_int(b.total)} contacts · {len(stats.calendar) // 7} weeks",
-                   f"{len(b.active)} targets down · best streak {stats.longest_streak_days}d · current {stats.streak_days}d")
+    cp = _copy(stats, "scifi_hud", opts, len(b.active), b.total, len(b.active))
+    parts = _frame(b, h, cp, opts.lang)
     if not b.active:
         parts.append(_cells(b))
-        return _empty(b, h, parts, "Sector clear. No contacts on radar.")
+        return _empty(b, h, parts, cp)
     cols = sorted({c for c, _ in b.active})
     per_col = 3  # beats spent per column: move + fire
     steps = len(cols) * per_col + 6
@@ -313,8 +459,7 @@ def _space_defense(stats: UserStats, opts: RenderOptions) -> str:
         f'<rect x="-2" y="{ship_y + s * 0.8:.1f}" width="4" height="{s * 0.45:.1f}" fill="#FB923C"/></g>'
         f'<line x1="{MARGIN}" y1="{ship_y + s + 6:.1f}" x2="{W - MARGIN}" y2="{ship_y + s + 6:.1f}" stroke="#38BDF8" stroke-opacity=".25" stroke-dasharray="2 6"/>'
     )
-    return svg_document(W, round(h), "".join(parts), style=css, title=f"Space defense over @{stats.username}'s contributions",
-                        desc=f"A fighter clears {len(b.active)} active days")
+    return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
 # --------------------------------------------------------------------------- Memory Duel (tcg_card)
@@ -323,10 +468,10 @@ def _space_defense(stats: UserStats, opts: RenderOptions) -> str:
 def _memory_duel(stats: UserStats, opts: RenderOptions) -> str:
     b = _board(stats, "tcg_card", opts, lead_cells=0)
     h = b.y0 + b.grid_h + 54
-    parts = _frame(b, h, opts.custom_title or "MEMORY DUEL", f"{fmt_int(b.total)} contributions · {len(stats.calendar) // 7} weeks",
-                   f"{len(b.active)} cards revealed · best streak {stats.longest_streak_days}d · current {stats.streak_days}d")
+    cp = _copy(stats, "tcg_card", opts, len(b.active), b.total, len(b.active))
+    parts = _frame(b, h, cp, opts.lang)
     if not b.cells:
-        return _empty(b, h, parts, "No cards in the deck yet.")
+        return _empty(b, h, parts, cp)
     waves = b.columns + 7
     duration = max(8.0, min(16.0, waves * 0.18))
     css = [FADE]
@@ -347,8 +492,7 @@ def _memory_duel(stats: UserStats, opts: RenderOptions) -> str:
         backs.append(f'<rect class="fx b{wave}" opacity="0" x="{x}" y="{y}" width="{b.cell}" height="{b.cell}" rx="2" '
                      f'fill="#4C1D95" stroke="#F59E0B" stroke-width="1"/>')
     parts.append("".join(faces) + "".join(backs))
-    return svg_document(W, round(h), "".join(parts), style="".join(css), title=f"Memory duel with @{stats.username}'s contributions",
-                        desc=f"Cards flip to reveal {b.total} contributions")
+    return svg_document(W, round(h), "".join(parts), style="".join(css), title=cp.svg_title, desc=cp.desc)
 
 
 # --------------------------------------------------------------------------- Dribble (football_manager)
@@ -361,11 +505,11 @@ def _dribble(stats: UserStats, opts: RenderOptions) -> str:
         f'<g fill="none" stroke="#fff" stroke-opacity=".08"><line x1="{W / 2}" y1="52" x2="{W / 2}" y2="{h - 40}"/>'
         f'<circle cx="{W / 2}" cy="{b.y0 + b.grid_h / 2:g}" r="{b.grid_h / 2 + 6:g}"/></g>'
     )
-    parts = _frame(b, h, opts.custom_title or "DRIBBLE", f"{fmt_int(b.total)} touches · {len(stats.calendar) // 7} weeks",
-                   f"{len(b.active)} active days · best streak {stats.longest_streak_days}d · current {stats.streak_days}d", extra_bg=lines)
+    cp = _copy(stats, "football_manager", opts, len(b.active), b.total, len(b.active))
+    parts = _frame(b, h, cp, opts.lang, extra_bg=lines)
     if not b.active:
         parts.append(_cells(b))
-        return _empty(b, h, parts, "Kick-off pending. Push some commits!")
+        return _empty(b, h, parts, cp)
     points, eaten = plan_path(set(b.level_of), (-2, 3))
     steps = points[-1][0] + 14
     step_time = max(0.04, min(0.1, 70 / steps))
@@ -383,15 +527,14 @@ def _dribble(stats: UserStats, opts: RenderOptions) -> str:
     goal_at = points[-1][0] / steps * 100
     parts.append(
         f'<text class="goal" opacity="0" x="{W / 2}" y="{b.y0 + b.grid_h / 2 + 12:g}" text-anchor="middle" font-family="{esc(b.pal.font)}" '
-        f'font-size="40" font-weight="900" fill="#EAB308" stroke="#0B1F14" stroke-width="2">GOAL!</text>'
+        f'font-size="40" font-weight="900" fill="#EAB308" stroke="#0B1F14" stroke-width="2">{esc(cp.goal)}</text>'
     )
     css += _sprite_frames(b, points, steps, "roll", half, half)
     css += (f".ball{{animation:roll {duration:.2f}s linear infinite both}}"
             ".spin{animation:spin .6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
             f".goal{{animation:goal {duration:.2f}s linear infinite both}}"
             f"@keyframes goal{{0%,{goal_at:.1f}%{{opacity:0}}{min(99, goal_at + 1):.1f}%,99%{{opacity:1}}100%{{opacity:0}}}}")
-    return svg_document(W, round(h), "".join(parts), style=css, title=f"Dribble through @{stats.username}'s contributions",
-                        desc=f"A ball dribbles through {len(b.active)} active days")
+    return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
 # --------------------------------------------------------------------------- Minesweeper (fluent)
@@ -404,10 +547,10 @@ def _minesweeper(stats: UserStats, opts: RenderOptions) -> str:
     b = _board(stats, "fluent", opts, lead_cells=0)
     h = b.y0 + b.grid_h + 54
     light = opts.mode == "light"
-    parts = _frame(b, h, opts.custom_title or "MINESWEEPER", f"{fmt_int(b.total)} contributions · {len(stats.calendar) // 7} weeks",
-                   f"{len(b.active)} active days · best streak {stats.longest_streak_days}d · current {stats.streak_days}d")
+    cp = _copy(stats, "fluent", opts, len(b.active), b.total, len(b.active))
+    parts = _frame(b, h, cp, opts.lang)
     if not b.cells:
-        return _empty(b, h, parts, "Nothing to sweep yet.")
+        return _empty(b, h, parts, cp)
     click = max(b.level_of, key=lambda k: (b.level_of[k], -k[0])) if b.level_of else (b.columns // 2, 3)
     dist = {(c, r): max(abs(c - click[0]), abs(r - click[1])) for c, r, _ in b.cells}
     far = max(dist.values()) or 1
@@ -445,8 +588,7 @@ def _minesweeper(stats: UserStats, opts: RenderOptions) -> str:
     )
     css += (FADE + f".ping{{transform-box:fill-box;transform-origin:center;animation:ping {duration:.2f}s ease-out infinite both}}"
             "@keyframes ping{0%,6%{opacity:0;transform:scale(.4)}7%{opacity:1;transform:scale(.4)}14%,100%{opacity:0;transform:scale(2.4)}}")
-    return svg_document(W, round(h), "".join(parts), style=css, title=f"Minesweeper over @{stats.username}'s contributions",
-                        desc=f"A click reveals {b.total} contributions")
+    return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
 # --------------------------------------------------------------------------- Breakout (material)
@@ -456,11 +598,11 @@ def _breakout(stats: UserStats, opts: RenderOptions) -> str:
     b = _board(stats, "material", opts, lead_cells=0)
     paddle_y = b.y0 + b.grid_h + 30
     h = paddle_y + 56
-    parts = _frame(b, h, opts.custom_title or "BREAKOUT", f"{fmt_int(b.total)} contributions · {len(stats.calendar) // 7} weeks",
-                   f"{len(b.active)} bricks · best streak {stats.longest_streak_days}d · current {stats.streak_days}d")
+    cp = _copy(stats, "material", opts, len(b.active), b.total, len(b.active))
+    parts = _frame(b, h, cp, opts.lang)
     if not b.active:
         parts.append(_cells(b))
-        return _empty(b, h, parts, "No bricks to break yet.")
+        return _empty(b, h, parts, cp)
     cols = sorted({c for c, _ in b.active})
     # Alternate direction so the ball zig-zags across the board instead of only going right.
     order = cols[::2] + cols[1::2][::-1]
@@ -492,8 +634,7 @@ def _breakout(stats: UserStats, opts: RenderOptions) -> str:
     )
     css += (f"@keyframes ball{{{''.join(ball_frames)}}}@keyframes pad{{{''.join(paddle_frames)}}}"
             f".ball{{animation:ball {duration:.2f}s linear infinite both}}.pad{{animation:pad {duration:.2f}s linear infinite both}}")
-    return svg_document(W, round(h), "".join(parts), style=css, title=f"Breakout over @{stats.username}'s contributions",
-                        desc=f"Paddle and ball clear {len(b.active)} active days")
+    return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
 # --------------------------------------------------------------------------- dispatch
@@ -509,8 +650,11 @@ GAMES = {
 }
 
 
-def game_name(theme_id: str) -> str:
-    return GAMES.get(theme_id, ("Snake", None))[0]
+def game_name(theme_id: str, lang: str = "en") -> str:
+    """Name of the theme's game; English unless a language is given (the studio label uses English)."""
+    if theme_id in GAMES:
+        return pick(TEXT, lang)[theme_id]["name"] if lang != "en" else GAMES[theme_id][0]
+    return hud(lang)["title"].title() if lang != "en" else "Snake"
 
 
 def render_game(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:

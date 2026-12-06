@@ -33,6 +33,7 @@ export interface CardOptions {
   snake: boolean;
   news: boolean;
   newsLimit: number;
+  lang: string;
   contacts: Contacts;
 }
 

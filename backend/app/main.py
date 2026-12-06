@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import github_service
 from .config import settings
+from .i18n import LANG_PATTERN, common
 from .geo_service import client_ip, visitor_label
 from .github_service import GitHubError, RateLimited, UserNotFound
 from .sample import sample_stats
@@ -88,28 +89,29 @@ async def themes() -> dict:
 async def _lookup(request: Request, user: str, chosen, opts) -> UserStats | Response:
     """Fetch a profile, or the themed error image to return instead."""
     username = user.strip().lstrip("@")
+    words = common(opts.lang)
+
+    def error(key: str, max_age: int | None) -> Response:
+        title, detail = words[key]
+        return _svg(chosen.render_error(title, detail.format(user=username), opts), max_age=max_age)
+
     if not github_service.is_valid_username(username):
-        return _svg(chosen.render_error("INVALID USERNAME", "Use a valid GitHub login, e.g. ?user=octocat", opts),
-                    max_age=settings.error_max_age)
+        return error("err_invalid", settings.error_max_age)
     if (
         not github_service.is_cached(username)
         and not _is_camo(request)
         and not lookup_limiter.allow(client_ip(request) or "unknown")
     ):
-        return _svg(chosen.render_error("SLOW DOWN", "Too many new profiles from your address, try again in a minute", opts),
-                    max_age=None)
+        return error("err_slow", None)
     try:
         return await github_service.get_user_stats(username)
     except UserNotFound:
-        return _svg(chosen.render_error("404 // USER NOT FOUND", f"@{username} does not exist on GitHub", opts),
-                    max_age=settings.error_max_age)
+        return error("err_404", settings.error_max_age)
     except RateLimited:
-        return _svg(chosen.render_error("RATE LIMITED", "GitHub API quota reached, the card will be back soon", opts),
-                    max_age=settings.error_max_age)
+        return error("err_rate", settings.error_max_age)
     except (GitHubError, Exception):  # noqa: BLE001 - never break a README image
         logging.getLogger(__name__).exception("lookup failed for %s", username)
-        return _svg(chosen.render_error("GITHUB UNAVAILABLE", "Could not reach GitHub right now, try again later", opts),
-                    max_age=settings.error_max_age)
+        return error("err_down", settings.error_max_age)
 
 
 @app.api_route("/api/card", methods=["GET", "HEAD"])
@@ -118,12 +120,13 @@ async def card(
     user: str = Query(..., max_length=39, description="GitHub username"),
     theme: str | None = Query(None),
     mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
     hide: str | None = Query(None, max_length=200),
     custom_title: str | None = Query(None, max_length=40),
     layout: str | None = Query(None, pattern="^(compact|full)$"),
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
-    opts = build_options(mode, hide, custom_title, layout)
+    opts = build_options(mode, hide, custom_title, layout, lang)
     stats = await _lookup(request, user, chosen, opts)
     if isinstance(stats, Response):
         return stats
@@ -137,11 +140,12 @@ async def snake(
     user: str = Query(..., max_length=39, description="GitHub username"),
     theme: str | None = Query(None),
     mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
     custom_title: str | None = Query(None, max_length=40),
 ) -> Response:
     """Contribution mini-game in the style of the chosen theme (snake, night drive, breakout...)."""
     chosen = get_theme(theme, settings.default_theme)
-    opts = build_options(mode, None, custom_title)
+    opts = build_options(mode, None, custom_title, None, lang)
     stats = await _lookup(request, user, chosen, opts)
     if isinstance(stats, Response):
         return stats
@@ -153,23 +157,25 @@ async def snake(
 async def demo_snake(
     theme: str | None = Query(None),
     mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
     custom_title: str | None = Query(None, max_length=40),
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
-    return _svg(render_game(sample_stats(), chosen.id, build_options(mode, None, custom_title)), max_age=3600)
+    return _svg(render_game(sample_stats(), chosen.id, build_options(mode, None, custom_title, None, lang)), max_age=3600)
 
 
 @app.api_route("/api/demo", methods=["GET", "HEAD"])
 async def demo(
     theme: str | None = Query(None),
     mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
     hide: str | None = Query(None, max_length=200),
     custom_title: str | None = Query(None, max_length=40),
     layout: str | None = Query(None, pattern="^(compact|full)$"),
 ) -> Response:
     """Card with a fixed sample profile: used by the studio gallery, never calls GitHub."""
     chosen = get_theme(theme, settings.default_theme)
-    return _svg(chosen.render(sample_stats(), build_options(mode, hide, custom_title, layout)), max_age=3600)
+    return _svg(chosen.render(sample_stats(), build_options(mode, hide, custom_title, layout, lang)), max_age=3600)
 
 
 @app.api_route("/api/badge", methods=["GET", "HEAD"])
@@ -178,24 +184,26 @@ async def badge(
     value: str | None = Query(None, max_length=60, description="Text shown on the badge (handle, e-mail, number...)"),
     theme: str | None = Query(None),
     mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
 ) -> Response:
     """Contact badge (LinkedIn, WhatsApp, e-mail...) in the style of the theme; the link goes around it in the README."""
     chosen = get_theme(theme, settings.default_theme)
-    opts = build_options(mode)
+    opts = build_options(mode, lang=lang)
     shown = " ".join((value or "").split())
-    return _svg(render_badge(kind, shown, chosen.id, opts.mode), max_age=86400)
+    return _svg(render_badge(kind, shown, chosen.id, opts.mode, opts.lang), max_age=86400)
 
 
 @app.api_route("/api/news", methods=["GET", "HEAD"])
 async def news(
     theme: str | None = Query(None),
     mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
     limit: int = Query(5, ge=1, le=10),
     custom_title: str | None = Query(None, max_length=40),
 ) -> Response:
     """Top AI headlines from brunokobi.tech/news in the style of the theme (no GitHub user needed)."""
     chosen = get_theme(theme, settings.default_theme)
-    opts = build_options(mode, None, custom_title)
+    opts = build_options(mode, None, custom_title, None, lang)
     try:
         feed = await get_news()
     except NewsUnavailable:
@@ -207,11 +215,12 @@ async def news(
 async def demo_news(
     theme: str | None = Query(None),
     mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
     limit: int = Query(5, ge=1, le=10),
     custom_title: str | None = Query(None, max_length=40),
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
-    return _svg(render_news(sample_news(), chosen.id, build_options(mode, None, custom_title), limit), max_age=3600)
+    return _svg(render_news(sample_news(), chosen.id, build_options(mode, None, custom_title, None, lang), limit), max_age=3600)
 
 
 @app.api_route("/api/visitor.svg", methods=["GET", "HEAD"])
@@ -219,17 +228,20 @@ async def visitor(
     request: Request,
     theme: str | None = Query(None),
     mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
 ) -> Response:
     """Approximate location of whoever loads this image. Works on web pages, not inside a GitHub
     README: GitHub's camo proxy fetches images from its own servers, so the IP would be GitHub's."""
     chosen = get_theme(theme, settings.default_theme)
-    opts = build_options(mode)
+    opts = build_options(mode, lang=lang)
     if _is_camo(request):
-        label = "INDISPONÍVEL NO GITHUB"
+        label = common(opts.lang)["visitor_camo"]
     elif not visitor_limiter.allow(client_ip(request) or "unknown"):
-        label = "LOCAL DESCONHECIDO"
+        label = "@unknown"
     else:
         label = await visitor_label(request)
+    if label.startswith("@"):
+        label = common(opts.lang)["visitor_" + label[1:]]
     return _svg(chosen.render_visitor(label, opts), max_age=None)
 
 

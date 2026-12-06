@@ -1,5 +1,7 @@
+import unicodedata
 from datetime import date, timedelta
 
+from ..i18n import fit, is_wide, pick, text_units, weekday_name
 from ..models import UserStats
 from .base import (
     SANS, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, polar, segments, star_points,
@@ -38,7 +40,153 @@ DEFS = (
     + "</mask></defs>"
 )
 
-WEEKDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+TEXT = {
+    "en": {
+        "title": "GitHub stats of @{user}",
+        "desc": "{name}: {commits} commits, {stars} stars",
+        "desc_top": ", top {n} repositories",
+        "wanted": "WANTED LEVEL", "no_signal": "NO SIGNAL", "gps": "GPS // {n} DAYS",
+        "bank": "BANK BALANCE", "profile": "NEON CITY PROFILE",
+        "commits": "COMMITS", "prs": "PULL REQS", "issues": "ISSUES", "stars": "STARS", "followers": "FOLLOWERS",
+        "streak": "STREAK", "repos": "REPOS", "forks": "FORKS", "years_town": "YEARS IN TOWN",
+        "crew": "CREW", "in_town": "IN TOWN",
+        "n_days": "{n} DAYS", "d_short": "{n}D", "y_short": "{n}Y",
+        "clean": "Clean record · stats hidden",
+        "arsenal": "WEAPON WHEEL // STACK", "arsenal_empty": "Empty arsenal", "no_langs": "No languages detected",
+        "mission": "MISSION 0{n}",
+        "most_wanted": "MOST WANTED", "top_missions": "// TOP {n} MISSIONS", "bounty": "BOUNTY = ★ STARS + ⑂ FORKS",
+        "no_missions": "NO ACTIVE MISSIONS",
+        "quiet": "The city is quiet. Publish a repository to get on the board.",
+        "col_rank": "RANK", "col_target": "TARGET", "col_turf": "TURF", "col_heat": "HEAT",
+        "locked": "??? · LOCKED MISSION",
+        "heat_map": "HEAT MAP // 12 WEEKS", "patrol": "PATROL // WEEKDAYS",
+        "rap": "RAP SHEET", "best_streak": "BEST STREAK", "crimes": "CRIMES / 1Y", "fav_day": "FAVORITE DAY",
+        "active_days": "ACTIVE DAYS",
+        "visitor": "RADAR ON // VISITOR FROM: ",
+    },
+    "pt": {
+        "title": "Estatísticas do GitHub de @{user}",
+        "desc": "{name}: {commits} commits, {stars} estrelas",
+        "desc_top": ", top {n} repositórios",
+        "wanted": "NÍVEL DE PROCURADO", "no_signal": "SEM SINAL", "gps": "GPS // {n} DIAS",
+        "bank": "SALDO BANCÁRIO", "profile": "PERFIL NEON CITY",
+        "commits": "COMMITS", "prs": "PULL REQS", "issues": "ISSUES", "stars": "ESTRELAS", "followers": "SEGUIDORES",
+        "streak": "SEQUÊNCIA", "repos": "REPOS", "forks": "FORKS", "years_town": "ANOS NA CIDADE",
+        "crew": "GANGUE", "in_town": "NA CIDADE",
+        "n_days": "{n} DIAS", "d_short": "{n}D", "y_short": "{n}A",
+        "clean": "Ficha limpa · stats ocultos",
+        "arsenal": "ARSENAL // LINGUAGENS", "arsenal_empty": "Arsenal vazio", "no_langs": "Nenhuma linguagem detectada",
+        "mission": "MISSÃO 0{n}",
+        "most_wanted": "MAIS PROCURADOS", "top_missions": "// TOP {n} MISSÕES", "bounty": "RECOMPENSA = ★ ESTRELAS + ⑂ FORKS",
+        "no_missions": "NENHUMA MISSÃO ATIVA",
+        "quiet": "A cidade está tranquila. Publique um repositório para entrar no quadro.",
+        "col_rank": "POS.", "col_target": "ALVO", "col_turf": "ÁREA", "col_heat": "CALOR",
+        "locked": "??? · MISSÃO BLOQUEADA",
+        "heat_map": "MAPA DE CALOR // 12 SEM.", "patrol": "PATRULHA // SEMANA",
+        "rap": "FICHA CRIMINAL", "best_streak": "MELHOR SEQ.", "crimes": "CRIMES / 1A", "fav_day": "DIA FAVORITO",
+        "active_days": "DIAS ATIVOS",
+        "visitor": "RADAR ATIVO // VISITANTE DE: ",
+    },
+    "de": {
+        "title": "GitHub-Statistiken von @{user}",
+        "desc": "{name}: {commits} Commits, {stars} Sterne",
+        "desc_top": ", Top {n} Repositories",
+        "wanted": "FAHNDUNGSLEVEL", "no_signal": "KEIN SIGNAL", "gps": "GPS // {n} TAGE",
+        "bank": "KONTOSTAND", "profile": "NEON-CITY-PROFIL",
+        "commits": "COMMITS", "prs": "PULL REQS", "issues": "ISSUES", "stars": "STERNE", "followers": "FOLLOWER",
+        "streak": "SERIE", "repos": "REPOS", "forks": "FORKS", "years_town": "JAHRE IM REVIER",
+        "crew": "CREW", "in_town": "IM REVIER",
+        "n_days": "{n} TAGE", "d_short": "{n}T", "y_short": "{n}J",
+        "clean": "Weiße Weste · Stats verborgen",
+        "arsenal": "WAFFENRAD // STACK", "arsenal_empty": "Leeres Arsenal", "no_langs": "Keine Sprachen erkannt",
+        "mission": "MISSION 0{n}",
+        "most_wanted": "MEISTGESUCHT", "top_missions": "// TOP {n} MISSIONEN", "bounty": "KOPFGELD = ★ STERNE + ⑂ FORKS",
+        "no_missions": "KEINE AKTIVEN MISSIONEN",
+        "quiet": "Die Stadt ist ruhig. Veröffentliche ein Repository, um auf die Tafel zu kommen.",
+        "col_rank": "RANG", "col_target": "ZIEL", "col_turf": "REVIER", "col_heat": "HITZE",
+        "locked": "??? · GESPERRTE MISSION",
+        "heat_map": "HEATMAP // 12 WOCHEN", "patrol": "STREIFE // WOCHENTAGE",
+        "rap": "VORSTRAFENREGISTER", "best_streak": "BESTE SERIE", "crimes": "DELIKTE / 1J", "fav_day": "LIEBLINGSTAG",
+        "active_days": "AKTIVE TAGE",
+        "visitor": "RADAR AN // BESUCHER AUS: ",
+    },
+    "hi": {
+        "title": "@{user} के GitHub आँकड़े",
+        "desc": "{name}: {commits} कमिट, {stars} स्टार",
+        "desc_top": ", शीर्ष {n} रिपॉज़िटरी",
+        "wanted": "वांटेड लेवल", "no_signal": "सिग्नल नहीं", "gps": "GPS // {n} दिन",
+        "bank": "बैंक बैलेंस", "profile": "नियॉन सिटी प्रोफ़ाइल",
+        "commits": "कमिट", "prs": "पुल रिक्वेस्ट", "issues": "इश्यू", "stars": "स्टार", "followers": "फ़ॉलोअर",
+        "streak": "स्ट्रीक", "repos": "रिपो", "forks": "फ़ोर्क", "years_town": "शहर में साल",
+        "crew": "गैंग", "in_town": "शहर में",
+        "n_days": "{n} दिन", "d_short": "{n} दिन", "y_short": "{n} वर्ष",
+        "clean": "साफ़ रिकॉर्ड · आँकड़े छिपे",
+        "arsenal": "हथियार चक्र // स्टैक", "arsenal_empty": "शस्त्रागार ख़ाली", "no_langs": "कोई भाषा नहीं मिली",
+        "mission": "मिशन 0{n}",
+        "most_wanted": "मोस्ट वांटेड", "top_missions": "// शीर्ष {n} मिशन", "bounty": "इनाम = ★ स्टार + ⑂ फ़ोर्क",
+        "no_missions": "कोई सक्रिय मिशन नहीं",
+        "quiet": "शहर शांत है। बोर्ड पर आने के लिए एक रिपॉज़िटरी प्रकाशित करें।",
+        "col_rank": "रैंक", "col_target": "निशाना", "col_turf": "इलाका", "col_heat": "हीट",
+        "locked": "??? · लॉक मिशन",
+        "heat_map": "हीट मैप // 12 सप्ताह", "patrol": "गश्त // सप्ताह के दिन",
+        "rap": "आपराधिक रिकॉर्ड", "best_streak": "सबसे लंबी स्ट्रीक", "crimes": "अपराध / 1 वर्ष", "fav_day": "पसंदीदा दिन",
+        "active_days": "सक्रिय दिन",
+        "visitor": "रडार चालू // आगंतुक: ",
+    },
+    "zh": {
+        "title": "@{user} 的 GitHub 统计",
+        "desc": "{name}：{commits} 次提交，{stars} 个星标",
+        "desc_top": "，前 {n} 个仓库",
+        "wanted": "通缉等级", "no_signal": "无信号", "gps": "GPS // {n} 天",
+        "bank": "银行余额", "profile": "霓虹城档案",
+        "commits": "提交", "prs": "拉取请求", "issues": "议题", "stars": "星标", "followers": "关注者",
+        "streak": "连续天数", "repos": "仓库", "forks": "复刻", "years_town": "在城年数",
+        "crew": "帮派", "in_town": "在城",
+        "n_days": "{n} 天", "d_short": "{n}天", "y_short": "{n}年",
+        "clean": "案底清白 · 数据已隐藏",
+        "arsenal": "武器轮盘 // 技术栈", "arsenal_empty": "军火库空空如也", "no_langs": "未检测到语言",
+        "mission": "任务 0{n}",
+        "most_wanted": "头号通缉", "top_missions": "// 前 {n} 项任务", "bounty": "赏金 = ★ 星标 + ⑂ 复刻",
+        "no_missions": "暂无进行中的任务",
+        "quiet": "城市一片平静。发布一个仓库即可登上榜单。",
+        "col_rank": "排名", "col_target": "目标", "col_turf": "地盘", "col_heat": "热度",
+        "locked": "??? · 未解锁任务",
+        "heat_map": "热力图 // 12 周", "patrol": "巡逻 // 星期",
+        "rap": "犯罪记录", "best_streak": "最长连续", "crimes": "年度罪行", "fav_day": "最爱星期",
+        "active_days": "活跃天数",
+        "visitor": "雷达开启 // 访客来自: ",
+    },
+    "ja": {
+        "title": "@{user} の GitHub 統計",
+        "desc": "{name}: {commits} コミット、{stars} スター",
+        "desc_top": "、上位 {n} リポジトリ",
+        "wanted": "手配レベル", "no_signal": "信号なし", "gps": "GPS // {n} 日間",
+        "bank": "口座残高", "profile": "ネオンシティ・プロフィール",
+        "commits": "コミット", "prs": "プルリク", "issues": "Issue", "stars": "スター", "followers": "フォロワー",
+        "streak": "連続記録", "repos": "リポジトリ", "forks": "フォーク", "years_town": "在住年数",
+        "crew": "クルー", "in_town": "在住",
+        "n_days": "{n} 日", "d_short": "{n}日", "y_short": "{n}年",
+        "clean": "前科なし · 統計は非表示",
+        "arsenal": "武器ホイール // スタック", "arsenal_empty": "武器庫は空", "no_langs": "言語が検出されません",
+        "mission": "ミッション 0{n}",
+        "most_wanted": "指名手配", "top_missions": "// トップ {n} ミッション", "bounty": "賞金 = ★ スター + ⑂ フォーク",
+        "no_missions": "進行中のミッションなし",
+        "quiet": "街は静かだ。リポジトリを公開してボードに載ろう。",
+        "col_rank": "順位", "col_target": "標的", "col_turf": "縄張り", "col_heat": "ヒート",
+        "locked": "??? · ロック中のミッション",
+        "heat_map": "ヒートマップ // 12週", "patrol": "パトロール // 曜日",
+        "rap": "前科記録", "best_streak": "最長連続", "crimes": "年間犯行", "fav_day": "好きな曜日",
+        "active_days": "活動日数",
+        "visitor": "レーダー稼働 // 訪問者: ",
+    },
+}
+
+# letter-spacing breaks Devanagari conjuncts and looks wrong in CJK
+NO_TRACKING = ("hi", "zh", "ja")
+
+
+def _ls(lang: str, value: float) -> str:
+    return "" if lang in NO_TRACKING else f' letter-spacing="{value}"'
 
 FULL_HEIGHT = 880
 FULL_STYLE = (
@@ -79,6 +227,31 @@ def _backdrop(width: int, height: int, mask: str = "sunmask") -> str:
     )
 
 
+def _display_w(text: str, size: float) -> float:
+    """Width estimate in the black italic DISPLAY font: Latin ~0.74em; glyphs the font lacks fall back to a
+    lighter system face (CJK ~1em, Devanagari ~0.5em); combining marks take no room."""
+    total = 0.0
+    for ch in text:
+        if unicodedata.category(ch) == "Mn":
+            continue
+        total += size if is_wide(ch) else size * (0.74 if ch.isascii() else 0.52)
+    return total
+
+
+def _fit_w(text: str, size: float, max_px: float) -> str:
+    """Cut `text` (with an ellipsis) so its _display_w at `size` fits in max_px."""
+    text = " ".join(text.split())
+    if _display_w(text, size) <= max_px:
+        return text
+    while text and _display_w(text + "…", size) > max_px:
+        text = text[:-1]
+    return text.rstrip() + "…"
+
+
+def _desc(tx: dict, stats: UserStats) -> str:
+    return tx["desc"].format(name=stats.display_name, commits=stats.total_commits, stars=stats.total_stars)
+
+
 class NeonSunsetTheme(Theme):
     id = "neon_sunset"
     name = "Neon Sunset HUD"
@@ -93,9 +266,10 @@ class NeonSunsetTheme(Theme):
 
     # -------------------------------------------------------------------- pieces
 
-    def _wanted(self, stats: UserStats) -> str:
+    def _wanted(self, stats: UserStats, tx: dict, lang: str) -> str:
         level = wanted_level(stats)
-        out = ['<text x="760" y="34" text-anchor="end" class="s dim" font-size="11" font-weight="700" letter-spacing="3">WANTED LEVEL</text>']
+        out = [f'<text x="760" y="34" text-anchor="end" class="s dim" font-size="11" font-weight="700"{_ls(lang, 3)}>'
+               f'{esc(fit(tx["wanted"], 24))}</text>']
         for i in range(5):
             cx = 760 - 13 - (4 - i) * 30
             points = star_points(cx, 60, 13, 5.6)
@@ -108,7 +282,7 @@ class NeonSunsetTheme(Theme):
                 out.append(f'<polygon points="{points}" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.5"/>')
         return "".join(out)
 
-    def _radar(self, stats: UserStats) -> str:
+    def _radar(self, stats: UserStats, tx: dict, lang: str) -> str:
         cx, cy, r = 120, 228, 82
         out = [
             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#06121A" fill-opacity=".88" stroke="{CYAN}" stroke-width="2"/>',
@@ -131,15 +305,16 @@ class NeonSunsetTheme(Theme):
                     f'r="{2 + 2.5 * level:.1f}" fill="{PINK}"/>'
                 )
         else:
-            out.append(f'<text x="{cx}" y="{cy + 30}" text-anchor="middle" class="s dim" font-size="10">NO SIGNAL</text>')
+            out.append(f'<text x="{cx}" y="{cy + 30}" text-anchor="middle" class="s dim" font-size="10">{esc(tx["no_signal"])}</text>')
         out.append(f'<polygon points="{cx},{cy - 8} {cx + 6},{cy + 6} {cx},{cy + 3} {cx - 6},{cy + 6}" fill="#FFFFFF"/>')
         out.append(
-            f'<text x="{cx}" y="{cy + r + 20}" text-anchor="middle" class="s c" font-size="10" font-weight="700" '
-            f'letter-spacing="2">GPS // {len(activity) or 0} DAYS</text>'
+            f'<text x="{cx}" y="{cy + r + 20}" text-anchor="middle" class="s c" font-size="10" font-weight="700"'
+            f'{_ls(lang, 2)}>{esc(fit(tx["gps"].format(n=len(activity) or 0), 22))}</text>'
         )
         return "".join(out)
 
-    def _bank(self, stats: UserStats, opts: RenderOptions) -> str:
+    def _bank(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
+        lang = opts.lang
         x, y, w = 228, 112, 290
         balance = (stats.total_commits * 250 + stats.total_prs * 500 + stats.total_stars * 1000
                    + stats.followers * 300 + stats.total_code_bytes // 100)
@@ -147,51 +322,51 @@ class NeonSunsetTheme(Theme):
         size = 30 if len(cash) <= 12 else 24 if len(cash) <= 15 else 19
         out = [
             f'<rect x="{x}" y="{y}" width="{w}" height="226" {PANEL}/>',
-            f'<text x="{x + 18}" y="{y + 26}" class="s c" font-size="10" font-weight="700" letter-spacing="2">BANK BALANCE</text>',
+            f'<text x="{x + 18}" y="{y + 26}" class="s c" font-size="10" font-weight="700"{_ls(lang, 2)}>{esc(fit(tx["bank"], 28))}</text>',
             f'<text x="{x + 18}" y="{y + 62}" class="d" font-size="{size}" fill="{CASH}" filter="url(#glow)">{esc(cash)}</text>',
         ]
         items = [
-            ("commits", "COMMITS", fmt_int(stats.total_commits)),
-            ("prs", "PULL REQS", fmt_int(stats.total_prs)),
-            ("issues", "ISSUES", fmt_int(stats.total_issues)),
-            ("stars", "STARS", fmt_int(stats.total_stars)),
-            ("followers", "FOLLOWERS", fmt_int(stats.followers)),
-            ("streak", "STREAK", f"{stats.streak_days} DAYS"),
-            ("repos", "REPOS", fmt_int(stats.public_repos)),
-            ("forks", "FORKS", fmt_int(stats.total_forks)),
-            ("age", "YEARS IN TOWN", str(stats.account_age_years)),
+            ("commits", tx["commits"], fmt_int(stats.total_commits)),
+            ("prs", tx["prs"], fmt_int(stats.total_prs)),
+            ("issues", tx["issues"], fmt_int(stats.total_issues)),
+            ("stars", tx["stars"], fmt_int(stats.total_stars)),
+            ("followers", tx["followers"], fmt_int(stats.followers)),
+            ("streak", tx["streak"], tx["n_days"].format(n=stats.streak_days)),
+            ("repos", tx["repos"], fmt_int(stats.public_repos)),
+            ("forks", tx["forks"], fmt_int(stats.total_forks)),
+            ("age", tx["years_town"], str(stats.account_age_years)),
         ]
         items = [i for i in items if opts.show(i[0])][:6]
         for idx, (_, label, value) in enumerate(items):
             col, row = idx % 2, idx // 2
             ix, iy = x + 18 + col * 140, y + 100 + row * 44
             out.append(
-                f'<text x="{ix}" y="{iy}" class="s dim" font-size="10" font-weight="700" letter-spacing="1.5">{label}</text>'
+                f'<text x="{ix}" y="{iy}" class="s dim" font-size="10" font-weight="700"{_ls(lang, 1.5)}>{esc(fit(label, 16))}</text>'
                 f'<text x="{ix}" y="{iy + 22}" class="d w" font-size="18">{esc(value)}</text>'
             )
         return "".join(out)
 
-    def _arsenal(self, stats: UserStats) -> str:
+    def _arsenal(self, stats: UserStats, tx: dict, lang: str) -> str:
         x, y, w = 532, 112, 238
         out = [
             f'<rect x="{x}" y="{y}" width="{w}" height="226" {PANEL}/>',
-            f'<text x="{x + 16}" y="{y + 26}" class="s c" font-size="10" font-weight="700" letter-spacing="2">WEAPON WHEEL // STACK</text>',
+            f'<text x="{x + 16}" y="{y + 26}" class="s c" font-size="10" font-weight="700"{_ls(lang, 2)}>{esc(fit(tx["arsenal"], 25))}</text>',
         ]
         if not stats.languages:
-            out.append(f'<text x="{x + 16}" y="{y + 60}" class="s dim" font-size="12">Arsenal vazio</text>')
+            out.append(f'<text x="{x + 16}" y="{y + 60}" class="s dim" font-size="12">{esc(fit(tx["arsenal_empty"], 32))}</text>')
         bullets, bw, gap = 12, 6, 3.4
-        for i, lang in enumerate(stats.languages[:5]):
+        for i, item in enumerate(stats.languages[:5]):
             ry = y + 50 + i * 36
-            filled = segments(lang.percentage, bullets)
+            filled = segments(item.percentage, bullets)
             out.append(
                 f'<rect x="{x + 16}" y="{ry - 4}" width="24" height="24" rx="5" fill="#000" fill-opacity=".35" '
-                f'stroke="{esc(lang.color)}" stroke-width="2"/>'
+                f'stroke="{esc(item.color)}" stroke-width="2"/>'
                 f'<text x="{x + 28}" y="{ry + 13}" text-anchor="middle" class="d w" font-size="12">{i + 1}</text>'
-                f'<text x="{x + 50}" y="{ry + 6}" class="s w" font-size="12" font-weight="700">{esc(truncate(lang.name, 16))}</text>'
-                f'<text x="{x + w - 14}" y="{ry + 6}" text-anchor="end" class="s c" font-size="11" font-weight="700">{lang.percentage:.1f}%</text>'
+                f'<text x="{x + 50}" y="{ry + 6}" class="s w" font-size="12" font-weight="700">{esc(truncate(item.name, 16))}</text>'
+                f'<text x="{x + w - 14}" y="{ry + 6}" text-anchor="end" class="s c" font-size="11" font-weight="700">{item.percentage:.1f}%</text>'
             )
             for b in range(bullets):
-                fill = esc(lang.color) if b < filled else "#FFFFFF"
+                fill = esc(item.color) if b < filled else "#FFFFFF"
                 opacity = "1" if b < filled else ".15"
                 out.append(
                     f'<rect x="{x + 50 + b * (bw + gap):.1f}" y="{ry + 11}" width="{bw}" height="9" rx="2" '
@@ -199,18 +374,18 @@ class NeonSunsetTheme(Theme):
                 )
         return "".join(out)
 
-    def _missions(self, stats: UserStats) -> str:
+    def _missions(self, stats: UserStats, tx: dict, lang: str) -> str:
         out = []
         for i, repo in enumerate(stats.top_repos[:3]):
             x, y, w = 30 + i * 250, 356, 240
-            lang = f" · {truncate(repo.primary_language, 12)}" if repo.primary_language else ""
+            turf = f" · {truncate(repo.primary_language, 12)}" if repo.primary_language else ""
             out.append(
                 f'<rect x="{x}" y="{y}" width="{w}" height="62" {PANEL}/>'
                 f'<rect x="{x}" y="{y + 12}" width="4" height="38" rx="2" fill="{PINK}"/>'
-                f'<text x="{x + 16}" y="{y + 20}" class="s c" font-size="9" font-weight="700" letter-spacing="2">MISSION 0{i + 1}</text>'
+                f'<text x="{x + 16}" y="{y + 20}" class="s c" font-size="9" font-weight="700"{_ls(lang, 2)}>{esc(tx["mission"].format(n=i + 1))}</text>'
                 f'<text x="{x + 16}" y="{y + 39}" class="d w" font-size="14">{esc(truncate(repo.name, 22))}</text>'
                 f'<text x="{x + 16}" y="{y + 54}" class="s dim" font-size="10">'
-                f'★ {esc(fmt_compact(repo.stars))}   ⑂ {esc(fmt_compact(repo.forks))}{esc(lang)}</text>'
+                f'★ {esc(fmt_compact(repo.stars))}   ⑂ {esc(fmt_compact(repo.forks))}{esc(turf)}</text>'
             )
         return "".join(out)
 
@@ -222,6 +397,7 @@ class NeonSunsetTheme(Theme):
         return self._render_compact(stats, opts)
 
     def _render_compact(self, stats: UserStats, opts: RenderOptions) -> str:
+        tx, lang = pick(TEXT, opts.lang), opts.lang
         w, h = self.width, self.height
         parts = [DEFS, _backdrop(w, h)]
 
@@ -233,26 +409,27 @@ class NeonSunsetTheme(Theme):
                 f'<circle cx="68" cy="58" r="31" fill="none" stroke="{CYAN}" stroke-width="3" filter="url(#glow)"/>'
             )
             name_x = 114
-        tag = (opts.custom_title or "NEON CITY PROFILE").upper()
+        tag = (opts.custom_title or tx["profile"]).upper()
         handle = " · ".join(p for p in (f"@{stats.username}", stats.location) if p)
         parts.append(
-            f'<text x="{name_x}" y="36" class="s p" font-size="10" font-weight="700" letter-spacing="3">{esc(truncate(tag, 30))}</text>'
-            f'<text x="{name_x}" y="66" class="d w" font-size="26" filter="url(#glow)">{esc(truncate(stats.display_name, 24))}</text>'
-            f'<text x="{name_x}" y="86" class="s c" font-size="12" font-weight="600">{esc(truncate(handle, 50))}</text>'
+            f'<text x="{name_x}" y="36" class="s p" font-size="10" font-weight="700"{_ls(opts.lang, 3)}>{esc(fit(tag, 30))}</text>'
+            f'<text x="{name_x}" y="66" class="d w" font-size="26" filter="url(#glow)">{esc(fit(stats.display_name, 24))}</text>'
+            f'<text x="{name_x}" y="86" class="s c" font-size="12" font-weight="600">{esc(fit(handle, 50))}</text>'
         )
-        parts.append(self._wanted(stats))
-        parts.append(self._radar(stats))
-        parts.append(self._bank(stats, opts))
+        parts.append(self._wanted(stats, tx, lang))
+        parts.append(self._radar(stats, tx, lang))
+        parts.append(self._bank(stats, opts, tx))
         if opts.show("languages"):
-            parts.append(self._arsenal(stats))
+            parts.append(self._arsenal(stats, tx, lang))
         if opts.show("top_repos"):
-            parts.append(self._missions(stats))
-        return svg_document(w, h, "".join(parts), style=STYLE, title=f"GitHub stats of @{stats.username}",
-                            desc=f"{stats.display_name}: {stats.total_commits} commits, {stats.total_stars} stars")
+            parts.append(self._missions(stats, tx, lang))
+        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
+                            desc=_desc(tx, stats))
 
     # -------------------------------------------------------------------- full
 
-    def _bank_full(self, stats: UserStats, opts: RenderOptions, y: float, h: float) -> str:
+    def _bank_full(self, stats: UserStats, opts: RenderOptions, y: float, h: float, tx: dict) -> str:
+        lang = opts.lang
         x, w = 228, 290
         balance = (stats.total_commits * 250 + stats.total_prs * 500 + stats.total_stars * 1000
                    + stats.followers * 300 + stats.total_code_bytes // 100)
@@ -260,54 +437,54 @@ class NeonSunsetTheme(Theme):
         size = 30 if len(cash) <= 12 else 24 if len(cash) <= 15 else 19
         out = [
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {PANEL}/>',
-            f'<text x="{x + 18}" y="{y + 26}" class="s c" font-size="10" font-weight="700" letter-spacing="2">BANK BALANCE</text>',
+            f'<text x="{x + 18}" y="{y + 26}" class="s c" font-size="10" font-weight="700"{_ls(lang, 2)}>{esc(fit(tx["bank"], 28))}</text>',
             f'<text x="{x + 18}" y="{y + 62}" class="d" font-size="{size}" fill="{CASH}" filter="url(#glow)">{esc(cash)}</text>',
         ]
         items = [
-            ("commits", "COMMITS", fmt_compact(stats.total_commits)),
-            ("prs", "PULL REQS", fmt_compact(stats.total_prs)),
-            ("issues", "ISSUES", fmt_compact(stats.total_issues)),
-            ("stars", "STARS", fmt_compact(stats.total_stars)),
-            ("forks", "FORKS", fmt_compact(stats.total_forks)),
-            ("repos", "REPOS", fmt_compact(stats.public_repos)),
-            ("followers", "CREW", fmt_compact(stats.followers)),
-            ("streak", "STREAK", f"{stats.streak_days}D"),
-            ("age", "IN TOWN", f"{stats.account_age_years}Y"),
+            ("commits", tx["commits"], fmt_compact(stats.total_commits)),
+            ("prs", tx["prs"], fmt_compact(stats.total_prs)),
+            ("issues", tx["issues"], fmt_compact(stats.total_issues)),
+            ("stars", tx["stars"], fmt_compact(stats.total_stars)),
+            ("forks", tx["forks"], fmt_compact(stats.total_forks)),
+            ("repos", tx["repos"], fmt_compact(stats.public_repos)),
+            ("followers", tx["crew"], fmt_compact(stats.followers)),
+            ("streak", tx["streak"], tx["d_short"].format(n=stats.streak_days)),
+            ("age", tx["in_town"], tx["y_short"].format(n=stats.account_age_years)),
         ]
         items = [i for i in items if opts.show(i[0])]
         if not items:
-            out.append(f'<text x="{x + 18}" y="{y + 110}" class="s dim" font-size="12">Ficha limpa · stats ocultos</text>')
+            out.append(f'<text x="{x + 18}" y="{y + 110}" class="s dim" font-size="12">{esc(fit(tx["clean"], 38))}</text>')
         for idx, (_, label, value) in enumerate(items):
             col, row = idx % 3, idx // 3
             ix, iy = x + 18 + col * 92, y + 100 + row * 44
             out.append(
-                f'<text x="{ix}" y="{iy}" class="s dim" font-size="10" font-weight="700" letter-spacing="1.5">{label}</text>'
+                f'<text x="{ix}" y="{iy}" class="s dim" font-size="10" font-weight="700"{_ls(lang, 1.5)}>{esc(fit(label, 11))}</text>'
                 f'<text x="{ix}" y="{iy + 22}" class="d w" font-size="18">{esc(value)}</text>'
             )
         return "".join(out)
 
-    def _arsenal_full(self, stats: UserStats, y: float, h: float) -> str:
+    def _arsenal_full(self, stats: UserStats, y: float, h: float, tx: dict, lang: str) -> str:
         x, w = 532, 238
         out = [
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {PANEL}/>',
-            f'<text x="{x + 16}" y="{y + 26}" class="s c" font-size="10" font-weight="700" letter-spacing="2">WEAPON WHEEL // STACK</text>',
+            f'<text x="{x + 16}" y="{y + 26}" class="s c" font-size="10" font-weight="700"{_ls(lang, 2)}>{esc(fit(tx["arsenal"], 25))}</text>',
         ]
         if not stats.languages:
-            out.append(f'<text x="{x + 16}" y="{y + 60}" class="s dim" font-size="12">Arsenal vazio</text>'
-                       f'<text x="{x + 16}" y="{y + 80}" class="s dim" font-size="11">Nenhuma linguagem detectada</text>')
+            out.append(f'<text x="{x + 16}" y="{y + 60}" class="s dim" font-size="12">{esc(fit(tx["arsenal_empty"], 32))}</text>'
+                       f'<text x="{x + 16}" y="{y + 80}" class="s dim" font-size="11">{esc(fit(tx["no_langs"], 34))}</text>')
         bullets, bw, gap = 14, 7, 4.1
-        for i, lang in enumerate(stats.languages[:5]):
+        for i, item in enumerate(stats.languages[:5]):
             ry = y + 50 + i * 37
-            filled = segments(lang.percentage, bullets)
+            filled = segments(item.percentage, bullets)
             out.append(
                 f'<rect x="{x + 16}" y="{ry - 4}" width="24" height="24" rx="5" fill="#000" fill-opacity=".35" '
-                f'stroke="{esc(lang.color)}" stroke-width="2"/>'
+                f'stroke="{esc(item.color)}" stroke-width="2"/>'
                 f'<text x="{x + 28}" y="{ry + 13}" text-anchor="middle" class="d w" font-size="12">{i + 1}</text>'
-                f'<text x="{x + 50}" y="{ry + 6}" class="s w" font-size="12" font-weight="700">{esc(truncate(lang.name, 16))}</text>'
-                f'<text x="{x + w - 14}" y="{ry + 6}" text-anchor="end" class="s c" font-size="11" font-weight="700">{lang.percentage:.1f}%</text>'
+                f'<text x="{x + 50}" y="{ry + 6}" class="s w" font-size="12" font-weight="700">{esc(truncate(item.name, 16))}</text>'
+                f'<text x="{x + w - 14}" y="{ry + 6}" text-anchor="end" class="s c" font-size="11" font-weight="700">{item.percentage:.1f}%</text>'
             )
             for b in range(bullets):
-                fill = esc(lang.color) if b < filled else "#FFFFFF"
+                fill = esc(item.color) if b < filled else "#FFFFFF"
                 opacity = "1" if b < filled else ".15"
                 out.append(
                     f'<rect x="{x + 50 + b * (bw + gap):.1f}" y="{ry + 11}" width="{bw}" height="9" rx="2" '
@@ -315,30 +492,33 @@ class NeonSunsetTheme(Theme):
                 )
         return "".join(out)
 
-    def _board(self, stats: UserStats, y: float, h: float) -> str:
+    def _board(self, stats: UserStats, y: float, h: float, tx: dict, lang: str) -> str:
         x, w = 30, 740
         repos = stats.top_repos[:10]
+        heading = fit(tx["most_wanted"], 18)
+        sub_x = x + 18 + _display_w(heading, 17) + 14
         out = [
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {PANEL}/>',
             f'<rect x="{x}" y="{y + 14}" width="4" height="22" rx="2" fill="{PINK}"/>',
-            f'<text x="{x + 18}" y="{y + 30}" class="d w" font-size="17" filter="url(#glow)">MOST WANTED</text>',
-            f'<text x="{x + 150}" y="{y + 30}" class="s c" font-size="10" font-weight="700" letter-spacing="2">'
-            f'// TOP {len(repos) or 10} MISSIONS</text>',
-            f'<text x="{x + w - 18}" y="{y + 30}" text-anchor="end" class="s dim" font-size="10" font-weight="700" '
-            f'letter-spacing="2">BOUNTY = ★ STARS + ⑂ FORKS</text>',
+            f'<text x="{x + 18}" y="{y + 30}" class="d w" font-size="17" filter="url(#glow)">{esc(heading)}</text>',
+            f'<text x="{sub_x:.1f}" y="{y + 30}" class="s c" font-size="10" font-weight="700"{_ls(lang, 2)}>'
+            f'{esc(fit(tx["top_missions"].format(n=len(repos) or 10), 26))}</text>',
+            f'<text x="{x + w - 18}" y="{y + 30}" text-anchor="end" class="s dim" font-size="10" font-weight="700"'
+            f'{_ls(lang, 2)}>{esc(fit(tx["bounty"], 34))}</text>',
         ]
         if not repos:
             out.append(
-                f'<text x="{x + w / 2}" y="{y + h / 2}" text-anchor="middle" class="d w" font-size="20">NO ACTIVE MISSIONS</text>'
+                f'<text x="{x + w / 2}" y="{y + h / 2}" text-anchor="middle" class="d w" font-size="20">{esc(fit(tx["no_missions"], 40))}</text>'
                 f'<text x="{x + w / 2}" y="{y + h / 2 + 26}" text-anchor="middle" class="s c" font-size="12" font-weight="600">'
-                "A cidade está tranquila. Publique um repositório para entrar no quadro.</text>"
+                f'{esc(fit(tx["quiet"], 100))}</text>'
             )
             return "".join(out)
         hy = y + 56
-        cols = ((x + 18, "start", "RANK"), (x + 70, "start", "TARGET"), (x + 330, "start", "TURF"),
-                (x + 446, "start", "HEAT"), (x + 650, "end", "★"), (x + w - 18, "end", "⑂"))
+        cols = ((x + 18, "start", fit(tx["col_rank"], 5)), (x + 70, "start", fit(tx["col_target"], 20)),
+                (x + 330, "start", fit(tx["col_turf"], 12)), (x + 446, "start", fit(tx["col_heat"], 16)),
+                (x + 650, "end", "★"), (x + w - 18, "end", "⑂"))
         out.extend(
-            f'<text x="{cx}" y="{hy}" text-anchor="{anchor}" class="s dim" font-size="9" font-weight="700" letter-spacing="2">{label}</text>'
+            f'<text x="{cx}" y="{hy}" text-anchor="{anchor}" class="s dim" font-size="9" font-weight="700"{_ls(lang, 2)}>{esc(label)}</text>'
             for cx, anchor, label in cols
         )
         out.append(f'<line x1="{x + 16}" y1="{hy + 7}" x2="{x + w - 16}" y2="{hy + 7}" stroke="{CYAN}" stroke-opacity=".25"/>')
@@ -352,7 +532,7 @@ class NeonSunsetTheme(Theme):
                 f'<polygon points="{x + 22},{ry - 13} {x + 54},{ry - 13} {x + 50},{ry + 4} {x + 18},{ry + 4}" '
                 + (f'fill="{PINK}"/>' if podium else f'fill="none" stroke="{CYAN}" stroke-opacity=".6"/>')
             )
-            lang = (
+            turf = (
                 f'<circle cx="{x + 334}" cy="{ry - 4}" r="4" fill="{esc(repo.language_color)}"/>'
                 f'<text x="{x + 344}" y="{ry}" class="s dim" font-size="11">{esc(truncate(repo.primary_language, 12))}</text>'
                 if repo.primary_language else
@@ -365,7 +545,7 @@ class NeonSunsetTheme(Theme):
                 + f'<text x="{x + 36}" y="{ry}" text-anchor="middle" class="d w" font-size="11">{i + 1:02d}</text>'
                 f'<text x="{x + 70}" y="{ry}" class="d {"w" if podium else "c"}" font-size="{14 if podium else 13}">'
                 f'{esc(truncate(repo.name, 24))}</text>'
-                + lang
+                + turf
                 + f'<rect x="{bar_x}" y="{ry - 9}" width="{bar_w}" height="7" rx="3.5" fill="#FFFFFF" fill-opacity=".1"/>'
                 f'<rect x="{bar_x}" y="{ry - 9}" width="{max(7, bar_w * heat):.1f}" height="7" rx="3.5" fill="url(#heat)"/>'
                 f'<text x="{x + 650}" y="{ry}" text-anchor="end" class="d w" font-size="13">{esc(fmt_compact(repo.stars))}</text>'
@@ -378,20 +558,21 @@ class NeonSunsetTheme(Theme):
                 f'<g opacity=".35"><polygon points="{x + 22},{ry - 13} {x + 54},{ry - 13} {x + 50},{ry + 4} {x + 18},{ry + 4}" '
                 f'fill="none" stroke="#FFFFFF" stroke-dasharray="3 3"/>'
                 f'<text x="{x + 36}" y="{ry}" text-anchor="middle" class="d w" font-size="11">{i + 1:02d}</text>'
-                f'<text x="{x + 70}" y="{ry}" class="s w" font-size="11" font-weight="700" letter-spacing="2">??? · LOCKED MISSION</text>'
+                f'<text x="{x + 70}" y="{ry}" class="s w" font-size="11" font-weight="700"{_ls(lang, 2)}>{esc(fit(tx["locked"], 34))}</text>'
                 f'<rect x="{bar_x}" y="{ry - 9}" width="{bar_w}" height="7" rx="3.5" fill="#FFFFFF" fill-opacity=".25"/></g>'
             )
         return "".join(out)
 
-    def _heat_panel(self, stats: UserStats, y: float, h: float) -> str:
+    def _heat_panel(self, stats: UserStats, y: float, h: float, tx: dict, lang: str) -> str:
         x, w = 30, 262
         out = [
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {PANEL}/>',
-            f'<text x="{x + 16}" y="{y + 24}" class="s c" font-size="10" font-weight="700" letter-spacing="2">HEAT MAP // 12 WEEKS</text>',
+            f'<text x="{x + 16}" y="{y + 24}" class="s c" font-size="10" font-weight="700"{_ls(lang, 2)}>{esc(fit(tx["heat_map"], 27))}</text>',
         ]
         gx, gy, cell, gap = x + 36, y + 36, 12, 3
-        for d, label in ((0, "M"), (2, "W"), (4, "F"), (6, "S")):
-            out.append(f'<text x="{x + 16}" y="{gy + d * (cell + gap) + 10}" class="s dim" font-size="9" font-weight="700">{label}</text>')
+        for d in (0, 2, 4, 6):
+            out.append(f'<text x="{x + 16}" y="{gy + d * (cell + gap) + 10}" class="s dim" font-size="9" font-weight="700">'
+                       f'{esc(fit(weekday_name(d, lang), 4))}</text>')
         activity = stats.recent_activity
         heat = (("#FFFFFF", ".08"), ("#7B2A8C", "1"), ("#C2257A", "1"), (PINK, "1"), (CYAN, "1"))
         if not any(activity):
@@ -400,9 +581,11 @@ class NeonSunsetTheme(Theme):
                 f'fill="#FFFFFF" fill-opacity=".08"/>'
                 for c in range(13) for r in range(7)
             )
+            pill = max(100, text_units(tx["no_signal"]) * 9 + 24)
             out.append(
-                f'<rect x="{gx + 48}" y="{gy + 41}" width="100" height="22" rx="11" fill="#0E051E" stroke="{PINK}"/>'
-                f'<text x="{gx + 98}" y="{gy + 56}" text-anchor="middle" class="s p" font-size="10" font-weight="700" letter-spacing="2">NO SIGNAL</text>'
+                f'<rect x="{gx + 98 - pill / 2:.1f}" y="{gy + 41}" width="{pill:.1f}" height="22" rx="11" fill="#0E051E" stroke="{PINK}"/>'
+                f'<text x="{gx + 98}" y="{gy + 56}" text-anchor="middle" class="s p" font-size="10" font-weight="700"{_ls(lang, 2)}>'
+                f'{esc(tx["no_signal"])}</text>'
             )
             return "".join(out)
         try:
@@ -424,13 +607,13 @@ class NeonSunsetTheme(Theme):
             )
         return "".join(out)
 
-    def _patrol_panel(self, stats: UserStats, y: float, h: float) -> str:
+    def _patrol_panel(self, stats: UserStats, y: float, h: float, tx: dict, lang: str) -> str:
         x, w = 306, 222
         totals = stats.weekday_totals if len(stats.weekday_totals) == 7 else [0] * 7
         top = max(totals)
         out = [
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {PANEL}/>',
-            f'<text x="{x + 16}" y="{y + 24}" class="s c" font-size="10" font-weight="700" letter-spacing="2">PATROL // WEEKDAYS</text>',
+            f'<text x="{x + 16}" y="{y + 24}" class="s c" font-size="10" font-weight="700"{_ls(lang, 2)}>{esc(fit(tx["patrol"], 23))}</text>',
         ]
         base, max_h = y + h - 30, h - 74
         step = (w - 32) / 7
@@ -446,37 +629,38 @@ class NeonSunsetTheme(Theme):
                 f'width="{bw:.1f}" height="{bh:.1f}" rx="3" fill="{"url(#heat)" if is_peak else CYAN}" '
                 f'fill-opacity="{1 if is_peak else .55}"{" filter=\"url(#glow)\"" if is_peak else ""}/>'
                 f'<text x="{bx + bw / 2:.1f}" y="{base + 16}" text-anchor="middle" class="s {"p" if is_peak else "dim"}" '
-                f'font-size="10" font-weight="700">{WEEKDAYS[d][0]}</text>'
+                f'font-size="10" font-weight="700">{esc(fit(weekday_name(d, lang), 4))}</text>'
             )
         return "".join(out)
 
-    def _rap_sheet(self, stats: UserStats, opts: RenderOptions, y: float, h: float) -> str:
-        x, w = 542, 228
+    def _rap_sheet(self, stats: UserStats, opts: RenderOptions, y: float, h: float, tx: dict) -> str:
+        x, w, lang = 542, 228, opts.lang
         totals = stats.weekday_totals if len(stats.weekday_totals) == 7 else [0] * 7
-        peak_day = WEEKDAYS[max(range(7), key=lambda d: totals[d])] if any(totals) else "—"
+        peak_day = weekday_name(max(range(7), key=lambda d: totals[d]), lang).upper() if any(totals) else "—"
         active = sum(1 for d in stats.recent_activity if d > 0)
         items = [
-            ("streak", "BEST STREAK", f"{stats.longest_streak_days} DAYS"),
-            ("activity", "CRIMES / 1Y", fmt_int(stats.contributions_last_year)),
-            ("activity", "FAVORITE DAY", peak_day),
-            ("activity", "ACTIVE DAYS", f"{active}/{len(stats.recent_activity)}" if stats.recent_activity else "0"),
+            ("streak", tx["best_streak"], tx["n_days"].format(n=stats.longest_streak_days)),
+            ("activity", tx["crimes"], fmt_int(stats.contributions_last_year)),
+            ("activity", tx["fav_day"], peak_day),
+            ("activity", tx["active_days"], f"{active}/{len(stats.recent_activity)}" if stats.recent_activity else "0"),
         ]
         items = [i for i in items if opts.show(i[0])]
         if not items:
             return ""
         out = [
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" {PANEL}/>',
-            f'<text x="{x + 16}" y="{y + 24}" class="s c" font-size="10" font-weight="700" letter-spacing="2">RAP SHEET</text>',
+            f'<text x="{x + 16}" y="{y + 24}" class="s c" font-size="10" font-weight="700"{_ls(lang, 2)}>{esc(fit(tx["rap"], 23))}</text>',
         ]
         for i, (_, label, value) in enumerate(items):
             iy = y + 52 + i * 26
             out.append(
-                f'<text x="{x + 16}" y="{iy}" class="s dim" font-size="10" font-weight="700" letter-spacing="1.5">{label}</text>'
+                f'<text x="{x + 16}" y="{iy}" class="s dim" font-size="10" font-weight="700"{_ls(lang, 1.5)}>{esc(fit(label, 14))}</text>'
                 f'<text x="{x + w - 16}" y="{iy}" text-anchor="end" class="d w" font-size="15">{esc(value)}</text>'
             )
         return "".join(out)
 
     def _render_full(self, stats: UserStats, opts: RenderOptions) -> str:
+        tx, lang = pick(TEXT, opts.lang), opts.lang
         w, h = self.width, self.full_height
         parts = [DEFS, FULL_DEFS, _backdrop(w, h, "sunmaskf")]
         name_x = 40
@@ -487,40 +671,42 @@ class NeonSunsetTheme(Theme):
                 f'<circle cx="68" cy="58" r="31" fill="none" stroke="{CYAN}" stroke-width="3" filter="url(#glow)"/>'
             )
             name_x = 114
-        tag = (opts.custom_title or "NEON CITY PROFILE").upper()
+        tag = (opts.custom_title or tx["profile"]).upper()
         handle = " · ".join(p for p in (f"@{stats.username}", stats.location, stats.company) if p)
         parts.append(
-            f'<text x="{name_x}" y="36" class="s p" font-size="10" font-weight="700" letter-spacing="3">{esc(truncate(tag, 30))}</text>'
-            f'<text x="{name_x}" y="66" class="d w" font-size="26" filter="url(#glow)">{esc(truncate(stats.display_name, 24))}</text>'
-            f'<text x="{name_x}" y="86" class="s c" font-size="12" font-weight="600">{esc(truncate(handle, 56))}</text>'
+            f'<text x="{name_x}" y="36" class="s p" font-size="10" font-weight="700"{_ls(opts.lang, 3)}>{esc(fit(tag, 30))}</text>'
+            f'<text x="{name_x}" y="66" class="d w" font-size="26" filter="url(#glow)">{esc(fit(stats.display_name, 24))}</text>'
+            f'<text x="{name_x}" y="86" class="s c" font-size="12" font-weight="600">{esc(fit(handle, 56))}</text>'
         )
-        parts.append(self._wanted(stats))
-        parts.append(self._radar(stats))
-        parts.append(self._bank_full(stats, opts, 112, 236))
+        parts.append(self._wanted(stats, tx, lang))
+        parts.append(self._radar(stats, tx, lang))
+        parts.append(self._bank_full(stats, opts, 112, 236, tx))
         if opts.show("languages"):
-            parts.append(self._arsenal_full(stats, 112, 236))
+            parts.append(self._arsenal_full(stats, 112, 236, tx, lang))
         if opts.show("top_repos"):
-            parts.append(self._board(stats, 364, 282))
+            parts.append(self._board(stats, 364, 282, tx, lang))
         if opts.show("activity"):
-            parts.append(self._heat_panel(stats, 662, 152))
-            parts.append(self._patrol_panel(stats, 662, 152))
-        parts.append(self._rap_sheet(stats, opts, 662, 152))
-        return svg_document(w, h, "".join(parts), style=STYLE + FULL_STYLE, title=f"GitHub stats of @{stats.username}",
-                            desc=f"{stats.display_name}: {stats.total_commits} commits, {stats.total_stars} stars, "
-                                 f"top {min(10, len(stats.top_repos))} repositories")
+            parts.append(self._heat_panel(stats, 662, 152, tx, lang))
+            parts.append(self._patrol_panel(stats, 662, 152, tx, lang))
+        parts.append(self._rap_sheet(stats, opts, 662, 152, tx))
+        return svg_document(w, h, "".join(parts), style=STYLE + FULL_STYLE, title=tx["title"].format(user=stats.username),
+                            desc=_desc(tx, stats) + tx["desc_top"].format(n=min(10, len(stats.top_repos))))
 
     def render_error(self, title: str, detail: str, opts: RenderOptions) -> str:
         w, h = self.width, 220
+        size = 40 if _display_w(title, 40) <= 740 else 32
+        title_fit = _fit_w(title, size, 740)
         body = (
             DEFS + _backdrop(w, h)
-            + f'<text x="{w / 2}" y="98" text-anchor="middle" class="d w" font-size="40" filter="url(#glow)">{esc(truncate(title, 26))}</text>'
-            + f'<text x="{w / 2}" y="134" text-anchor="middle" class="s c" font-size="14" font-weight="600">{esc(truncate(detail, 80))}</text>'
+            + f'<text x="{w / 2}" y="98" text-anchor="middle" class="d w" font-size="{size}" filter="url(#glow)">{esc(title_fit)}</text>'
+            + f'<text x="{w / 2}" y="134" text-anchor="middle" class="s c" font-size="14" font-weight="600">{esc(fit(detail, 90))}</text>'
         )
         return svg_document(w, h, body, style=STYLE, title=title, desc=detail)
 
     def render_visitor(self, label: str, opts: RenderOptions) -> str:
+        tx = pick(TEXT, opts.lang)
         w, h = 560, 64
-        text = f"RADAR ATIVO // VISITANTE DE: {truncate(label, 30)}"
+        text = tx["visitor"] + _fit_w(label, 15, max(80, 480 - _display_w(tx["visitor"], 15)))
         body = (
             DEFS
             + f'<rect width="{w}" height="{h}" rx="14" fill="url(#sky)"/>'
