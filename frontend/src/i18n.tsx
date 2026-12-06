@@ -22,7 +22,6 @@ export interface Messages {
   userLabel: string;
   loadProfile: string;
   invalidUser: string;
-  groups: { games: string; corporate: string; cute: string };
   thumbAlt: (name: string) => string;
   mode: string;
   dark: string;
@@ -77,7 +76,6 @@ const pt: Messages = {
   userLabel: "Usuário do GitHub",
   loadProfile: "Carregar perfil",
   invalidUser: "Use um usuário válido do GitHub, por exemplo octocat.",
-  groups: { games: "Games & cultura geek", corporate: "Corporativo", cute: "Fofo & pastel" },
   thumbAlt: (name) => `Miniatura do tema ${name}`,
   mode: "Modo",
   dark: "Escuro",
@@ -167,7 +165,6 @@ const en: Messages = {
   userLabel: "GitHub username",
   loadProfile: "Load profile",
   invalidUser: "Use a valid GitHub username, for example octocat.",
-  groups: { games: "Games & geek culture", corporate: "Corporate", cute: "Cute & pastel" },
   thumbAlt: (name) => `${name} theme thumbnail`,
   mode: "Mode",
   dark: "Dark",
@@ -257,7 +254,6 @@ const hi: Messages = {
   userLabel: "GitHub यूज़रनेम",
   loadProfile: "प्रोफ़ाइल लोड करें",
   invalidUser: "कोई मान्य GitHub यूज़रनेम डालें, जैसे octocat।",
-  groups: { games: "गेम्स और गीक कल्चर", corporate: "कॉर्पोरेट", cute: "क्यूट और पेस्टल" },
   thumbAlt: (name) => `${name} थीम का थंबनेल`,
   mode: "मोड",
   dark: "डार्क",
@@ -347,7 +343,6 @@ const zh: Messages = {
   userLabel: "GitHub 用户名",
   loadProfile: "加载资料",
   invalidUser: "请输入有效的 GitHub 用户名，例如 octocat。",
-  groups: { games: "游戏与极客文化", corporate: "商务", cute: "可爱与粉彩" },
   thumbAlt: (name) => `${name} 主题缩略图`,
   mode: "模式",
   dark: "深色",
@@ -437,7 +432,6 @@ const ja: Messages = {
   userLabel: "GitHub ユーザー名",
   loadProfile: "プロフィールを読み込む",
   invalidUser: "有効な GitHub ユーザー名を入力してください（例: octocat）。",
-  groups: { games: "ゲーム＆ギークカルチャー", corporate: "ビジネス", cute: "かわいい＆パステル" },
   thumbAlt: (name) => `${name} テーマのサムネイル`,
   mode: "モード",
   dark: "ダーク",
@@ -527,7 +521,6 @@ const de: Messages = {
   userLabel: "GitHub-Benutzername",
   loadProfile: "Profil laden",
   invalidUser: "Gib einen gültigen GitHub-Benutzernamen ein, zum Beispiel octocat.",
-  groups: { games: "Games & Geek-Kultur", corporate: "Business", cute: "Niedlich & Pastell" },
   thumbAlt: (name) => `Vorschau des Themes ${name}`,
   mode: "Modus",
   dark: "Dunkel",

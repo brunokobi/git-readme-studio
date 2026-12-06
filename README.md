@@ -62,8 +62,6 @@ Feito com FastAPI (Python) no servidor e React + Vite + Tailwind no estúdio, nu
 
 Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 10 repositórios e estatísticas extras). Quem quiser um card menor usa `layout=compact`. O nome em código é o valor do parâmetro `theme=`.
 
-### Games e cultura geek
-
 | `matrix_8bit` | `neon_sunset` |
 |:---:|:---:|
 | <img src="docs/themes/matrix_8bit.png" alt="matrix_8bit" width="400" /> | <img src="docs/themes/neon_sunset.png" alt="neon_sunset" width="400" /> |
@@ -84,14 +82,10 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | <img src="docs/themes/arcade_compact.png" alt="arcade · layout=compact" width="400" /> |
 | Carta de jogador (bronze, prata, ouro ou especial), temporada, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
 
-### Fofo & pastel (claro e escuro)
-
 | `kawaii_pink` · `mode=light` | `kawaii_pink` · `mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/kawaii_pink_light.png" alt="kawaii_pink · mode=light" width="400" /> | <img src="docs/themes/kawaii_pink_dark.png" alt="kawaii_pink · mode=dark" width="400" /> |
 | Painel fofo em rosa pastel: moldura de pérolas, nome em letra cursiva com brilho, KPIs com adesivos, top 10 com barras de bala, cupcakes nas linguagens, heatmap de corações e dias da semana em sorvetes | Versão "rosé night": fundo ameixa com os mesmos enfeites em rosa e dourado. No estúdio, o tema abre no modo claro |
-
-### Corporativo (claro e escuro)
 
 | `fluent · mode=light` | `fluent · mode=dark` |
 |:---:|:---:|
