@@ -71,12 +71,12 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | `fluent · mode=light` | `fluent · mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/fluent_light.png" alt="fluent · mode=light" width="400" /> | <img src="docs/themes/fluent_dark.png" alt="fluent · mode=dark" width="400" /> |
-| Painel executivo: KPIs, data grid top 10, linguagens, insights e atividade |  |
+| Estilo de app web corporativo (Microsoft 365): barra de suíte azul, ribbon, KPIs e data grid top 10 |  |
 
 | `material · mode=light` | `material · mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/material_light.png" alt="material · mode=light" width="400" /> | <img src="docs/themes/material_dark.png" alt="material · mode=dark" width="400" /> |
-| Console Material 3: anéis de meta, tabela top 10, donut de linguagens e destaques |  |
+| Estilo de app web do Google (Material 3): barra de pesquisa, scorecards nas 4 cores e tabela top 10 |  |
 
 ### Minijogos de contribuições (extra)
 

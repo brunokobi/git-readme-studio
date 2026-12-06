@@ -3,43 +3,49 @@ from datetime import date, timedelta
 
 from ..models import UserStats
 from .base import (
-    RenderOptions, Theme, esc, fmt_compact, fmt_int, nice_ceiling, svg_document, truncate,
+    RenderOptions, Theme, esc, fmt_compact, fmt_int, nice_ceiling, star_points, svg_document, truncate,
 )
 
-FONT = "'Google Sans','Product Sans',Roboto,'Segoe UI',Ubuntu,Arial,sans-serif"
-BLUE, GREEN, YELLOW, RED = "#4285F4", "#34A853", "#FBBC05", "#EA4335"
-ACCENTS = (BLUE, GREEN, YELLOW, RED)
+FONT = "'Google Sans',Roboto,'Segoe UI',Arial,sans-serif"
+BLUE, RED, YELLOW, GREEN = "#4285F4", "#EA4335", "#FBBC05", "#34A853"
+VIVID = (BLUE, RED, YELLOW, GREEN)
+# letter colors of the wordmark (blue, red, yellow, blue, green, red ... repeating)
+WORDMARK = (BLUE, RED, YELLOW, BLUE, GREEN, RED)
+WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 @dataclass(frozen=True)
 class Palette:
-    bg: str
+    canvas: str
+    bar: str
     card: str
-    border: str
+    stroke: str  # card outline ("none" in dark: tonal surfaces instead)
+    divider: str
     text: str
     sub: str
     track: str
     chip: str
+    search: str
+    link: str
+    tonal: str  # secondary container (selected chip, icon button)
+    accents: tuple[str, str, str, str]  # blue, red, yellow, green tuned for the surface
+    on_accent: tuple[str, str, str, str]
+    heat: tuple[str, str, str, str, str]  # level 0..4 (blue ramp)
+    grey: str
 
 
-LIGHT = Palette("#F8F9FA", "#FFFFFF", "#DADCE0", "#202124", "#5F6368", "#E8EAED", "#F1F3F4")
-DARK = Palette("#131314", "#1E1F20", "#3C4043", "#E3E3E3", "#A8ABB0", "#2D2F31", "#282A2C")
-
-
-def _shape(kind: int, cx: float, cy: float, color: str) -> str:
-    """Geometric 'service' icons: circle, square, triangle, diamond."""
-    kind %= 4
-    if kind == 0:
-        return f'<circle cx="{cx}" cy="{cy}" r="7" fill="{color}"/>'
-    if kind == 1:
-        return f'<rect x="{cx - 6.5}" y="{cy - 6.5}" width="13" height="13" rx="3" fill="{color}"/>'
-    if kind == 2:
-        return f'<polygon points="{cx},{cy - 7.5} {cx + 7.5},{cy + 6} {cx - 7.5},{cy + 6}" fill="{color}"/>'
-    return f'<polygon points="{cx},{cy - 8} {cx + 8},{cy} {cx},{cy + 8} {cx - 8},{cy}" fill="{color}"/>'
-
-
-WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-HEAT_OPACITY = (0, ".28", ".52", ".76", "1")
+LIGHT = Palette(
+    canvas="#F8F9FA", bar="#FFFFFF", card="#FFFFFF", stroke="#DADCE0", divider="#E8EAED", text="#202124",
+    sub="#5F6368", track="#E8EAED", chip="#F1F3F4", search="#F1F3F4", link="#1A73E8", tonal="#E8F0FE",
+    accents=("#1A73E8", "#EA4335", "#FBBC05", "#34A853"), on_accent=("#FFFFFF", "#FFFFFF", "#202124", "#FFFFFF"),
+    heat=("#EBEDF0", "#D2E3FC", "#AECBFA", "#669DF6", "#1A73E8"), grey="#9AA0A6",
+)
+DARK = Palette(
+    canvas="#202124", bar="#202124", card="#2D2E31", stroke="none", divider="#3C4043", text="#E8EAED",
+    sub="#9AA0A6", track="#3C4043", chip="#35363A", search="#303134", link="#8AB4F8", tonal="#394457",
+    accents=("#8AB4F8", "#F28B82", "#FDD663", "#81C995"), on_accent=("#202124", "#202124", "#202124", "#202124"),
+    heat=("#35363A", "#1E3A5F", "#2B5797", "#4A86E8", "#8AB4F8"), grey="#80868B",
+)
 
 
 def _char_em(ch: str) -> float:
@@ -86,43 +92,181 @@ def _week_cells(stats: UserStats) -> tuple[list[tuple[int, int, int]], int]:
     return cells, columns
 
 
+def _glyph(kind: str, cx: float, cy: float, c: str) -> str:
+    """Small outlined Material-style icons (about 14px)."""
+    line = f'fill="none" stroke="{c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
+    if kind == "commits":
+        return (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3.4" {line}/>'
+                f'<path d="M{cx - 8:.1f},{cy:.1f} H{cx - 3.4:.1f} M{cx + 3.4:.1f},{cy:.1f} H{cx + 8:.1f}" {line}/>')
+    if kind == "repos":
+        return (f'<rect x="{cx - 5.5:.1f}" y="{cy - 6.5:.1f}" width="11" height="13" rx="1.6" {line}/>'
+                f'<path d="M{cx - 2.5:.1f},{cy - 6.5:.1f} V{cy + 6.5:.1f}" {line}/>')
+    if kind == "stars":
+        return f'<polygon points="{star_points(cx, cy + 0.5, 7, 3)}" {line}/>'
+    if kind == "streak":
+        return (f'<path d="M{cx + 1.5:.1f},{cy - 7:.1f} L{cx - 4.5:.1f},{cy + 1:.1f} H{cx:.1f} L{cx - 1.5:.1f},{cy + 7:.1f} '
+                f'L{cx + 4.5:.1f},{cy - 1:.1f} H{cx:.1f} Z" {line}/>')
+    if kind == "prs":
+        return (f'<circle cx="{cx - 4:.1f}" cy="{cy - 5:.1f}" r="1.9" {line}/><circle cx="{cx - 4:.1f}" cy="{cy + 5:.1f}" r="1.9" {line}/>'
+                f'<circle cx="{cx + 4:.1f}" cy="{cy + 5:.1f}" r="1.9" {line}/>'
+                f'<path d="M{cx - 4:.1f},{cy - 3:.1f} V{cy + 3:.1f} M{cx + 4:.1f},{cy + 3:.1f} V{cy - 1:.1f} Q{cx + 4:.1f},{cy - 5:.1f} {cx:.1f},{cy - 5:.1f}" {line}/>')
+    if kind == "followers":
+        return (f'<circle cx="{cx:.1f}" cy="{cy - 3:.1f}" r="3.2" {line}/>'
+                f'<path d="M{cx - 6:.1f},{cy + 7:.1f} Q{cx - 6:.1f},{cy + 1.5:.1f} {cx:.1f},{cy + 1.5:.1f} Q{cx + 6:.1f},{cy + 1.5:.1f} {cx + 6:.1f},{cy + 7:.1f}" {line}/>')
+    if kind == "code":
+        return f'<path d="M{cx - 2.5:.1f},{cy - 5:.1f} L{cx - 7:.1f},{cy:.1f} L{cx - 2.5:.1f},{cy + 5:.1f} M{cx + 2.5:.1f},{cy - 5:.1f} L{cx + 7:.1f},{cy:.1f} L{cx + 2.5:.1f},{cy + 5:.1f}" {line}/>'
+    if kind == "chart":
+        return f'<path d="M{cx - 6:.1f},{cy + 6:.1f} V{cy:.1f} M{cx:.1f},{cy + 6:.1f} V{cy - 6:.1f} M{cx + 6:.1f},{cy + 6:.1f} V{cy - 2:.1f}" {line}/>'
+    return f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5" {line}/>'
+
+
 class MaterialTheme(Theme):
     id = "material"
     name = "Material Console"
     group = "corporate"
-    description = "Console no estilo Material: métricas com anéis de progresso, rosca de linguagens e repositórios como serviços. layout=full traz tabela do top 10, heatmap e dias da semana."
+    description = ("Painel no estilo dos apps web do Google (Material 3): barra superior com wordmark colorido e busca, "
+                   "scorecards nas quatro cores, rosca de linguagens e repositórios. layout=full traz tabela do top 10, "
+                   "heatmap azul e dias da semana.")
     modes = ("light", "dark")
     layouts = ("compact", "full")
 
     width = 800
-    full_height = 864  # with every section visible; shrinks when sections are hidden
 
     def _pal(self, opts: RenderOptions) -> Palette:
         return LIGHT if opts.mode == "light" else DARK
 
     def _style(self, pal: Palette) -> str:
         return (
-            f".g{{font-family:{FONT}}}.t{{fill:{pal.text}}}.sb{{fill:{pal.sub}}}"
+            f".g{{font-family:{FONT}}}.t{{fill:{pal.text}}}.sb{{fill:{pal.sub}}}.lk{{fill:{pal.link}}}"
+            f".hd{{fill:{pal.sub};font-weight:500}}"
             ".ring{animation:ring 1.2s cubic-bezier(.2,0,0,1) both}@keyframes ring{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}"
             ".pop{animation:pop .5s cubic-bezier(.2,0,0,1) both}@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
+            ".fade{animation:fade .6s ease-out both}@keyframes fade{from{opacity:0}to{opacity:1}}"
+            ".grow{transform-box:fill-box;transform-origin:left;animation:grow .9s cubic-bezier(.2,0,0,1) both}"
+            "@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}"
+            ".up{transform-box:fill-box;transform-origin:bottom;animation:up .8s cubic-bezier(.2,0,0,1) both}"
+            "@keyframes up{from{transform:scaleY(0)}to{transform:scaleY(1)}}"
         )
 
     def _card(self, pal: Palette, x: float, y: float, w: float, h: float, delay: float = 0) -> str:
-        return (f'<rect class="pop" style="animation-delay:{delay:.2f}s" x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" '
-                f'rx="16" fill="{pal.card}" stroke="{pal.border}"/>')
+        stroke = f' stroke="{pal.stroke}"' if pal.stroke != "none" else ""
+        return (f'<rect class="pop" style="animation-delay:{delay:.2f}s" x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" '
+                f'rx="16" fill="{pal.card}"{stroke}/>')
 
-    def _ring(self, pal: Palette, cx: float, cy: float, r: float, pct: float, color: str, width: float, delay: float) -> str:
-        """Progress ring from 12 o'clock. pathLength=100 makes the dash a plain percentage; the 200 gap
-        keeps the dash hidden at dashoffset 100, so one shared keyframe grows any value."""
-        pct = max(0.0, min(1.0, pct)) * 100
-        common = f'cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke-width="{width}" pathLength="100" transform="rotate(-90 {cx} {cy})"'
-        return (
-            f'<circle {common} stroke="{pal.track}"/>'
-            f'<circle class="ring" style="animation-delay:{delay:.2f}s" {common} stroke="{color}" stroke-linecap="round" '
-            f'stroke-dasharray="{pct:.2f} 200"/>'
+    def _title(self, x: float, y: float, text: str, size: float = 16) -> str:
+        return f'<text x="{x:.1f}" y="{y:.1f}" class="g t" font-size="{size}" font-weight="500">{esc(text)}</text>'
+
+    # ------------------------------------------------------------------ app bar
+
+    def _wordmark(self, title: str, x: float, y: float, size: float) -> str:
+        spans, k = [], 0
+        for ch in title:
+            if ch.isspace():
+                spans.append(" ")
+                continue
+            spans.append(f'<tspan fill="{WORDMARK[k % len(WORDMARK)]}">{esc(ch)}</tspan>')
+            k += 1
+        return (f'<text x="{x:.1f}" y="{y:.1f}" class="g" font-size="{size}" font-weight="500" '
+                f'xml:space="preserve">{"".join(spans)}</text>')
+
+    def _avatar(self, stats: UserStats, opts: RenderOptions, pal: Palette, cx: float, cy: float, r: float) -> str:
+        if opts.show("avatar") and stats.avatar_b64:
+            return (
+                f'<clipPath id="av"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
+                f'<image href="{esc(stats.avatar_b64)}" x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" '
+                'clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>'
+                f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{pal.divider}"/>'
+            )
+        name = stats.display_name or stats.username
+        initial = next((ch for ch in name if ch.isalnum()), "?").upper()
+        color = VIVID[sum(map(ord, stats.username)) % 4]
+        ink = "#202124" if color == YELLOW else "#FFFFFF"
+        return (f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}"/>'
+                f'<text x="{cx}" y="{cy + r * 0.36:.1f}" text-anchor="middle" class="g" fill="{ink}" font-size="{r * 0.98:.1f}" '
+                f'font-weight="500">{esc(initial)}</text>')
+
+    def _app_bar(self, stats: UserStats, opts: RenderOptions, pal: Palette, tabs: list[str] | None = None) -> tuple[str, int]:
+        """Top app bar (logo-like wordmark, search pill, apps grid, avatar) plus optional tab row."""
+        w = self.width
+        bh = 64 + (48 if tabs else 0)
+        out = [
+            f'<path d="M0,{bh} V20 A20,20 0 0 1 20,0 H{w - 20} A20,20 0 0 1 {w},20 V{bh} Z" fill="{pal.bar}"/>',
+            f'<line x1="0" y1="{bh - 0.5}" x2="{w}" y2="{bh - 0.5}" stroke="{pal.divider}"/>',
+            f'<path d="M22,25 H40 M22,32 H40 M22,39 H40" stroke="{pal.sub}" stroke-width="2" stroke-linecap="round"/>',
+        ]
+        # wordmark: custom title (or "Developer") in the four colors, then the username in grey
+        search_x = 290
+        budget = search_x - 24 - 58
+        title = _fit(opts.custom_title or "Developer", budget, 22, True)
+        tw = _px(title, 22, True)
+        out.append(self._wordmark(title, 58, 40, 22))
+        rest = budget - tw - 8
+        if rest > 40:
+            out.append(f'<text x="{58 + tw + 7:.1f}" y="40" class="g sb" font-size="20">{esc(_fit(stats.username, rest, 20))}</text>')
+        # search pill
+        sw = w - 120 - search_x
+        out.append(
+            f'<rect x="{search_x}" y="10" width="{sw}" height="44" rx="22" fill="{pal.search}"/>'
+            f'<circle cx="{search_x + 25}" cy="30" r="6" fill="none" stroke="{pal.sub}" stroke-width="2"/>'
+            f'<path d="M{search_x + 29.5},34.5 L{search_x + 34},39" stroke="{pal.sub}" stroke-width="2.2" stroke-linecap="round"/>'
+            f'<text x="{search_x + 52}" y="37" class="g sb" font-size="15">Search repositories</text>'
+            f'<path d="M{search_x + sw - 34},25 H{search_x + sw - 18} M{search_x + sw - 34},32 H{search_x + sw - 18} '
+            f'M{search_x + sw - 34},39 H{search_x + sw - 18}" stroke="{pal.sub}" stroke-width="1.8" stroke-linecap="round"/>'
+            f'<circle cx="{search_x + sw - 22}" cy="25" r="2.6" fill="{pal.search}" stroke="{pal.sub}" stroke-width="1.6"/>'
+            f'<circle cx="{search_x + sw - 30}" cy="32" r="2.6" fill="{pal.search}" stroke="{pal.sub}" stroke-width="1.6"/>'
+            f'<circle cx="{search_x + sw - 24}" cy="39" r="2.6" fill="{pal.search}" stroke="{pal.sub}" stroke-width="1.6"/>'
         )
+        # apps grid + avatar
+        out.append("".join(f'<circle cx="{706 + (k % 3) * 6}" cy="{26 + (k // 3) * 6}" r="2" fill="{pal.sub}"/>' for k in range(9)))
+        out.append(self._avatar(stats, opts, pal, 758, 32, 18))
+        if tabs:
+            tx = 24.0
+            for i, label in enumerate(tabs):
+                lw = _px(label, 14, True)
+                active = i == 0
+                out.append(
+                    f'<text x="{tx + 16:.1f}" y="{64 + 29}" class="g {"lk" if active else "sb"}" font-size="14" font-weight="500">{esc(label)}</text>'
+                )
+                if active:
+                    out.append(
+                        f'<path class="grow" d="M{tx + 14:.1f},{bh} V{bh - 1.5} Q{tx + 14:.1f},{bh - 3} {tx + 15.5:.1f},{bh - 3} '
+                        f'H{tx + 16.5 + lw:.1f} Q{tx + 18 + lw:.1f},{bh - 3} {tx + 18 + lw:.1f},{bh - 1.5} V{bh} Z" fill="{pal.link}"/>'
+                    )
+                tx += lw + 32
+        return "".join(out), bh
 
-    def _kpis(self, stats: UserStats, opts: RenderOptions, pal: Palette, y: int) -> str:
+    def _profile_row(self, stats: UserStats, opts: RenderOptions, pal: Palette, y: float) -> str:
+        """Display name + meta on the canvas, with an outlined chip and a round tonal icon button at right."""
+        w = self.width
+        chip = "Last 12 months"
+        cw = _px(chip, 13, True) + 58
+        btn_cx = w - 24 - 18
+        chip_x = btn_cx - 18 - 10 - cw
+        out = [
+            f'<rect x="{chip_x:.1f}" y="{y - 30:.1f}" width="{cw:.1f}" height="32" rx="8" fill="none" stroke="{pal.stroke if pal.stroke != "none" else pal.divider}"/>'
+            f'<rect x="{chip_x + 13:.1f}" y="{y - 21:.1f}" width="13" height="13" rx="2.5" fill="none" stroke="{pal.sub}" stroke-width="1.6"/>'
+            f'<path d="M{chip_x + 13:.1f},{y - 17:.1f} H{chip_x + 26:.1f}" stroke="{pal.sub}" stroke-width="1.6"/>'
+            f'<text x="{chip_x + 34:.1f}" y="{y - 9.5:.1f}" class="g t" font-size="13" font-weight="500">{chip}</text>'
+            f'<path d="M{chip_x + cw - 20:.1f},{y - 16:.1f} l4,4 4,-4" fill="none" stroke="{pal.sub}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<circle cx="{btn_cx}" cy="{y - 14:.1f}" r="18" fill="{pal.tonal}"/>'
+            f'<circle cx="{btn_cx + 5}" cy="{y - 20:.1f}" r="2.4" fill="{pal.link}"/><circle cx="{btn_cx - 5}" cy="{y - 14:.1f}" r="2.4" fill="{pal.link}"/>'
+            f'<circle cx="{btn_cx + 5}" cy="{y - 8:.1f}" r="2.4" fill="{pal.link}"/>'
+            f'<path d="M{btn_cx + 5},{y - 20:.1f} L{btn_cx - 5},{y - 14:.1f} L{btn_cx + 5},{y - 8:.1f}" fill="none" stroke="{pal.link}" stroke-width="1.5"/>'
+        ]
+        parts = [f"@{stats.username}", stats.location, stats.company]
+        if opts.show("age") and stats.account_age_years:
+            parts.append(f"{stats.account_age_years} {'year' if stats.account_age_years == 1 else 'years'} on GitHub")
+        meta = " · ".join(p for p in parts if p)
+        room = chip_x - 24 - 28
+        out.append(
+            f'<text x="24" y="{y - 12:.1f}" class="g t" font-size="22">{esc(_fit(stats.display_name or stats.username, room, 22))}</text>'
+            f'<text x="24" y="{y + 9:.1f}" class="g sb" font-size="13">{esc(_fit(meta, room, 13))}</text>'
+        )
+        return "".join(out)
+
+    # ------------------------------------------------------------------ scorecards
+
+    def _kpis(self, stats: UserStats, opts: RenderOptions, pal: Palette, y: float, kh: float) -> str:
         candidates = [
             ("commits", "Commits", stats.total_commits),
             ("repos", "Repositories", stats.public_repos),
@@ -137,217 +281,193 @@ class MaterialTheme(Theme):
         gap, total = 12, self.width - 48
         cw = (total - gap * (len(cards) - 1)) / len(cards)
         out = []
-        for i, (_, label, value) in enumerate(cards):
+        for i, (key, label, value) in enumerate(cards):
             x = 24 + i * (cw + gap)
             goal = nice_ceiling(value)
-            color = ACCENTS[i % 4]
-            out.append(self._card(pal, x, y, cw, 96, i * 0.07))
+            color = pal.accents[i % 4]
+            pct = value / goal
+            shown = fmt_compact(value) if value >= 100_000 else fmt_int(value)
+            caption = f"{round(pct * 100)}% of {fmt_compact(goal)}"
+            bar_y = y + kh - 20
+            bar_w = cw - 36
+            out.append(self._card(pal, x, y, cw, kh, i * 0.07))
             out.append(
                 f'<g class="pop" style="animation-delay:{i * 0.07:.2f}s">'
-                f'{self._ring(pal, x + 46, y + 48, 24, value / goal, color, 6, 0.2 + i * 0.1)}'
-                f'<text x="{x + 46}" y="{y + 52}" text-anchor="middle" class="g sb" font-size="10" font-weight="500">{round(value / goal * 100)}%</text>'
-                f'<text x="{x + 84}" y="{y + 42}" class="g sb" font-size="12">{esc(label)}</text>'
-                f'<text x="{x + 84}" y="{y + 68}" class="g t" font-size="24" font-weight="500">{esc(fmt_compact(value) if value >= 100_000 else fmt_int(value))}</text>'
-                f'<text x="{x + 84}" y="{y + 84}" class="g sb" font-size="10">goal {esc(fmt_compact(goal))}</text>'
+                f'<rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="4" rx="2" fill="{color}" clip-path="url(#kc{i})"/>'
+                f'<clipPath id="kc{i}"><rect x="{x:.1f}" y="{y:.1f}" width="{cw:.1f}" height="{kh}" rx="16"/></clipPath>'
+                f'<text x="{x + 18:.1f}" y="{y + 28:.1f}" class="g sb" font-size="13">{esc(_fit(label, cw - 70, 13))}</text>'
+                f'<circle cx="{x + cw - 30:.1f}" cy="{y + 25:.1f}" r="15" fill="{color}" fill-opacity=".16"/>'
+                f'{_glyph(key, x + cw - 30, y + 25, color)}'
+                f'<text x="{x + 18:.1f}" y="{bar_y - 12:.1f}" class="g t" font-size="28">{esc(shown)}</text>'
+                f'<text x="{x + cw - 18:.1f}" y="{bar_y - 13:.1f}" text-anchor="end" class="g sb" font-size="11">{esc(caption)}</text>'
+                f'<rect x="{x + 18:.1f}" y="{bar_y:.1f}" width="{bar_w:.1f}" height="4" rx="2" fill="{pal.track}"/>'
+                f'<rect class="grow" style="animation-delay:{0.2 + i * 0.1:.2f}s" x="{x + 18:.1f}" y="{bar_y:.1f}" '
+                f'width="{max(4.0, bar_w * pct):.1f}" height="4" rx="2" fill="{color}"/>'
                 "</g>"
             )
         return "".join(out)
 
-    def _donut(self, stats: UserStats, pal: Palette, x: float, y: int, w: float, h: int) -> str:
-        out = [
-            self._card(pal, x, y, w, h, 0.25),
-            f'<text x="{x + 20:.1f}" y="{y + 32}" class="g t" font-size="15" font-weight="500">Languages</text>',
-        ]
+    # ------------------------------------------------------------------ shared pieces
+
+    def _empty(self, pal: Palette, cx: float, cy: float, kind: int, glyph: str, title: str, hint: str) -> str:
+        color = pal.accents[kind % 4]
+        return (
+            f'<g class="pop" style="animation-delay:.3s">'
+            f'<circle cx="{cx:.1f}" cy="{cy - 26:.1f}" r="22" fill="{color}" fill-opacity=".16"/>'
+            f'{_glyph(glyph, cx, cy - 26, color)}'
+            f'<text x="{cx:.1f}" y="{cy + 14:.1f}" text-anchor="middle" class="g t" font-size="14" font-weight="500">{esc(title)}</text>'
+            f'<text x="{cx:.1f}" y="{cy + 33:.1f}" text-anchor="middle" class="g sb" font-size="12">{esc(hint)}</text>'
+            "</g>"
+        )
+
+    def _lang_colors(self, pal: Palette, n: int) -> list[str]:
+        return [*pal.accents, pal.grey][:n]
+
+    def _donut(self, stats: UserStats, pal: Palette, x: float, y: float, w: float, h: float,
+               r: float, stroke: float, delay: float) -> str:
+        out = [self._card(pal, x, y, w, h, delay), self._title(x + 20, y + 32, "Languages")]
         langs = stats.languages[:5]
         if not langs:
-            out.append(f'<text x="{x + 20:.1f}" y="{y + 70}" class="g sb" font-size="12">No language data yet</text>')
+            out.append(self._empty(pal, x + w / 2, y + h / 2 + 14, 2, "code", "No language data yet", "Push some code to see the mix."))
             return "".join(out)
-        cx, cy, r = x + 92, y + 136, 62
+        colors = self._lang_colors(pal, len(langs))
+        cx, cy = x + 22 + r + stroke / 2, y + 48 + (h - 48) / 2
         total = sum(lang.percentage for lang in langs) or 1
+        common = f'cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="none" stroke-width="{stroke}" pathLength="100"'
+        out.append(f'<circle {common} stroke="{pal.track}"/>')
+        gap = 1.0 if len(langs) > 1 else 0
         offset = 0.0
-        circ_common = f'cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke-width="18" pathLength="100"'
-        out.append(f'<circle {circ_common} stroke="{pal.track}"/>')
-        gap = 0.8 if len(langs) > 1 else 0
-        for lang in langs:
+        for lang, color in zip(langs, colors):
             share = lang.percentage / total * 100
-            dash = max(0.1, share - gap)
-            # each segment is rotated to its start angle, so the dash always begins at 0
             out.append(
-                f'<circle class="ring" {circ_common} stroke="{esc(lang.color)}" stroke-dasharray="{dash:.2f} 200" '
-                f'transform="rotate({offset * 3.6 - 90:.2f} {cx} {cy})"/>'
+                f'<circle class="ring" {common} stroke="{color}" stroke-dasharray="{max(0.1, share - gap):.2f} 200" '
+                f'transform="rotate({offset * 3.6 - 90:.2f} {cx:.1f} {cy:.1f})"/>'
             )
             offset += share
-        top = langs[0]
+        big = 18 if r >= 50 else 16
         out.append(
-            f'<text x="{cx}" y="{cy + 2}" text-anchor="middle" class="g t" font-size="20" font-weight="500">{top.percentage:.0f}%</text>'
-            f'<text x="{cx}" y="{cy + 20}" text-anchor="middle" class="g sb" font-size="11">{esc(truncate(top.name, 12))}</text>'
+            f'<text x="{cx:.1f}" y="{cy + 3:.1f}" text-anchor="middle" class="g t" font-size="{big}" font-weight="500">{langs[0].percentage:.0f}%</text>'
+            f'<text x="{cx:.1f}" y="{cy + 18:.1f}" text-anchor="middle" class="g sb" font-size="10">{esc(_fit(langs[0].name, r * 1.3, 10))}</text>'
         )
-        for i, lang in enumerate(langs):
-            ly = y + 82 + i * 26
-            lx = x + 184
+        lx = cx + r + stroke / 2 + 18
+        top_y = cy - (len(langs) - 1) * 12 + 4
+        for i, (lang, color) in enumerate(zip(langs, colors)):
+            ly = top_y + i * 24
             out.append(
-                f'<rect x="{lx}" y="{ly - 10}" width="12" height="12" rx="3" fill="{esc(lang.color)}"/>'
-                f'<text x="{lx + 20}" y="{ly}" class="g t" font-size="13">{esc(truncate(lang.name, 14))}</text>'
-                f'<text x="{x + w - 20:.1f}" y="{ly}" text-anchor="end" class="g sb" font-size="12">{lang.percentage:.1f}%</text>'
+                f'<circle cx="{lx + 5:.1f}" cy="{ly - 4:.1f}" r="5" fill="{color}"/>'
+                f'<text x="{lx + 17:.1f}" y="{ly:.1f}" class="g t" font-size="13">{esc(_fit(lang.name, x + w - 62 - lx, 13))}</text>'
+                f'<text x="{x + w - 20:.1f}" y="{ly:.1f}" text-anchor="end" class="g sb" font-size="12">{lang.percentage:.1f}%</text>'
             )
         return "".join(out)
 
-    def _services(self, stats: UserStats, pal: Palette, x: float, y: int, w: float, h: int) -> str:
-        out = [
-            self._card(pal, x, y, w, h, 0.35),
-            f'<text x="{x + 20:.1f}" y="{y + 32}" class="g t" font-size="15" font-weight="500">Pinned services</text>',
-        ]
+    def _rank_badge(self, pal: Palette, i: int, cx: float, cy: float) -> str:
+        if i < 3:
+            fill, ink = pal.accents[i], pal.on_accent[i]
+        else:
+            fill, ink = pal.chip, pal.sub
+        return (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="11" fill="{fill}"/>'
+                f'<text x="{cx:.1f}" y="{cy + 4:.1f}" text-anchor="middle" class="g" font-size="11" font-weight="500" fill="{ink}">{i + 1}</text>')
+
+    def _repo_list(self, stats: UserStats, pal: Palette, x: float, y: float, w: float, h: float) -> str:
+        """Compact: top 3 repositories as list items (Drive-like rows)."""
+        out = [self._card(pal, x, y, w, h, 0.3), self._title(x + 20, y + 32, "Top repositories")]
         if not stats.top_repos:
-            out.append(f'<text x="{x + 20:.1f}" y="{y + 70}" class="g sb" font-size="12">No public repositories yet</text>')
-        desc_chars = int((w - 76) / 6.3)
+            out.append(self._empty(pal, x + w / 2, y + h / 2 + 14, 0, "repos", "No public repositories yet", "Starred projects will show up here."))
+            return "".join(out)
         for i, repo in enumerate(stats.top_repos[:3]):
-            ry = y + 52 + i * 64
-            color = ACCENTS[i % 4]
+            ry = y + 50 + i * 54
+            mid = ry + 27
+            stars = f"★ {fmt_compact(repo.stars)}"
+            sw = _px(stars, 12, True) + 18
+            if i:
+                out.append(f'<line x1="{x + 56:.1f}" y1="{ry:.1f}" x2="{x + w - 16:.1f}" y2="{ry:.1f}" stroke="{pal.divider}"/>')
             out.append(
-                f'<rect x="{x + 14:.1f}" y="{ry}" width="{w - 28:.1f}" height="56" rx="12" fill="{pal.chip}"/>'
-                f'<circle cx="{x + 38:.1f}" cy="{ry + 28}" r="15" fill="{color}" fill-opacity=".16"/>'
-                f'{_shape(i, x + 38, ry + 28, color)}'
-                f'<text x="{x + 64:.1f}" y="{ry + 23}" class="g t" font-size="13.5" font-weight="500">{esc(truncate(repo.name, 30))}</text>'
-                f'<text x="{x + 64:.1f}" y="{ry + 42}" class="g sb" font-size="11.5">{esc(truncate(repo.description or "No description", desc_chars))}</text>'
-                f'<text x="{x + w - 26:.1f}" y="{ry + 23}" text-anchor="end" class="g sb" font-size="11.5">★ {esc(fmt_compact(repo.stars))}</text>'
+                f'<g class="pop" style="animation-delay:{0.35 + i * 0.06:.2f}s">'
+                f'{self._rank_badge(pal, i, x + 32, mid)}'
+                f'<text x="{x + 56:.1f}" y="{mid - 3:.1f}" class="g lk" font-size="14" font-weight="500">{esc(_fit(repo.name, w - 90 - sw, 14, True))}</text>'
+                f'<text x="{x + 56:.1f}" y="{mid + 15:.1f}" class="g sb" font-size="12">{esc(_fit(repo.description or repo.primary_language or "No description", w - 76, 12))}</text>'
+                f'<rect x="{x + w - 16 - sw:.1f}" y="{mid - 18:.1f}" width="{sw:.1f}" height="22" rx="11" fill="{pal.tonal}"/>'
+                f'<text x="{x + w - 16 - sw / 2:.1f}" y="{mid - 3:.1f}" text-anchor="middle" class="g lk" font-size="12" font-weight="500">{esc(stars)}</text>'
+                "</g>"
             )
         return "".join(out)
+
+    # ------------------------------------------------------------------ compact layout
 
     def _render_compact(self, stats: UserStats, opts: RenderOptions) -> str:
         pal = self._pal(opts)
         w = self.width
-        body = ["", ""]
-        name_x = 24
-        if opts.show("avatar") and stats.avatar_b64:
-            body.append(
-                '<clipPath id="av"><circle cx="50" cy="48" r="26"/></clipPath>'
-                f'<image href="{esc(stats.avatar_b64)}" x="24" y="22" width="52" height="52" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>'
-            )
-            name_x = 90
-        meta = " · ".join(p for p in (f"@{stats.username}", stats.location, stats.company) if p)
-        chip = truncate(opts.custom_title or "Developer overview", 26)
-        chip_w = len(chip) * 7.2 + 44
-        body.append(
-            f'<text x="{name_x}" y="44" class="g t" font-size="21" font-weight="500">{esc(truncate(stats.display_name, 34))}</text>'
-            f'<text x="{name_x}" y="66" class="g sb" font-size="12.5">{esc(truncate(meta, 58))}</text>'
-            f'<rect x="{w - 24 - chip_w:.1f}" y="30" width="{chip_w:.1f}" height="30" rx="15" fill="{pal.chip}" stroke="{pal.border}"/>'
-            + "".join(f'<circle cx="{w - 24 - chip_w + 16 + k * 6:.1f}" cy="45" r="2.6" fill="{c}"/>' for k, c in enumerate(ACCENTS))
-            + f'<text x="{w - 24 - chip_w + 46:.1f}" y="49.5" class="g t" font-size="12" font-weight="500">{esc(chip)}</text>'
-        )
-        y = 94
-        kpis = self._kpis(stats, opts, pal, y)
+        bar, bh = self._app_bar(stats, opts, pal)
+        body = ["", bar, self._profile_row(stats, opts, pal, bh + 50)]
+        y = bh + 76
+        kpis = self._kpis(stats, opts, pal, y, 92)
         if kpis:
             body.append(kpis)
-            y += 96 + 14
+            y += 92 + 12
         show_lang, show_repos = opts.show("languages"), opts.show("top_repos")
-        panel_h = 252
+        panel_h = 216
         if show_lang and show_repos:
-            body.append(self._donut(stats, pal, 24, y, 370, panel_h))
-            body.append(self._services(stats, pal, 406, y, 370, panel_h))
+            body.append(self._donut(stats, pal, 24, y, 340, panel_h, 50, 16, 0.25))
+            body.append(self._repo_list(stats, pal, 376, y, 400, panel_h))
         elif show_lang:
-            body.append(self._donut(stats, pal, 24, y, w - 48, panel_h))
+            body.append(self._donut(stats, pal, 24, y, w - 48, panel_h, 50, 16, 0.25))
         elif show_repos:
-            body.append(self._services(stats, pal, 24, y, w - 48, panel_h))
+            body.append(self._repo_list(stats, pal, 24, y, w - 48, panel_h))
         if show_lang or show_repos:
-            y += panel_h
-        h = y + 24
-        body[0] = f'<rect width="{w}" height="{h}" rx="20" fill="{pal.bg}"/>'
+            y += panel_h + 12
+        h = y + 4
+        body[0] = f'<rect width="{w}" height="{h}" rx="20" fill="{pal.canvas}"/>'
         return svg_document(w, h, "".join(body), style=self._style(pal), title=f"GitHub stats of @{stats.username}",
                             desc=f"{stats.display_name}: {stats.total_commits} commits, {stats.total_stars} stars")
 
     # ------------------------------------------------------------------ full layout
 
-    def _style_full(self, pal: Palette) -> str:
-        return self._style(pal) + (
-            ".grow{transform-box:fill-box;transform-origin:left;animation:grow .9s cubic-bezier(.2,0,0,1) both}"
-            "@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}"
-            ".up{transform-box:fill-box;transform-origin:bottom;animation:up .8s cubic-bezier(.2,0,0,1) both}"
-            "@keyframes up{from{transform:scaleY(0)}to{transform:scaleY(1)}}"
-            f".hd{{fill:{pal.sub};font-weight:500}}"
-        )
-
-    def _header_full(self, stats: UserStats, opts: RenderOptions, pal: Palette) -> str:
-        w = self.width
-        out = []
-        name_x = 24
-        if opts.show("avatar") and stats.avatar_b64:
-            out.append(
-                '<clipPath id="av"><circle cx="50" cy="48" r="26"/></clipPath>'
-                f'<image href="{esc(stats.avatar_b64)}" x="24" y="22" width="52" height="52" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>'
-                f'<circle cx="50" cy="48" r="26" fill="none" stroke="{pal.border}"/>'
-            )
-            name_x = 90
-        parts = [f"@{stats.username}", stats.location, stats.company]
-        if opts.show("age") and stats.account_age_years:
-            parts.append(f"{stats.account_age_years} {'year' if stats.account_age_years == 1 else 'years'} on GitHub")
-        meta = " · ".join(p for p in parts if p)
-        chip = _fit(opts.custom_title or "Developer overview", 200, 12, True)
-        chip_w = min(250, _px(chip, 12, True) + 58)
-        out.append(
-            f'<text x="{name_x}" y="44" class="g t" font-size="21" font-weight="500">{esc(_fit(stats.display_name, w - 70 - chip_w - name_x, 21, True))}</text>'
-            f'<text x="{name_x}" y="66" class="g sb" font-size="12.5">{esc(_fit(meta, w - 40 - chip_w - name_x, 12.5))}</text>'
-            f'<rect x="{w - 24 - chip_w:.1f}" y="30" width="{chip_w:.1f}" height="30" rx="15" fill="{pal.chip}" stroke="{pal.border}"/>'
-            + "".join(f'<circle cx="{w - 24 - chip_w + 16 + k * 6:.1f}" cy="45" r="2.6" fill="{c}"/>' for k, c in enumerate(ACCENTS))
-            + f'<text x="{w - 24 - chip_w + 46:.1f}" y="49.5" class="g t" font-size="12" font-weight="500">{esc(chip)}</text>'
-        )
-        return "".join(out)
-
-    def _empty(self, pal: Palette, cx: float, cy: float, kind: int, title: str, hint: str) -> str:
-        color = ACCENTS[kind % 4]
-        return (
-            f'<g class="pop" style="animation-delay:.3s">'
-            f'<circle cx="{cx:.1f}" cy="{cy - 26:.1f}" r="22" fill="{color}" fill-opacity=".14"/>'
-            f'{_shape(kind, cx, cy - 26, color)}'
-            f'<text x="{cx:.1f}" y="{cy + 14:.1f}" text-anchor="middle" class="g t" font-size="13.5" font-weight="500">{esc(title)}</text>'
-            f'<text x="{cx:.1f}" y="{cy + 33:.1f}" text-anchor="middle" class="g sb" font-size="11.5">{esc(hint)}</text>'
-            "</g>"
-        )
-
-    def _repo_table(self, stats: UserStats, pal: Palette, x: float, y: int, w: float, h: int) -> str:
+    def _repo_table(self, stats: UserStats, pal: Palette, x: float, y: float, w: float, h: float) -> str:
         repos = stats.top_repos[:10]
         sort_chip = "Sorted by stars"
-        cw = _px(sort_chip, 11, True) + 34
+        cw = _px(sort_chip, 12, True) + 50
+        chip_x = x + w - 16 - cw
         out = [
             self._card(pal, x, y, w, h, 0.2),
-            f'<g class="pop" style="animation-delay:.2s">'
-            f'<text x="{x + 20:.1f}" y="{y + 32}" class="g t" font-size="15" font-weight="500">Top repositories</text>'
-            f'<rect x="{x + w - 16 - cw:.1f}" y="{y + 15}" width="{cw:.1f}" height="24" rx="8" fill="none" stroke="{pal.border}"/>'
-            f'<polygon points="{x + w - 16 - cw + 12:.1f},{y + 24} {x + w - 16 - cw + 20:.1f},{y + 24} {x + w - 16 - cw + 16:.1f},{y + 30}" fill="{pal.sub}"/>'
-            f'<text x="{x + w - 16 - cw + 26:.1f}" y="{y + 31}" class="g t" font-size="11" font-weight="500">{sort_chip}</text>'
+            f'<g class="pop" style="animation-delay:.2s">{self._title(x + 20, y + 33, "Top repositories")}'
+            f'<rect x="{chip_x:.1f}" y="{y + 15}" width="{cw:.1f}" height="28" rx="8" fill="{pal.tonal}"/>'
+            f'<path d="M{chip_x + 11:.1f},{y + 29} l3.5,3.5 6.5,-7" fill="none" stroke="{pal.text}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<text x="{chip_x + 28:.1f}" y="{y + 33.5}" class="g t" font-size="12" font-weight="500">{sort_chip}</text>'
             "</g>",
         ]
         if not repos:
-            out.append(self._empty(pal, x + w / 2, y + h / 2 + 10, 1, "No public repositories yet",
+            out.append(self._empty(pal, x + w / 2, y + h / 2 + 10, 0, "repos", "No public repositories yet",
                                    "Starred projects will be ranked here."))
             return "".join(out)
         forks_end = x + w - 20
         stars_end = forks_end - 52
-        bar_w = 110 if w > 600 else 54
+        bar_w = 96 if w > 600 else 54
         bar_x = stars_end - 40 - bar_w
         lang_x = bar_x - 112
         name_x = x + 52
-        hy = y + 52
+        hy = y + 56
         out.append(
-            f'<line x1="{x + 1:.1f}" y1="{hy}" x2="{x + w - 1:.1f}" y2="{hy}" stroke="{pal.border}"/>'
-            f'<text x="{x + 30:.1f}" y="{hy + 20}" text-anchor="middle" class="g hd" font-size="11.5">#</text>'
-            f'<text x="{name_x:.1f}" y="{hy + 20}" class="g hd" font-size="11.5">Repository</text>'
-            f'<text x="{lang_x:.1f}" y="{hy + 20}" class="g hd" font-size="11.5">Language</text>'
-            f'<text x="{bar_x:.1f}" y="{hy + 20}" class="g hd" font-size="11.5">Stars</text>'
-            f'<text x="{forks_end:.1f}" y="{hy + 20}" text-anchor="end" class="g hd" font-size="11.5">Forks</text>'
-            f'<line x1="{x + 1:.1f}" y1="{hy + 30}" x2="{x + w - 1:.1f}" y2="{hy + 30}" stroke="{pal.border}"/>'
+            f'<rect x="{x + 1:.1f}" y="{hy:.1f}" width="{w - 2:.1f}" height="30" fill="{pal.chip}" fill-opacity=".7"/>'
+            f'<line x1="{x + 1:.1f}" y1="{hy}" x2="{x + w - 1:.1f}" y2="{hy}" stroke="{pal.divider}"/>'
+            f'<text x="{x + 30:.1f}" y="{hy + 19.5}" text-anchor="middle" class="g hd" font-size="12">#</text>'
+            f'<text x="{name_x:.1f}" y="{hy + 19.5}" class="g hd" font-size="12">Repository</text>'
+            f'<text x="{lang_x:.1f}" y="{hy + 19.5}" class="g hd" font-size="12">Language</text>'
+            f'<text x="{bar_x:.1f}" y="{hy + 19.5}" class="g hd" font-size="12">Stars</text>'
+            f'<path d="M{bar_x + 34:.1f},{hy + 11} v8 m-3,-3 l3,3 3,-3" fill="none" stroke="{pal.sub}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<text x="{forks_end:.1f}" y="{hy + 19.5}" text-anchor="end" class="g hd" font-size="12">Forks</text>'
+            f'<line x1="{x + 1:.1f}" y1="{hy + 30}" x2="{x + w - 1:.1f}" y2="{hy + 30}" stroke="{pal.divider}"/>'
         )
         top = max(repo.stars for repo in repos) or 1
+        outline = pal.stroke if pal.stroke != "none" else pal.divider
         for i, repo in enumerate(repos):
             ry = hy + 30 + i * 30
             mid = ry + 15
-            podium = i < 3
-            color = ACCENTS[i] if podium else pal.sub
             lang = repo.primary_language
             if lang:
                 label = _fit(lang, bar_x - lang_x - 40, 11)
                 pw = _px(label, 11) + 26
                 lang_cell = (
-                    f'<rect x="{lang_x:.1f}" y="{mid - 10}" width="{pw:.1f}" height="20" rx="6" fill="{esc(repo.language_color)}" fill-opacity=".16"/>'
+                    f'<rect x="{lang_x:.1f}" y="{mid - 10}" width="{pw:.1f}" height="20" rx="10" fill="none" stroke="{outline}"/>'
                     f'<circle cx="{lang_x + 10:.1f}" cy="{mid}" r="3.5" fill="{esc(repo.language_color)}"/>'
                     f'<text x="{lang_x + 18:.1f}" y="{mid + 4}" class="g t" font-size="11">{esc(label)}</text>'
                 )
@@ -356,64 +476,25 @@ class MaterialTheme(Theme):
             fill = max(4.0, bar_w * repo.stars / top) if repo.stars else 0
             out.append(
                 f'<g class="pop" style="animation-delay:{0.3 + i * 0.05:.2f}s">'
-                + (f'<line x1="{x + 16:.1f}" y1="{ry}" x2="{x + w - 16:.1f}" y2="{ry}" stroke="{pal.border}" stroke-opacity=".6"/>' if i else "")
-                + f'<circle cx="{x + 30:.1f}" cy="{mid}" r="10.5" fill="{color if podium else pal.chip}" fill-opacity="{".18" if podium else "1"}"/>'
-                f'<text x="{x + 30:.1f}" y="{mid + 4}" text-anchor="middle" class="g" font-size="11" font-weight="500" '
-                f'fill="{color if podium else pal.sub}">{i + 1}</text>'
-                f'<text x="{name_x:.1f}" y="{mid + 4.5}" class="g t" font-size="13" font-weight="500">{esc(_fit(repo.name, lang_x - 14 - name_x, 13, True))}</text>'
+                + (f'<line x1="{x + 1:.1f}" y1="{ry}" x2="{x + w - 1:.1f}" y2="{ry}" stroke="{pal.divider}"/>' if i else "")
+                + self._rank_badge(pal, i, x + 30, mid)
+                + f'<text x="{name_x:.1f}" y="{mid + 4.5}" class="g lk" font-size="13" font-weight="500">{esc(_fit(repo.name, lang_x - 14 - name_x, 13, True))}</text>'
                 f"{lang_cell}"
                 f'<rect x="{bar_x:.1f}" y="{mid - 2}" width="{bar_w}" height="4" rx="2" fill="{pal.track}"/>'
-                + (f'<rect class="grow" x="{bar_x:.1f}" y="{mid - 2}" width="{fill:.1f}" height="4" rx="2" fill="{BLUE}"/>' if fill else "")
-                + f'<text x="{stars_end:.1f}" y="{mid + 4}" text-anchor="end" class="g t" font-size="12.5" font-weight="500">{esc(fmt_compact(repo.stars))}</text>'
-                f'<text x="{forks_end:.1f}" y="{mid + 4}" text-anchor="end" class="g sb" font-size="12.5">{esc(fmt_compact(repo.forks))}</text>'
+                + (f'<rect class="grow" x="{bar_x:.1f}" y="{mid - 2}" width="{fill:.1f}" height="4" rx="2" fill="{pal.accents[0]}"/>' if fill else "")
+                + f'<text x="{stars_end:.1f}" y="{mid + 4}" text-anchor="end" class="g t" font-size="13" font-weight="500">{esc(fmt_compact(repo.stars))}</text>'
+                f'<text x="{forks_end:.1f}" y="{mid + 4}" text-anchor="end" class="g sb" font-size="13">{esc(fmt_compact(repo.forks))}</text>'
                 "</g>"
             )
         total = max(stats.public_repos, len(repos))
         fy = y + h - 16
         out.append(
-            f'<line x1="{x + 1:.1f}" y1="{fy - 20}" x2="{x + w - 1:.1f}" y2="{fy - 20}" stroke="{pal.border}"/>'
-            f'<text x="{x + w - 64:.1f}" y="{fy}" text-anchor="end" class="g sb" font-size="11.5">1–{len(repos)} of {esc(fmt_int(total))}</text>'
-            f'<path d="M{x + w - 46:.1f},{fy - 9} l-4,4 4,4 M{x + w - 26:.1f},{fy - 9} l4,4 -4,4" fill="none" stroke="{pal.sub}" '
-            'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".6"/>'
+            f'<line x1="{x + 1:.1f}" y1="{fy - 20}" x2="{x + w - 1:.1f}" y2="{fy - 20}" stroke="{pal.divider}"/>'
+            f'<text x="{x + 20:.1f}" y="{fy}" class="g sb" font-size="12">Rows per page: 10</text>'
+            f'<text x="{x + w - 70:.1f}" y="{fy}" text-anchor="end" class="g sb" font-size="12">1–{len(repos)} of {esc(fmt_int(total))}</text>'
+            f'<path d="M{x + w - 48:.1f},{fy - 9} l-4,4 4,4 M{x + w - 26:.1f},{fy - 9} l4,4 -4,4" fill="none" stroke="{pal.sub}" '
+            'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
         )
-        return "".join(out)
-
-    def _donut_full(self, stats: UserStats, pal: Palette, x: float, y: int, w: float, h: int) -> str:
-        out = [
-            self._card(pal, x, y, w, h, 0.25),
-            f'<text x="{x + 20:.1f}" y="{y + 32}" class="g t" font-size="15" font-weight="500">Languages</text>',
-        ]
-        langs = stats.languages[:5]
-        if not langs:
-            out.append(self._empty(pal, x + w / 2, y + h / 2 + 14, 3, "No language data yet", "Push some code to see the mix."))
-            return "".join(out)
-        r = 40
-        cx, cy = x + 20 + r + 7, y + 52 + (h - 52) / 2 - 6
-        total = sum(lang.percentage for lang in langs) or 1
-        common = f'cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="none" stroke-width="14" pathLength="100"'
-        out.append(f'<circle {common} stroke="{pal.track}"/>')
-        gap = 0.8 if len(langs) > 1 else 0
-        offset = 0.0
-        for lang in langs:
-            share = lang.percentage / total * 100
-            out.append(
-                f'<circle class="ring" {common} stroke="{esc(lang.color)}" stroke-dasharray="{max(0.1, share - gap):.2f} 200" '
-                f'transform="rotate({offset * 3.6 - 90:.2f} {cx:.1f} {cy:.1f})"/>'
-            )
-            offset += share
-        out.append(
-            f'<text x="{cx:.1f}" y="{cy + 3:.1f}" text-anchor="middle" class="g t" font-size="16" font-weight="500">{langs[0].percentage:.0f}%</text>'
-            f'<text x="{cx:.1f}" y="{cy + 17:.1f}" text-anchor="middle" class="g sb" font-size="9.5">{esc(_fit(langs[0].name, 50, 9.5))}</text>'
-        )
-        lx = cx + r + 22
-        top_y = cy - (len(langs) - 1) * 12
-        for i, lang in enumerate(langs):
-            ly = top_y + i * 24
-            out.append(
-                f'<rect x="{lx:.1f}" y="{ly - 9:.1f}" width="10" height="10" rx="3" fill="{esc(lang.color)}"/>'
-                f'<text x="{lx + 17:.1f}" y="{ly:.1f}" class="g t" font-size="12">{esc(_fit(lang.name, x + w - 72 - lx, 12))}</text>'
-                f'<text x="{x + w - 18:.1f}" y="{ly:.1f}" text-anchor="end" class="g sb" font-size="11.5">{lang.percentage:.1f}%</text>'
-            )
         return "".join(out)
 
     def _highlight_items(self, stats: UserStats, opts: RenderOptions) -> list[tuple[str, str]]:
@@ -427,110 +508,101 @@ class MaterialTheme(Theme):
         ]
         return [(label, value) for key, label, value in items if opts.show(key)]
 
-    def _highlights(self, items: list[tuple[str, str]], pal: Palette, x: float, y: int, w: float, h: int) -> str:
-        out = [
-            self._card(pal, x, y, w, h, 0.3),
-            f'<text x="{x + 20:.1f}" y="{y + 32}" class="g t" font-size="15" font-weight="500">Highlights</text>',
-        ]
+    def _highlights(self, items: list[tuple[str, str]], pal: Palette, x: float, y: float, w: float, h: float) -> str:
+        out = [self._card(pal, x, y, w, h, 0.3), self._title(x + 20, y + 32, "Highlights")]
         tw = (w - 36 - 10) / 2
         for i, (label, value) in enumerate(items):
             tx = x + 18 + (i % 2) * (tw + 10)
             ty = y + 48 + (i // 2) * 52
-            color = ACCENTS[i % 4]
+            color = pal.accents[i % 4]
             out.append(
                 f'<g class="pop" style="animation-delay:{0.35 + i * 0.05:.2f}s">'
                 f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="44" rx="12" fill="{pal.chip}"/>'
-                f'<rect x="{tx + 10:.1f}" y="{ty + 13}" width="4" height="18" rx="2" fill="{color}"/>'
-                f'<text x="{tx + 22:.1f}" y="{ty + 18}" class="g sb" font-size="10.5">{esc(label)}</text>'
-                f'<text x="{tx + 22:.1f}" y="{ty + 36}" class="g t" font-size="15" font-weight="500">{esc(_fit(value, tw - 30, 15, True))}</text>'
+                f'<circle cx="{tx + 12:.1f}" cy="{ty + 22}" r="3.5" fill="{color}"/>'
+                f'<text x="{tx + 22:.1f}" y="{ty + 18}" class="g sb" font-size="11">{esc(_fit(label, tw - 24, 11))}</text>'
+                f'<text x="{tx + 22:.1f}" y="{ty + 36}" class="g t" font-size="15" font-weight="500">{esc(_fit(value, tw - 28, 15, True))}</text>'
                 "</g>"
             )
         return "".join(out)
 
-    def _activity(self, stats: UserStats, pal: Palette, x: float, y: int, w: float, h: int) -> str:
+    def _activity(self, stats: UserStats, pal: Palette, x: float, y: float, w: float, h: float) -> str:
         activity = stats.recent_activity
         out = [
             self._card(pal, x, y, w, h, 0.4),
-            f'<text x="{x + 20:.1f}" y="{y + 32}" class="g t" font-size="15" font-weight="500">Activity '
-            f'<tspan class="sb" font-size="12" font-weight="400">· last 12 weeks</tspan></text>',
+            f'<text x="{x + 20:.1f}" y="{y + 32}" class="g t" font-size="16" font-weight="500">Activity '
+            f'<tspan class="sb" font-size="13" font-weight="400">· last 12 weeks</tspan></text>',
         ]
         split = x + 440
-        # ---- heatmap + summary
         if activity and any(activity):
             cells, columns = _week_cells(stats)
             cell, gap = 14, 4
             gx, gy = x + 54, y + 52
             for row, label in ((0, "Mon"), (2, "Wed"), (4, "Fri")):
-                out.append(f'<text x="{x + 20:.1f}" y="{gy + row * (cell + gap) + 11:.1f}" class="g sb" font-size="10.5">{label}</text>')
+                out.append(f'<text x="{x + 20:.1f}" y="{gy + row * (cell + gap) + 11:.1f}" class="g sb" font-size="11">{label}</text>')
             peak = max(activity)
-            out.append('<g class="pop" style="animation-delay:.45s">')
+            out.append('<g class="fade" style="animation-delay:.45s">')
             for col, row, count in cells:
                 level = 0 if count == 0 else min(4, 1 + int(3 * count / peak))
                 out.append(
                     f'<rect x="{gx + col * (cell + gap):.1f}" y="{gy + row * (cell + gap):.1f}" width="{cell}" height="{cell}" rx="4" '
-                    + (f'fill="{pal.track}"/>' if level == 0 else f'fill="{BLUE}" fill-opacity="{HEAT_OPACITY[level]}"/>')
+                    f'fill="{pal.heat[level]}"/>'
                 )
             out.append("</g>")
             sx = gx + columns * (cell + gap) + 16
             active = sum(1 for d in activity if d > 0)
             for k, (label, value, color) in enumerate((
-                ("Total", fmt_int(sum(activity)), BLUE),
-                ("Active days", f"{active}/{len(activity)}", GREEN),
-                ("Busiest day", fmt_int(peak), YELLOW),
+                ("Total", fmt_int(sum(activity)), pal.accents[0]),
+                ("Active days", f"{active}/{len(activity)}", pal.accents[3]),
+                ("Busiest day", fmt_int(peak), pal.accents[2]),
             )):
                 ty = gy + k * 42
                 out.append(
                     f'<circle cx="{sx + 4:.1f}" cy="{ty + 6}" r="4" fill="{color}"/>'
                     f'<text x="{sx + 14:.1f}" y="{ty + 10}" class="g sb" font-size="11">{label}</text>'
-                    f'<text x="{sx + 14:.1f}" y="{ty + 30}" class="g t" font-size="17" font-weight="500">{esc(value)}</text>'
+                    f'<text x="{sx + 14:.1f}" y="{ty + 30}" class="g t" font-size="18">{esc(_fit(value, split - sx - 24, 18))}</text>'
                 )
             lx = split - 20 - 26 - 5 * 14 - 28
             out.append(f'<text x="{lx:.1f}" y="{y + 31}" class="g sb" font-size="10">Less</text>')
             for k in range(5):
-                out.append(
-                    f'<rect x="{lx + 26 + k * 14:.1f}" y="{y + 22}" width="11" height="11" rx="3" '
-                    + (f'fill="{pal.track}"/>' if k == 0 else f'fill="{BLUE}" fill-opacity="{HEAT_OPACITY[k]}"/>')
-                )
+                out.append(f'<rect x="{lx + 26 + k * 14:.1f}" y="{y + 22}" width="11" height="11" rx="3" fill="{pal.heat[k]}"/>')
             out.append(f'<text x="{split - 20:.1f}" y="{y + 31}" text-anchor="end" class="g sb" font-size="10">More</text>')
         else:
-            out.append(self._empty(pal, (x + split) / 2, y + h / 2 + 10, 0, "No recent activity",
+            out.append(self._empty(pal, (x + split) / 2, y + h / 2 + 10, 0, "chart", "No recent activity",
                                    "Nothing contributed in the last 12 weeks."))
-        out.append(f'<line x1="{split:.1f}" y1="{y + 20}" x2="{split:.1f}" y2="{y + h - 20}" stroke="{pal.border}"/>')
+        out.append(f'<line x1="{split:.1f}" y1="{y + 20}" x2="{split:.1f}" y2="{y + h - 20}" stroke="{pal.divider}"/>')
         # ---- weekday bars
         totals = (list(stats.weekday_totals) + [0] * 7)[:7]
         peak_i = max(range(7), key=lambda d: totals[d])
         peak = totals[peak_i]
         left, right = split + 22, x + w - 20
-        out.append(f'<text x="{left:.1f}" y="{y + 32}" class="g t" font-size="13" font-weight="500">By weekday</text>')
+        out.append(f'<text x="{left:.1f}" y="{y + 32}" class="g t" font-size="14" font-weight="500">By weekday</text>')
         if peak:
             chip = f"Peak · {WEEKDAYS[peak_i]}"
-            pw = _px(chip, 11, True) + 20
+            pw = _px(chip, 11, True) + 22
             out.append(
-                f'<rect x="{right - pw:.1f}" y="{y + 17}" width="{pw:.1f}" height="22" rx="11" fill="{BLUE}" fill-opacity=".16"/>'
-                f'<text x="{right - pw / 2:.1f}" y="{y + 32}" text-anchor="middle" class="g" fill="{BLUE}" font-size="11" font-weight="500">{chip}</text>'
+                f'<rect x="{right - pw:.1f}" y="{y + 16}" width="{pw:.1f}" height="24" rx="8" fill="{pal.tonal}"/>'
+                f'<text x="{right - pw / 2:.1f}" y="{y + 32}" text-anchor="middle" class="g lk" font-size="11" font-weight="500">{chip}</text>'
             )
         base, top = y + h - 36, y + 66
         slot = (right - left) / 7
         bw = min(22, slot * 0.55)
-        out.append(f'<line x1="{left:.1f}" y1="{base}" x2="{right:.1f}" y2="{base}" stroke="{pal.border}"/>')
+        out.append(f'<line x1="{left:.1f}" y1="{base}" x2="{right:.1f}" y2="{base}" stroke="{pal.divider}"/>')
         for d, value in enumerate(totals):
             cx = left + slot * (d + 0.5)
             is_peak = bool(peak) and d == peak_i
             bh = max(bw, (base - top) * value / peak) if peak and value else 0
-            if peak:
-                out.append(f'<rect x="{cx - bw / 2:.1f}" y="{top}" width="{bw:.1f}" height="{base - top - 1}" rx="{bw / 2:.1f}" fill="{pal.track}" fill-opacity=".55"/>')
             if bh:
                 out.append(
                     f'<rect class="up" style="animation-delay:{0.45 + d * 0.05:.2f}s" x="{cx - bw / 2:.1f}" y="{base - 1 - bh:.1f}" '
-                    f'width="{bw:.1f}" height="{bh:.1f}" rx="{bw / 2:.1f}" fill="{BLUE}" fill-opacity="{1 if is_peak else .42}"/>'
+                    f'width="{bw:.1f}" height="{bh:.1f}" rx="6" fill="{pal.accents[0] if is_peak else pal.heat[2]}"/>'
                 )
             out.append(
-                f'<text x="{cx:.1f}" y="{base + 17}" text-anchor="middle" class="g {"t" if is_peak else "sb"}" font-size="11"'
+                f'<text x="{cx:.1f}" y="{base + 17}" text-anchor="middle" class="g {"lk" if is_peak else "sb"}" font-size="11"'
                 f'{" font-weight=\"500\"" if is_peak else ""}>{WEEKDAYS[d][0]}</text>'
             )
         if peak:
             cx = left + slot * (peak_i + 0.5)
-            out.append(f'<text x="{cx:.1f}" y="{top - 6}" text-anchor="middle" class="g t" font-size="10.5" font-weight="500">{esc(fmt_compact(peak))}</text>')
+            out.append(f'<text x="{cx:.1f}" y="{top - 6}" text-anchor="middle" class="g t" font-size="11" font-weight="500">{esc(fmt_compact(peak))}</text>')
         else:
             out.append(f'<text x="{(left + right) / 2:.1f}" y="{(top + base) / 2 + 4:.1f}" text-anchor="middle" class="g sb" font-size="12">No contributions yet</text>')
         return "".join(out)
@@ -538,12 +610,15 @@ class MaterialTheme(Theme):
     def _render_full(self, stats: UserStats, opts: RenderOptions) -> str:
         pal = self._pal(opts)
         w = self.width
-        body = ["", self._header_full(stats, opts, pal)]
-        y = 94
-        kpis = self._kpis(stats, opts, pal, y)
+        tabs = ["Overview"] + [label for key, label in (("top_repos", "Repositories"), ("languages", "Languages"),
+                                                         ("activity", "Activity")) if opts.show(key)]
+        bar, bh = self._app_bar(stats, opts, pal, tabs)
+        body = ["", bar, self._profile_row(stats, opts, pal, bh + 50)]
+        y = bh + 78
+        kpis = self._kpis(stats, opts, pal, y, 100)
         if kpis:
             body.append(kpis)
-            y += 96 + 14
+            y += 100 + 14
 
         side = []
         if opts.show("languages"):
@@ -553,14 +628,14 @@ class MaterialTheme(Theme):
             side.append(("hl", 60 + 52 * ((len(items) + 1) // 2)))
         if opts.show("top_repos"):
             side_h = sum(h for _, h in side) + 12 * (len(side) - 1)
-            main_h = max(side_h, 52 + 30 + 30 * max(3, len(stats.top_repos[:10])) + 44, 250)
+            main_h = max(side_h, 56 + 30 + 30 * max(3, len(stats.top_repos[:10])) + 44, 250)
             if side:
                 body.append(self._repo_table(stats, pal, 24, y, 476, main_h))
                 sy, free = y, main_h - side_h
                 for k, (kind, sh) in enumerate(side):
                     sh += free if k == len(side) - 1 else 0  # last card absorbs the slack
                     if kind == "lang":
-                        body.append(self._donut_full(stats, pal, 512, sy, 264, sh))
+                        body.append(self._donut(stats, pal, 512, sy, 264, sh, 36, 12, 0.25))
                     else:
                         body.append(self._highlights(items, pal, 512, sy, 264, sh))
                     sy += sh + 12
@@ -573,7 +648,7 @@ class MaterialTheme(Theme):
             for k, (kind, _) in enumerate(side):
                 sx = 24 + k * (cw + 12)
                 if kind == "lang":
-                    body.append(self._donut_full(stats, pal, sx, y, cw, sh))
+                    body.append(self._donut(stats, pal, sx, y, cw, sh, 36, 12, 0.25))
                 else:
                     body.append(self._highlights(items, pal, sx, y, cw, sh))
             y += sh + 14
@@ -581,9 +656,9 @@ class MaterialTheme(Theme):
         if opts.show("activity"):
             body.append(self._activity(stats, pal, 24, y, w - 48, 196))
             y += 196 + 14
-        h = max(y + 10, 100)
-        body[0] = f'<rect width="{w}" height="{h}" rx="20" fill="{pal.bg}"/>'
-        return svg_document(w, h, "".join(body), style=self._style_full(pal), title=f"GitHub stats of @{stats.username}",
+        h = y + 10
+        body[0] = f'<rect width="{w}" height="{h}" rx="20" fill="{pal.canvas}"/>'
+        return svg_document(w, h, "".join(body), style=self._style(pal), title=f"GitHub stats of @{stats.username}",
                             desc=f"{stats.display_name}: {stats.total_commits} commits, {stats.total_stars} stars, "
                                  f"top {min(10, len(stats.top_repos))} repositories")
 
@@ -595,13 +670,15 @@ class MaterialTheme(Theme):
     def render_error(self, title: str, detail: str, opts: RenderOptions) -> str:
         pal = self._pal(opts)
         w, h = self.width, 128
+        red = pal.accents[1]
         body = (
-            f'<rect width="{w}" height="{h}" rx="20" fill="{pal.bg}"/>'
+            f'<rect width="{w}" height="{h}" rx="20" fill="{pal.canvas}"/>'
             + self._card(pal, 24, 24, w - 48, 80)
-            + f'<circle cx="64" cy="64" r="18" fill="{RED}" fill-opacity=".14"/>'
-            + f'<path d="M64,55 V66 M64,72 V73" stroke="{RED}" stroke-width="3" stroke-linecap="round"/>'
-            + f'<text x="96" y="58" class="g t" font-size="16" font-weight="500">{esc(truncate(title, 60))}</text>'
-            + f'<text x="96" y="80" class="g sb" font-size="12.5">{esc(truncate(detail, 90))}</text>'
+            + "".join(f'<circle cx="{w - 66 + k * 9}" cy="64" r="3.4" fill="{c}"/>' for k, c in enumerate(VIVID))
+            + f'<circle cx="64" cy="64" r="20" fill="{red}" fill-opacity=".16"/>'
+            + f'<path d="M64,54 V66 M64,72.5 V73" stroke="{red}" stroke-width="3" stroke-linecap="round"/>'
+            + f'<text x="98" y="59" class="g t" font-size="16" font-weight="500">{esc(_fit(title, w - 220, 16, True))}</text>'
+            + f'<text x="98" y="81" class="g sb" font-size="13">{esc(_fit(detail, w - 220, 13))}</text>'
         )
         return svg_document(w, h, body, style=self._style(pal), title=title, desc=detail)
 
@@ -609,10 +686,10 @@ class MaterialTheme(Theme):
         pal = self._pal(opts)
         w, h = 520, 60
         text = f"Visitante de {truncate(label, 34)}"
+        stroke = pal.stroke if pal.stroke != "none" else pal.divider
         body = (
-            f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="29" fill="{pal.card}" stroke="{pal.border}"/>'
-            + "".join(f'<circle cx="{26 + k * 9}" cy="30" r="3.6" fill="{c}"/>' for k, c in enumerate(ACCENTS))
-            + f'<text x="72" y="35" class="g t" font-size="14" font-weight="500">{esc(text)}</text>'
+            f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="29" fill="{pal.card}" stroke="{stroke}"/>'
+            + "".join(f'<circle cx="{26 + k * 9}" cy="30" r="3.6" fill="{c}"/>' for k, c in enumerate(VIVID))
+            + f'<text x="72" y="35" class="g t" font-size="15" font-weight="500">{esc(_fit(text, w - 96, 15, True))}</text>'
         )
         return svg_document(w, h, body, style=self._style(pal), title=text)
-
