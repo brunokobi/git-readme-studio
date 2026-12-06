@@ -116,7 +116,7 @@ PALETTES: dict[tuple[str, str], SnakePalette] = {
                                         ("#5A3414", "#9A5418", "#D9761F", "#FFA040"), "#F28C28", "#6FB7C4", MONO),
     ("tcg_card", "dark"): SnakePalette("#12141C", "#F59E0B", "#F1F5F9", "#94A3B8", "#1E2230",
                                        ("#4C1D95", "#7C3AED", "#A855F7", "#F59E0B"), "#FACC15", "#F59E0B"),
-    ("football_manager", "dark"): SnakePalette("#0B1F14", "#22C55E", "#F8FAFC", "#86A893", "#123224",
+    ("football_manager", "dark"): SnakePalette("#08110C", "#22C55E", "#FACC15", "#9FB7A8", "#123224",
                                                ("#14532D", "#15803D", "#22C55E", "#EAB308"), "#F8FAFC", "#EAB308"),
     ("fluent", "dark"): SnakePalette("#1B1A19", "#3B3A39", "#F3F2F1", "#C8C6C4", "#2D2C2B",
                                      ("#0B3A5E", "#0F5A94", "#1F7FD1", "#2899F5"), "#F3F2F1", "#2899F5"),

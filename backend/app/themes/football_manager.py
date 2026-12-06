@@ -15,7 +15,8 @@ from datetime import date, datetime, timedelta, timezone
 from ..i18n import fit, is_wide, pick, text_units, weekday_name
 from ..models import UserStats
 from .base import (
-    ARCHETYPES, SANS, RenderOptions, Theme, archetype, esc, fmt_compact, fmt_int, log_score, svg_document, truncate,
+    ARCHETYPES, SANS, RenderOptions, Theme, archetype, esc, fmt_compact, fmt_int, log_score, star_points, svg_document,
+    truncate,
 )
 
 PITCH = "#0B1F14"
@@ -49,13 +50,13 @@ TEXT = {
         "desc_squad": ", squad of {n} repositories",
         "season_year": "SEASON {year}",
         "season_stats": "SEASON STATS",
-        "chemistry": "CHEMISTRY",
+        "chemistry": "CHEMISTRY STYLES",
         "xi_top": "STARTING XI · TOP REPOS",
         "no_squad_compact": "No squad selected yet",
         "embargo": "Season stats are under embargo",
         "tactics_secret": "Tactics kept secret",
         "no_chemistry": "No chemistry yet: the squad has not trained together",
-        "calendar": "SEASON CALENDAR · 12 WEEKS",
+        "calendar": "SEASON CALENDAR", "weeks12": "12 weeks",
         "no_fixtures": "Fixture list not published",
         "off_season": "Off-season: no matches",
         "form": "FORM",
@@ -96,13 +97,13 @@ TEXT = {
         "desc_squad": ", elenco de {n} repositórios",
         "season_year": "TEMPORADA {year}",
         "season_stats": "ESTATÍSTICAS DA TEMPORADA",
-        "chemistry": "ENTROSAMENTO",
+        "chemistry": "ESTILOS DE ENTROSAMENTO",
         "xi_top": "TITULARES · TOP REPOS",
         "no_squad_compact": "Nenhum elenco escalado ainda",
         "embargo": "Estatísticas da temporada sob sigilo",
         "tactics_secret": "Tática mantida em segredo",
         "no_chemistry": "Sem entrosamento ainda: o elenco nunca treinou junto",
-        "calendar": "CALENDÁRIO · 12 SEMANAS",
+        "calendar": "CALENDÁRIO", "weeks12": "12 semanas",
         "no_fixtures": "Tabela de jogos não divulgada",
         "off_season": "Férias: sem jogos",
         "form": "FASE",
@@ -143,13 +144,13 @@ TEXT = {
         "desc_squad": ", Kader aus {n} Repositories",
         "season_year": "SAISON {year}",
         "season_stats": "SAISONSTATISTIK",
-        "chemistry": "CHEMIE",
+        "chemistry": "CHEMIE-STILE",
         "xi_top": "STARTELF · TOP-REPOS",
         "no_squad_compact": "Noch kein Kader nominiert",
         "embargo": "Saisonstatistik unter Verschluss",
         "tactics_secret": "Taktik bleibt geheim",
         "no_chemistry": "Noch keine Chemie: der Kader hat nie zusammen trainiert",
-        "calendar": "SPIELPLAN · 12 WOCHEN",
+        "calendar": "SPIELPLAN", "weeks12": "12 Wochen",
         "no_fixtures": "Spielplan nicht veröffentlicht",
         "off_season": "Sommerpause: keine Spiele",
         "form": "FORM",
@@ -190,13 +191,13 @@ TEXT = {
         "desc_squad": ", {n} रिपॉज़िटरी की टीम",
         "season_year": "सीज़न {year}",
         "season_stats": "सीज़न के आँकड़े",
-        "chemistry": "तालमेल",
+        "chemistry": "तालमेल शैलियाँ",
         "xi_top": "प्लेइंग XI · टॉप रिपो",
         "no_squad_compact": "अभी तक कोई टीम नहीं चुनी गई",
         "embargo": "सीज़न के आँकड़े अभी गोपनीय हैं",
         "tactics_secret": "रणनीति गुप्त रखी गई है",
         "no_chemistry": "अभी तालमेल नहीं: टीम ने साथ अभ्यास नहीं किया",
-        "calendar": "सीज़न कैलेंडर · 12 हफ़्ते",
+        "calendar": "सीज़न कैलेंडर", "weeks12": "12 हफ़्ते",
         "no_fixtures": "मैच कार्यक्रम जारी नहीं हुआ",
         "off_season": "ऑफ़-सीज़न: कोई मैच नहीं",
         "form": "फ़ॉर्म",
@@ -238,13 +239,13 @@ TEXT = {
         "desc_squad": "，{n} 个仓库组成的阵容",
         "season_year": "{year} 赛季",
         "season_stats": "赛季数据",
-        "chemistry": "默契度",
+        "chemistry": "默契风格",
         "xi_top": "首发阵容 · 热门仓库",
         "no_squad_compact": "尚未选定阵容",
         "embargo": "赛季数据暂不公开",
         "tactics_secret": "战术保密",
         "no_chemistry": "还没有默契：球队尚未一起训练",
-        "calendar": "赛程 · 12 周",
+        "calendar": "赛程", "weeks12": "12 周",
         "no_fixtures": "赛程尚未公布",
         "off_season": "休赛期：没有比赛",
         "form": "近况",
@@ -285,13 +286,13 @@ TEXT = {
         "desc_squad": "、リポジトリ {n} 件のメンバー",
         "season_year": "{year} シーズン",
         "season_stats": "シーズン成績",
-        "chemistry": "連携",
+        "chemistry": "連携スタイル",
         "xi_top": "スタメン · 人気リポジトリ",
         "no_squad_compact": "まだメンバーが決まっていません",
         "embargo": "シーズン成績は非公開です",
         "tactics_secret": "戦術は秘密です",
         "no_chemistry": "まだ連携なし：チームは一緒に練習していません",
-        "calendar": "日程 · 12 週間",
+        "calendar": "日程", "weeks12": "12 週間",
         "no_fixtures": "日程は未発表です",
         "off_season": "オフシーズン：試合なし",
         "form": "調子",
@@ -432,21 +433,25 @@ def _card_path(x: float, y: float, w: float, h: float) -> str:
 
 
 def _stadium(width: int, height: int, pitch: int = 120) -> str:
-    stripes = "".join(
-        f'<rect x="{x}" y="{height - pitch}" width="50" height="{pitch}" fill="{STRIPE}"/>' for x in range(0, width, 100)
-    )
+    """Checkered dark frame with a green outline around a dark panel lit by two stadium beams."""
+    inner_w, inner_h = width - 28, height - 28
     return (
-        '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="#05070F"/><stop offset=".7" stop-color="#0A1A12"/>'
+        '<defs><pattern id="chk" width="16" height="16" patternUnits="userSpaceOnUse">'
+        '<rect width="16" height="16" fill="#0A0F0C"/><rect width="8" height="8" fill="#121A15"/>'
+        '<rect x="8" y="8" width="8" height="8" fill="#121A15"/></pattern>'
+        '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">'
+        '<stop offset="0" stop-color="#0B1410"/><stop offset=".6" stop-color="#08110C"/>'
         f'<stop offset="1" stop-color="{PITCH}"/></linearGradient>'
         '<radialGradient id="flood" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".9"/>'
         '<stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'
-        f'<rect width="{width}" height="{height}" rx="14" fill="url(#sky)"/>'
-        f'<g clip-path="url(#frame)">{stripes}'
+        f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="16" fill="url(#chk)" stroke="{GREEN}" '
+        'stroke-opacity=".55" stroke-width="2"/>'
+        f'<rect x="14" y="14" width="{inner_w}" height="{inner_h}" rx="12" fill="url(#sky)" stroke="#000" stroke-opacity=".6"/>'
+        f'<clipPath id="frame"><rect x="14" y="14" width="{inner_w}" height="{inner_h}" rx="12"/></clipPath>'
+        f'<g clip-path="url(#frame)">'
         f'<polygon class="beam" opacity=".1" points="120,0 200,0 420,{height} 60,{height}" fill="url(#flood)"/>'
         f'<polygon class="beam" opacity=".1" style="animation-delay:-3s" points="600,0 680,0 760,{height} 380,{height}" fill="url(#flood)"/>'
-        f'<line x1="0" y1="{height - pitch}" x2="{width}" y2="{height - pitch}" stroke="{LINE}"/></g>'
-        f'<clipPath id="frame"><rect width="{width}" height="{height}" rx="14"/></clipPath>'
+        f'<line x1="14" y1="{height - pitch}" x2="{width - 14}" y2="{height - pitch}" stroke="{LINE}"/></g>'
     )
 
 
@@ -464,6 +469,14 @@ FULL_STYLE = STYLE + (
     ".rise{transform-box:fill-box;transform-origin:bottom;animation:rise .9s ease-out both}"
     "@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}"
 )
+# Crystal facets of the card: (ax, ay, bx, by, cx, cy, opacity); negative opacity = darker shard.
+SHARDS = (
+    (0.0, 0.10, 0.34, 0.0, 0.16, 0.42, 0.10), (0.30, 0.0, 0.62, 0.0, 0.42, 0.30, -0.12),
+    (0.62, 0.0, 1.0, 0.18, 0.78, 0.40, 0.08), (0.0, 0.42, 0.22, 0.30, 0.10, 0.72, -0.14),
+    (1.0, 0.30, 1.0, 0.70, 0.80, 0.52, 0.12), (0.18, 0.62, 0.44, 0.88, 0.0, 0.92, 0.07),
+    (0.56, 0.80, 1.0, 0.66, 0.84, 1.0, -0.12), (0.40, 0.42, 0.66, 0.50, 0.50, 0.66, 0.05),
+    (0.70, 0.20, 0.92, 0.04, 0.88, 0.30, 0.14),
+)
 # Shirt numbers handed out to the squad list, in rank order.
 SHIRTS = (10, 9, 7, 11, 8, 4, 6, 5, 3, 1)
 HEAT = ("#13241A", "#14532D", "#15803D", "#22C55E", "#86EFAC")
@@ -474,6 +487,16 @@ POS_GROUP = {  # position -> badge colour (goalkeeper / defence / midfield / att
 }
 TIER_BADGE = {"bronze": ("#C98A55", "#2B1709"), "silver": ("#BCC3CC", "#141A22"),
               "gold": ("#E2B84A", "#2A1F04"), "special": ("#2B4FD8", "#F8E7A6")}
+
+# Chemistry style glyphs (24x24 box), handed to the languages in order.
+CHEM_ICONS = (
+    "M3,15 L12,6 L21,15 L17,15 L12,10 L7,15 Z M3,20 L12,11 L21,20 L17,20 L12,15 L7,20 Z",  # chevrons
+    "M13,2 L5,13 L11,13 L9,22 L19,9 L13,9 Z",  # bolt
+    "M12,2 L14.6,9 L22,9 L16,13.6 L18.3,21 L12,16.5 L5.7,21 L8,13.6 L2,9 L9.4,9 Z",  # star
+    "M12,2 L20,5 V11 C20,16 16.5,20 12,22 C7.5,20 4,16 4,11 V5 Z",  # shield
+    "M12,2 L21,12 L12,22 L3,12 Z M12,7 L16.5,12 L12,17 L7.5,12 Z",  # diamond
+    "M7,3 H17 L22,12 L17,21 H7 L2,12 Z",  # hexagon
+)
 
 
 def repo_rating(stars: int, forks: int) -> int:
@@ -599,17 +622,20 @@ class FootballManagerTheme(Theme):
             f'<path d="{path}" fill="url(#cardbg)"/>',
             f'<g clip-path="url(#cardclip)">',
         ]
-        # decorative diagonal facets
-        for i, (dx, op) in enumerate(((-40, 0.10), (60, 0.07), (150, 0.12), (230, 0.06))):
-            out.append(
-                f'<polygon points="{x + dx},{y + h} {x + dx + 70},{y} {x + dx + 110},{y} {x + dx + 40},{y + h}" '
-                f'fill="#fff" opacity="{op}"/>'
-            )
+        # crystal shards: fixed triangles in card units (0..1), lighter and darker than the base
+        for (ax, ay, bx2, by2, cx2, cy2, op) in SHARDS:
+            out.append(f'<polygon points="{x + ax * w:.1f},{y + ay * h:.1f} {x + bx2 * w:.1f},{y + by2 * h:.1f} '
+                       f'{x + cx2 * w:.1f},{y + cy2 * h:.1f}" fill="{"#fff" if op > 0 else "#000"}" opacity="{abs(op)}"/>')
         out.append(f'<rect class="shine" x="{x - 40}" y="{y}" width="120" height="{h}" fill="url(#sheen)" transform="skewX(-12)"/>')
         out.append("</g>")
-        out.append(f'<path d="{path}" fill="none" stroke="{accent}" stroke-width="2" stroke-opacity=".8"/>')
+        out.append(f'<path d="{path}" fill="none" stroke="{accent}" stroke-width="4" stroke-opacity=".95"/>'
+                   f'<path d="{path}" fill="none" stroke="#fff" stroke-width="1" stroke-opacity=".35"/>')
         inner = _card_path(x + 9, y + 10, w - 18, h - 20)
-        out.append(f'<path d="{inner}" fill="none" stroke="{accent}" stroke-width="1" stroke-opacity=".45"/>')
+        out.append(f'<path d="{inner}" fill="none" stroke="{accent}" stroke-width="1.2" stroke-opacity=".6"/>')
+        # crest on the top edge: a small shield with a star
+        cx, cy = x + w / 2, y + 6
+        out.append(f'<path d="M{cx - 13},{cy - 9} h26 v11 q0,10 -13,15 q-13,-5 -13,-15 Z" fill="{c3}" stroke="{accent}" '
+                   f'stroke-width="1.5"/><polygon points="{star_points(cx, cy + 3, 6, 2.6)}" fill="{accent}"/>')
 
         # rating block
         pos, pos_size = _sized(tx["pos"][POSITIONS[archetype(stats)]], 19, 60)
@@ -698,23 +724,28 @@ class FootballManagerTheme(Theme):
     def _chemistry(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         if not opts.show("languages") or not stats.languages:
             return ""
-        x, y, w = 330, 196, 432
-        out = [self._heading(x, y, tx["chemistry"], opts.lang)]
-        cursor = x
-        bar = []
-        for lang in stats.languages:
-            seg = w * lang.percentage / 100
-            bar.append(f'<rect x="{cursor:.1f}" y="{y + 10}" width="{max(seg - 2, 1):.1f}" height="10" rx="2" fill="{esc(lang.color)}"/>')
-            cursor += seg
-        out.append(f'<g class="grow">{"".join(bar)}</g>')
-        lx = x
-        for lang in stats.languages[:4]:
-            label = f"{truncate(lang.name, 12)} {lang.percentage:.0f}%"
+        x, y, w = 330, 186, 432
+        return self._heading(x, y, tx["chemistry"], opts.lang) + self._chem_icons(stats, x - 6, y + 8, w + 12, 6)
+
+    def _chem_icons(self, stats: UserStats, x: float, y: float, w: float, count: int) -> str:
+        """One gold style glyph per language, with the name and share on one line under it."""
+        langs = stats.languages[:count]
+        slot = w / max(4, len(langs))
+        out = []
+        for i, lng in enumerate(langs):
+            cx = x + slot * i + slot / 2
+            pct = f" {lng.percentage:.0f}%"
+            name = _fit(lng.name, slot - 8 - _text_px(pct, 9), 9.5)
             out.append(
-                f'<circle cx="{lx + 4}" cy="{y + 34}" r="4" fill="{esc(lang.color)}"/>'
-                f'<text x="{lx + 12}" y="{y + 38}" class="s ink" font-size="10.5">{esc(label)}</text>'
+                f'<g class="pop" style="animation-delay:{0.08 * i + 0.2:.2f}s">'
+                f'<rect x="{cx - 13:.1f}" y="{y}" width="26" height="26" rx="6" fill="#fff" fill-opacity=".05" stroke="{GOLD}" '
+                'stroke-opacity=".35"/>'
+                f'<path transform="translate({cx - 7.8:.1f} {y + 5.2:.1f}) scale(.65)" d="{CHEM_ICONS[i % len(CHEM_ICONS)]}" '
+                f'fill="{GOLD}" fill-rule="evenodd"/>'
+                f'<circle cx="{cx + 11:.1f}" cy="{y + 2}" r="3.5" fill="{esc(lng.color)}" stroke="#08110C" stroke-width="1.5"/>'
+                f'<text x="{cx:.1f}" y="{y + 39}" text-anchor="middle" class="s ink" font-size="9.5" font-weight="700">'
+                f'{esc(name)}<tspan class="gd" font-size="9">{pct}</tspan></text></g>'
             )
-            lx += 18 + len(label) * 6
         return "".join(out)
 
     def _squad(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
@@ -851,29 +882,21 @@ class FootballManagerTheme(Theme):
             out.append(f'<rect x="{x}" y="{y + 10}" width="{w}" height="10" rx="2" fill="#fff" fill-opacity=".06"/>'
                        f'<text x="{x}" y="{y + 38}" class="s dim" font-size="11">{esc(_fit(tx["no_chemistry"], w, 11))}</text>')
             return "".join(out)
-        cursor, bar = x, []
-        for lang in stats.languages:
-            seg = w * lang.percentage / 100
-            bar.append(f'<rect x="{cursor:.1f}" y="{y + 10}" width="{max(seg - 2, 1):.1f}" height="10" rx="2" fill="{esc(lang.color)}"/>')
-            cursor += seg
-        out.append(f'<g class="grow">{"".join(bar)}</g>')
-        lx = x
-        for lang in stats.languages[:5]:
-            label = f"{truncate(lang.name, 12)} {lang.percentage:.0f}%"
-            width = 18 + len(label) * 5.6
-            if lx + width > x + w + 10:
-                break
-            out.append(
-                f'<circle cx="{lx + 4}" cy="{y + 34}" r="4" fill="{esc(lang.color)}"/>'
-                f'<text x="{lx + 12}" y="{y + 38}" class="s ink" font-size="10">{esc(label)}</text>'
-            )
-            lx += width
+        out.append(self._chem_icons(stats, x - 6, y + 6, w + 12, 6))
         return "".join(out)
 
     def _form(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         lang = opts.lang
         x, y = 330, 300
-        out = [self._heading(x, y, tx["calendar"], lang, max_px=218)]
+        head_px = min(140.0, _text_px(tx["calendar"], 10 if lang not in NO_SPACING else 11, 0 if lang in NO_SPACING else 2))
+        pill = _fit(tx["weeks12"], 70, 9.5)
+        pill_w = _text_px(pill, 9.5) + 18
+        px = x + head_px + 10
+        out = [self._heading(x, y, tx["calendar"], lang, max_px=140),
+               '<defs><linearGradient id="wk" x1="0" x2="1"><stop offset="0" stop-color="#16A34A"/>'
+               f'<stop offset="1" stop-color="{GOLD}"/></linearGradient></defs>'
+               f'<rect class="grow" x="{px:.1f}" y="{y - 11}" width="{pill_w:.1f}" height="15" rx="7.5" fill="url(#wk)"/>'
+               f'<text x="{px + 9:.1f}" y="{y}" class="s" font-size="9.5" font-weight="800" fill="#06200F">{esc(pill)}</text>']
         if not opts.show("activity"):
             out.append(f'<text x="{x}" y="{y + 40}" class="s dim" font-size="12">{esc(_fit(tx["no_fixtures"], 432, 12))}</text>')
             return "".join(out)
@@ -957,7 +980,7 @@ class FootballManagerTheme(Theme):
         title_spacing = 0 if lang in NO_SPACING else 2
         title_px = _text_px(tx["squad_list"], 12, title_spacing)
         out = [
-            f'<rect x="{x}" y="{y}" width="{w}" height="{52 + rh * 10 + 10}" rx="12" fill="#04100A" fill-opacity=".72" stroke="{LINE}"/>',
+            f'<rect x="{x}" y="{y}" width="{w}" height="{52 + rh * 10 + 10}" rx="12" fill="#04100A" fill-opacity=".8" stroke="{GREEN}" stroke-opacity=".35"/>',
             f'<text x="{x + 16}" y="{y + 22}" class="s ink" font-size="12" font-weight="800"{_ls(2, lang)}>{esc(tx["squad_list"])}</text>'
             f'<text x="{x + 16 + title_px + 14:.1f}" y="{y + 22}" class="s dim" font-size="10" font-weight="700"{_ls(1.5, lang)}>'
             f'{esc(tx["top10"])}</text>',

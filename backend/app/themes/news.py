@@ -30,79 +30,79 @@ TEXT: dict[str, dict[str, object]] = {
     "en": {
         "titles": {"neon_sunset": "AI NEWS // LIVE", "rpg": "Guild Board · News of the Realm",
                    "arcade": "AI NEWS HIGH SCORES", "scifi_hud": "INCOMING TRANSMISSIONS", "tcg_card": "News Grimoire",
-                   "football_manager": "BREAKING NEWS", "fluent": "AI news feed", "material": "AI News",
+                   "football_manager": "TOP SQUAD NEWS // TRANSFER MARKET ALERTS", "fluent": "AI news feed", "material": "AI News",
                    "kawaii_pink": "Sweet AI News"},
         "subtitle": "Top {n} in AI right now", "updated": "updated {ago}", "live": "LIVE",
         "levels": {"URGENTE": "URGENT", "DESTAQUE": "FEATURED", "RELEVANTE": "RELEVANT"},
         "rarity": {"URGENTE": "LEGENDARY", "DESTAQUE": "EPIC", "RELEVANTE": "RARE"},
         "ordinal": ("1ST", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH", "8TH", "9TH", "10TH"),
-        "source": "Source: brunokobi.tech/news · 54 feeds, untranslated", "read": "Click to read →",
+        "source": "Source: brunokobi.tech/news · 54 feeds, untranslated", "read": "Click to read →", "market_btn": "VIEW ALL NEWS // TRANSFER MARKET",
         "err_sub": "Feed temporarily unavailable", "err_detail": "The news will be back in a few minutes",
         "err_title": "News unavailable",
     },
     "pt": {
         "titles": {"neon_sunset": "NOTÍCIAS DE IA // AO VIVO", "rpg": "Pregão da Guilda · Notícias do Reino",
                    "arcade": "RANKING DE NOTÍCIAS DE IA", "scifi_hud": "TRANSMISSÕES RECEBIDAS",
-                   "tcg_card": "Grimório de Notícias", "football_manager": "PLANTÃO DE NOTÍCIAS",
+                   "tcg_card": "Grimório de Notícias", "football_manager": "NOTÍCIAS DO ELENCO // ALERTAS DO MERCADO",
                    "fluent": "Feed de notícias de IA", "material": "Notícias de IA",
                    "kawaii_pink": "Notícias fofas de IA"},
         "subtitle": "Top {n} do momento em IA", "updated": "atualizado {ago}", "live": "AO VIVO",
         "levels": {"URGENTE": "URGENTE", "DESTAQUE": "DESTAQUE", "RELEVANTE": "RELEVANTE"},
         "rarity": {"URGENTE": "LENDÁRIA", "DESTAQUE": "ÉPICA", "RELEVANTE": "RARA"},
         "ordinal": tuple(f"{n}º" for n in range(1, 11)),
-        "source": "Fonte: brunokobi.tech/news · 54 feeds, sem tradução", "read": "Clique para ler →",
+        "source": "Fonte: brunokobi.tech/news · 54 feeds, sem tradução", "read": "Clique para ler →", "market_btn": "VER TODAS AS NOTÍCIAS // MERCADO DA BOLA",
         "err_sub": "Feed temporariamente indisponível", "err_detail": "As notícias voltam em alguns minutos",
         "err_title": "Notícias indisponíveis",
     },
     "de": {
         "titles": {"neon_sunset": "KI-NEWS // LIVE", "rpg": "Gildenbrett · Kunde aus dem Reich",
                    "arcade": "KI-NEWS-HIGHSCORES", "scifi_hud": "EINGEHENDE ÜBERTRAGUNGEN",
-                   "tcg_card": "Nachrichten-Grimoire", "football_manager": "EILMELDUNGEN",
+                   "tcg_card": "Nachrichten-Grimoire", "football_manager": "KADER-NEWS // TRANSFERMARKT-ALARM",
                    "fluent": "KI-Newsfeed", "material": "KI-News",
                    "kawaii_pink": "Süße KI-News"},
         "subtitle": "Die Top {n} der KI gerade jetzt", "updated": "aktualisiert {ago}", "live": "LIVE",
         "levels": {"URGENTE": "DRINGEND", "DESTAQUE": "IM FOKUS", "RELEVANTE": "RELEVANT"},
         "rarity": {"URGENTE": "LEGENDÄR", "DESTAQUE": "EPISCH", "RELEVANTE": "SELTEN"},
         "ordinal": tuple(f"{n}." for n in range(1, 11)),
-        "source": "Quelle: brunokobi.tech/news · 54 Feeds, unübersetzt", "read": "Zum Lesen klicken →",
+        "source": "Quelle: brunokobi.tech/news · 54 Feeds, unübersetzt", "read": "Zum Lesen klicken →", "market_btn": "ALLE NEWS // TRANSFERMARKT",
         "err_sub": "Feed vorübergehend nicht verfügbar", "err_detail": "Die News sind in ein paar Minuten zurück",
         "err_title": "News nicht verfügbar",
     },
     "hi": {
         "titles": {"neon_sunset": "AI न्यूज़ // लाइव", "rpg": "गिल्ड का ऐलान · राज्य के समाचार",
                    "arcade": "AI न्यूज़ हाई स्कोर", "scifi_hud": "आने वाले संदेश", "tcg_card": "समाचारों की जादुई किताब",
-                   "football_manager": "ब्रेकिंग न्यूज़", "fluent": "AI समाचार फ़ीड", "material": "AI समाचार",
+                   "football_manager": "टीम समाचार // ट्रांसफ़र अलर्ट", "fluent": "AI समाचार फ़ीड", "material": "AI समाचार",
                    "kawaii_pink": "प्यारी AI ख़बरें"},
         "subtitle": "AI में अभी के टॉप {n}", "updated": "अपडेट {ago}", "live": "लाइव",
         "levels": {"URGENTE": "तत्काल", "DESTAQUE": "ख़ास", "RELEVANTE": "प्रासंगिक"},
         "rarity": {"URGENTE": "लेजेंडरी", "DESTAQUE": "एपिक", "RELEVANTE": "रेयर"},
         "ordinal": ("1ST", "2ND", "3RD", "4TH", "5TH", "6TH", "7TH", "8TH", "9TH", "10TH"),
-        "source": "स्रोत: brunokobi.tech/news · 54 फ़ीड, बिना अनुवाद", "read": "पढ़ने के लिए क्लिक करें →",
+        "source": "स्रोत: brunokobi.tech/news · 54 फ़ीड, बिना अनुवाद", "read": "पढ़ने के लिए क्लिक करें →", "market_btn": "सभी समाचार // ट्रांसफ़र बाज़ार",
         "err_sub": "फ़ीड अस्थायी रूप से उपलब्ध नहीं", "err_detail": "समाचार कुछ मिनटों में लौटेंगे",
         "err_title": "समाचार उपलब्ध नहीं",
     },
     "zh": {
         "titles": {"neon_sunset": "AI 新闻 // 直播", "rpg": "公会布告 · 王国快讯", "arcade": "AI 新闻排行榜",
-                   "scifi_hud": "接收传输中", "tcg_card": "新闻魔导书", "football_manager": "突发新闻",
+                   "scifi_hud": "接收传输中", "tcg_card": "新闻魔导书", "football_manager": "球队要闻 // 转会快讯",
                    "fluent": "AI 新闻动态", "material": "AI 新闻",
                    "kawaii_pink": "甜甜的 AI 新闻"},
         "subtitle": "AI 当下热门 Top {n}", "updated": "{ago}更新", "live": "直播",
         "levels": {"URGENTE": "紧急", "DESTAQUE": "焦点", "RELEVANTE": "相关"},
         "rarity": {"URGENTE": "传说", "DESTAQUE": "史诗", "RELEVANTE": "稀有"},
         "ordinal": tuple(f"第{n}" for n in range(1, 11)),
-        "source": "来源：brunokobi.tech/news · 54 个信息源，未翻译", "read": "点击阅读 →",
+        "source": "来源：brunokobi.tech/news · 54 个信息源，未翻译", "read": "点击阅读 →", "market_btn": "查看全部新闻 // 转会市场",
         "err_sub": "信息流暂时不可用", "err_detail": "新闻将在几分钟后恢复", "err_title": "新闻暂不可用",
     },
     "ja": {
         "titles": {"neon_sunset": "AIニュース // ライブ", "rpg": "ギルド掲示板 · 王国の知らせ",
                    "arcade": "AIニュース ハイスコア", "scifi_hud": "通信受信中", "tcg_card": "ニュースの魔導書",
-                   "football_manager": "速報", "fluent": "AIニュースフィード", "material": "AIニュース",
+                   "football_manager": "チームニュース // 移籍速報", "fluent": "AIニュースフィード", "material": "AIニュース",
                    "kawaii_pink": "ゆめかわ AIニュース"},
         "subtitle": "いまのAIトップ{n}", "updated": "{ago}更新", "live": "ライブ",
         "levels": {"URGENTE": "緊急", "DESTAQUE": "注目", "RELEVANTE": "関連"},
         "rarity": {"URGENTE": "レジェンド", "DESTAQUE": "エピック", "RELEVANTE": "レア"},
         "ordinal": tuple(f"{n}位" for n in range(1, 11)),
-        "source": "出典: brunokobi.tech/news · 54 フィード（原文のまま）", "read": "クリックして読む →",
+        "source": "出典: brunokobi.tech/news · 54 フィード（原文のまま）", "read": "クリックして読む →", "market_btn": "全ニュースを見る // 移籍市場",
         "err_sub": "フィードは一時的に利用できません", "err_detail": "ニュースは数分後に戻ります",
         "err_title": "ニュースを表示できません",
     },
@@ -148,6 +148,16 @@ def _scanlines(h: int, st: BadgeStyle) -> str:
     return ('<defs><pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">'
             '<rect width="4" height="1" fill="#00FF41" opacity=".05"/></pattern></defs>'
             f'<rect x="2" y="2" width="{W - 4}" height="{h - 4}" fill="url(#scan)"/>')
+
+
+def _squad_board(h: int, st: BadgeStyle) -> str:
+    """Checkered frame with a green outline around a dark pitch-green panel (football)."""
+    return ('<defs><pattern id="nchk" width="16" height="16" patternUnits="userSpaceOnUse">'
+            '<rect width="16" height="16" fill="#0A0F0C"/><rect width="8" height="8" fill="#121A15"/>'
+            '<rect x="8" y="8" width="8" height="8" fill="#121A15"/></pattern></defs>'
+            f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="url(#nchk)" stroke="#22C55E" stroke-opacity=".55" stroke-width="2"/>'
+            f'<rect x="12" y="12" width="{W - 24}" height="{h - 24}" rx="10" fill="#0B1F14" stroke="#22C55E" stroke-opacity=".7" stroke-width="1.5"/>'
+            f'<rect x="{W - PAD - 92}" y="22" width="92" height="22" rx="3" fill="#DC2626"/>')
 
 
 def _pitch(h: int, st: BadgeStyle) -> str:
@@ -201,7 +211,7 @@ SKINS: dict[str, Skin] = {
     "arcade": Skin("", lambda i, it, tx: tx["ordinal"][i], chip_shape="square", show_score=True),
     "scifi_hud": Skin("", lambda i, it, tx: f"TX{i + 1:02d}", _brackets, "square"),
     "tcg_card": Skin("", lambda i, it, tx: f"#{i + 1:02d}", _ornaments, show_score=True),
-    "football_manager": Skin("", lambda i, it, tx: str(i + 1), _pitch),
+    "football_manager": Skin("", lambda i, it, tx: str(i + 1), _squad_board),
     "fluent": Skin("", _initial, _app_bar),
     "material": Skin("", _initial, chip_shape="pill"),
     "kawaii_pink": Skin("", lambda i, it, tx: str(i + 1), _lace, "pill"),
@@ -344,7 +354,8 @@ def render_news(feed: NewsFeed, theme_id: str, opts: RenderOptions, limit: int =
     light = opts.mode == "light" and (theme_id, "light") in {("fluent", "light"), ("material", "light"), ("kawaii_pink", "light")}
     now = now or datetime.now(timezone.utc)
     items = feed.items[: max(1, min(limit, 10))]
-    h = HEAD + len(items) * ROW + FOOT + 6
+    button = theme_id == "football_manager"
+    h = HEAD + len(items) * ROW + FOOT + 6 + (58 if button else 0)
     updated = _ago(feed.generated_at, now, lang)
     subtitle = tx["subtitle"].format(n=len(items)) + (" · " + tx["updated"].format(ago=updated) if updated else "")
     title = opts.custom_title or _skin_title(theme_id, skin, tx)
@@ -378,11 +389,23 @@ def render_news(feed: NewsFeed, theme_id: str, opts: RenderOptions, limit: int =
             row.append(f'<line x1="{x}" y1="{y + ROW}" x2="{W - PAD}" y2="{y + ROW}" stroke="{st.border}" '
                        'stroke-opacity=".22" stroke-dasharray="3 4"/>')
         parts.append(f'<g class="row" style="animation-delay:{i * 0.12:.2f}s">{"".join(row)}</g>')
-    fy = h - 16
-    parts.append(f'<text x="{PAD}" y="{fy}" font-family="{font}" font-size="11" fill="{st.sub}">'
-                 f'{esc(fit(tx["source"], 80))}</text>'
-                 f'<text x="{W - PAD}" y="{fy}" text-anchor="end" font-family="{font}" font-size="11" font-weight="700" '
-                 f'fill="{st.accent}">{esc(fit(tx["read"], 30))}</text>')
+    fy = h - (26 if button else 16)
+    if button:  # "view all news // transfer market" call to action instead of the small link
+        label = fit(tx["market_btn"], 60)
+        bw = _width(label, 13, st) + 48
+        by = HEAD + len(items) * ROW + 10
+        parts.append(f'<rect x="{W / 2 - bw / 2:.1f}" y="{by}" width="{bw:.1f}" height="32" rx="9" fill="#EAB308" fill-opacity=".06" '
+                     f'stroke="#EAB308" stroke-width="1.5"/>'
+                     f'<text x="{W / 2}" y="{by + 21}" text-anchor="middle" font-family="{font}" font-size="13" font-weight="800" '
+                     f'fill="#FACC15"{_spacing(lang, ".8")}>{esc(label)}</text>'
+                     f'<text x="{PAD}" y="{fy}" font-family="{font}" font-size="11" fill="{st.sub}">{esc(fit(tx["source"], 80))}</text>'
+                     f'<text x="{W - PAD}" y="{fy}" text-anchor="end" font-family="{font}" font-size="11" font-weight="700" '
+                     f'fill="{st.accent}">{esc(fit(tx["read"], 30))}</text>')
+    else:
+        parts.append(f'<text x="{PAD}" y="{fy}" font-family="{font}" font-size="11" fill="{st.sub}">'
+                     f'{esc(fit(tx["source"], 80))}</text>'
+                     f'<text x="{W - PAD}" y="{fy}" text-anchor="end" font-family="{font}" font-size="11" font-weight="700" '
+                     f'fill="{st.accent}">{esc(fit(tx["read"], 30))}</text>')
     style = STYLE.replace("var(--sweep,300px)", f"{h - HEAD - 6}px")
     return svg_document(W, h, "".join(parts), style=style, title=title,
                         desc="; ".join(fit(i.title, 80) for i in items))

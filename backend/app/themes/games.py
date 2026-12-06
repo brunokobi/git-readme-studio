@@ -7,7 +7,7 @@ Every game is pure SVG + CSS keyframes (safe inside a README image) and loops fo
 - rpg                  -> Treasure Hunt: a hero walks the dungeon collecting gold and gems
 - scifi_hud            -> Defuse Protocol: a scanner sweeps the columns, defusing every armed day
 - tcg_card             -> Memory Duel: face-down cards flip in a wave, revealing the year
-- football_manager     -> Dribble: a ball runs through every active day, then GOAL!
+- football_manager     -> Dribble Challenge: a ball runs across a chalk pitch through every active day, then GOAL!
 - fluent               -> Minesweeper: a click reveals the board in a flood
 - material             -> Breakout: paddle and ball clear the board column by column
 - kawaii_pink          -> Bow Hunt: a magic wand unwraps the board, revealing bows, hearts and stars
@@ -43,7 +43,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "Site secure. Nothing to defuse."},
         "tcg_card": {"name": "Memory Duel", "right": None, "first": "{n} cards revealed",
                      "empty": "No cards in the deck yet."},
-        "football_manager": {"name": "Dribble", "right": "{n} touches · {w} weeks", "first": "{n} active days",
+        "football_manager": {"name": "Dribble Challenge", "right": "{n} touches · {w} weeks", "first": "{n} active days",
                              "empty": "Kick-off pending. Push some commits!"},
         "fluent": {"name": "Minesweeper", "right": None, "first": "{n} active days", "empty": "Nothing to sweep yet."},
         "material": {"name": "Breakout", "right": None, "first": "{n} bricks", "empty": "No bricks to break yet."},
@@ -62,7 +62,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "Área segura. Nada para desarmar."},
         "tcg_card": {"name": "Duelo da Memória", "right": None, "first": "{n} cartas reveladas",
                      "empty": "Ainda não há cartas no baralho."},
-        "football_manager": {"name": "Drible", "right": "{n} toques · {w} semanas", "first": "{n} dias ativos",
+        "football_manager": {"name": "Desafio de Drible", "right": "{n} toques · {w} semanas", "first": "{n} dias ativos",
                              "empty": "Aguardando o pontapé inicial. Manda uns commits!"},
         "fluent": {"name": "Campo Minado", "right": None, "first": "{n} dias ativos",
                    "empty": "Nenhuma casa para abrir ainda."},
@@ -83,7 +83,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "Gebiet sicher. Nichts zu entschärfen."},
         "tcg_card": {"name": "Memory-Duell", "right": None, "first": "{n} Karten aufgedeckt",
                      "empty": "Noch keine Karten im Deck."},
-        "football_manager": {"name": "Dribbling", "right": "{n} Ballkontakte · {w} Wochen", "first": "{n} aktive Tage",
+        "football_manager": {"name": "Dribbel-Challenge", "right": "{n} Ballkontakte · {w} Wochen", "first": "{n} aktive Tage",
                              "empty": "Anstoß steht noch aus. Pushe ein paar Commits!"},
         "fluent": {"name": "Minesweeper", "right": None, "first": "{n} aktive Tage", "empty": "Noch nichts zu räumen."},
         "material": {"name": "Breakout", "right": None, "first": "{n} Steine",
@@ -103,7 +103,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "क्षेत्र सुरक्षित है। निष्क्रिय करने को कुछ नहीं।"},
         "tcg_card": {"name": "मेमोरी डुएल", "right": None, "first": "{n} कार्ड खुले",
                      "empty": "डेक में अभी कोई कार्ड नहीं।"},
-        "football_manager": {"name": "ड्रिबल", "right": "{n} टच · {w} सप्ताह", "first": "{n} सक्रिय दिन",
+        "football_manager": {"name": "ड्रिबल चुनौती", "right": "{n} टच · {w} सप्ताह", "first": "{n} सक्रिय दिन",
                              "empty": "किक-ऑफ़ बाकी है। कुछ कमिट पुश करें!"},
         "fluent": {"name": "माइनस्वीपर", "right": None, "first": "{n} सक्रिय दिन",
                    "empty": "अभी साफ़ करने को कुछ नहीं।"},
@@ -123,7 +123,7 @@ TEXT: dict[str, dict[str, object]] = {
         "scifi_hud": {"name": "拆除协议", "right": "{n} 个装置 · {w} 周", "first": "已拆除 {n} 个活跃日",
                       "empty": "区域安全，无需拆除。"},
         "tcg_card": {"name": "记忆对决", "right": None, "first": "翻开 {n} 张牌", "empty": "牌组里还没有卡牌。"},
-        "football_manager": {"name": "盘带过人", "right": "{n} 次触球 · {w} 周", "first": "{n} 个活跃日",
+        "football_manager": {"name": "盘带挑战", "right": "{n} 次触球 · {w} 周", "first": "{n} 个活跃日",
                              "empty": "等待开球，快去推送提交吧！"},
         "fluent": {"name": "扫雷", "right": None, "first": "{n} 个活跃日", "empty": "还没有可扫的格子。"},
         "material": {"name": "打砖块", "right": None, "first": "{n} 块砖", "empty": "还没有可打的砖块。"},
@@ -142,7 +142,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "エリア安全。解除対象なし。"},
         "tcg_card": {"name": "神経衰弱デュエル", "right": None, "first": "{n} 枚オープン",
                      "empty": "デッキにまだカードがない。"},
-        "football_manager": {"name": "ドリブル", "right": "{n} タッチ · {w} 週", "first": "活動日 {n} 日",
+        "football_manager": {"name": "ドリブルチャレンジ", "right": "{n} タッチ · {w} 週", "first": "活動日 {n} 日",
                              "empty": "キックオフ待ち。コミットをプッシュしよう！"},
         "fluent": {"name": "マインスイーパ", "right": None, "first": "活動日 {n} 日", "empty": "まだ開けるマスがない。"},
         "material": {"name": "ブロック崩し", "right": None, "first": "ブロック {n} 個", "empty": "まだ崩すブロックがない。"},
@@ -573,10 +573,31 @@ def _memory_duel(stats: UserStats, opts: RenderOptions) -> str:
 
 def _dribble(stats: UserStats, opts: RenderOptions) -> str:
     b = _board(stats, "football_manager", opts)
-    h = b.y0 + b.grid_h + 54
+    h = b.y0 + b.grid_h + 64
+    # chalk pitch around the calendar: touchlines, halfway line, centre circle, boxes, spots and goals
+    top, bottom = b.y0 - 10, b.y0 + b.grid_h + 10
+    left, right = MARGIN - 8, W - MARGIN + 8
+    mid_y, ph = (top + bottom) / 2, bottom - top
+    box_w, box_h, six_w, six_h = 74, ph * 0.62, 28, ph * 0.3
+    stripes = "".join(f'<rect x="{left + i * 46:g}" y="{top:g}" width="23" height="{ph:g}" fill="#fff" fill-opacity=".025"/>'
+                      for i in range(int((right - left) / 46) + 1))
+    chalk = 'fill="none" stroke="#E8F5EC" stroke-opacity=".32" stroke-width="1.6"'
     lines = (
-        f'<g fill="none" stroke="#fff" stroke-opacity=".08"><line x1="{W / 2}" y1="52" x2="{W / 2}" y2="{h - 40}"/>'
-        f'<circle cx="{W / 2}" cy="{b.y0 + b.grid_h / 2:g}" r="{b.grid_h / 2 + 6:g}"/></g>'
+        f'<rect x="12" y="46" width="{W - 24}" height="{h - 58}" rx="10" fill="#0D2417" stroke="#22C55E" stroke-opacity=".7" stroke-width="2"/>'
+        f'<clipPath id="pc"><rect x="{left:g}" y="{top:g}" width="{right - left:g}" height="{ph:g}"/></clipPath>'
+        f'<g clip-path="url(#pc)">{stripes}</g>'
+        f'<g {chalk}><rect x="{left:g}" y="{top:g}" width="{right - left:g}" height="{ph:g}"/>'
+        f'<line x1="{W / 2}" y1="{top:g}" x2="{W / 2}" y2="{bottom:g}"/>'
+        f'<circle cx="{W / 2}" cy="{mid_y:g}" r="{ph * 0.22:.1f}"/>'
+        f'<rect x="{left:g}" y="{mid_y - box_h / 2:.1f}" width="{box_w}" height="{box_h:.1f}"/>'
+        f'<rect x="{right - box_w:g}" y="{mid_y - box_h / 2:.1f}" width="{box_w}" height="{box_h:.1f}"/>'
+        f'<rect x="{left:g}" y="{mid_y - six_h / 2:.1f}" width="{six_w}" height="{six_h:.1f}"/>'
+        f'<rect x="{right - six_w:g}" y="{mid_y - six_h / 2:.1f}" width="{six_w}" height="{six_h:.1f}"/>'
+        f'<path d="M{left + box_w:g},{mid_y - ph * 0.14:.1f} A{ph * 0.16:.1f},{ph * 0.16:.1f} 0 0 1 {left + box_w:g},{mid_y + ph * 0.14:.1f}"/>'
+        f'<path d="M{right - box_w:g},{mid_y - ph * 0.14:.1f} A{ph * 0.16:.1f},{ph * 0.16:.1f} 0 0 0 {right - box_w:g},{mid_y + ph * 0.14:.1f}"/>'
+        f'<rect x="{left - 7:g}" y="{mid_y - 11:.1f}" width="7" height="22"/><rect x="{right:g}" y="{mid_y - 11:.1f}" width="7" height="22"/></g>'
+        f'<g fill="#E8F5EC" fill-opacity=".45"><circle cx="{W / 2}" cy="{mid_y:g}" r="2.2"/>'
+        f'<circle cx="{left + box_w * 0.68:.1f}" cy="{mid_y:g}" r="1.8"/><circle cx="{right - box_w * 0.68:.1f}" cy="{mid_y:g}" r="1.8"/></g>'
     )
     cp = _copy(stats, "football_manager", opts, len(b.active), b.total, len(b.active))
     parts = _frame(b, h, cp, opts.lang, extra_bg=lines)
@@ -832,7 +853,7 @@ GAMES = {
     "rpg": ("Treasure Hunt", _treasure_hunt),
     "scifi_hud": ("Defuse Protocol", _defuse_protocol),
     "tcg_card": ("Memory Duel", _memory_duel),
-    "football_manager": ("Dribble", _dribble),
+    "football_manager": ("Dribble Challenge", _dribble),
     "fluent": ("Minesweeper", _minesweeper),
     "material": ("Breakout", _breakout),
     "kawaii_pink": ("Bow Hunt", _bow_hunt),

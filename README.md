@@ -80,7 +80,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | `football_manager` | `arcade · layout=compact` |
 |:---:|:---:|
 | <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | <img src="docs/themes/arcade_compact.png" alt="arcade · layout=compact" width="400" /> |
-| Carta de jogador (bronze, prata, ouro ou especial), temporada, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
+| Carta de jogador com cristais e brasão (bronze, prata, ouro ou especial), moldura quadriculada, estilos de entrosamento em ícones, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
 
 | `kawaii_pink` · `mode=light` | `kawaii_pink` · `mode=dark` |
 |:---:|:---:|
@@ -114,7 +114,7 @@ Um SVG separado, para usar junto com o card: um joguinho animado em cima do seu 
 | `rpg` | **Caça ao Tesouro** (Treasure Hunt): um herói explora a masmorra coletando moedas e gemas |
 | `scifi_hud` | **Protocolo de Desarme** (Defuse Protocol): um scanner varre as colunas e desarma cada dia ativo enquanto a barra de progresso enche |
 | `tcg_card` | **Duelo da Memória** (Memory Duel): cartas viradas para baixo revelam o ano em onda |
-| `football_manager` | **Drible** (Dribble): a bola dribla por todos os dias ativos até o GOL! |
+| `football_manager` | **Desafio de Drible** (Dribble Challenge): a bola dribla por todos os dias ativos num campo riscado a giz até o GOL! |
 | `kawaii_pink` | **Caça aos Laços** (Bow Hunt): uma varinha abre o papel de presente e revela laços, corações e estrelas; embaixo, sorvetes por dia da semana |
 | `fluent` | **Campo Minado** (Minesweeper): um clique abre o tabuleiro em cascata |
 | `material` | **Quebra-Blocos** (Breakout): raquete e bolinha quebram o calendário coluna por coluna |
@@ -138,7 +138,7 @@ LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail e Telegr
 
 ### Notícias de IA (opcional)
 
-Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, "breaking news" no `football_manager`, caixa de entrada no `fluent`, pergaminho com corações e laços no `kawaii_pink`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
+Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, alertas do mercado da bola no `football_manager`, monitor CRT com carimbos no `scifi_hud`, caixa de entrada no `fluent`, pergaminho com corações e laços no `kawaii_pink`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
 
 ```markdown
 [![Top notícias de IA](https://readme.brunokobi.tech/api/news?theme=arcade&limit=5)](https://brunokobi.tech/news)
