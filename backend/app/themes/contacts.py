@@ -89,7 +89,7 @@ STYLES: dict[tuple[str, str], BadgeStyle] = {
     ("arcade", "dark"): BadgeStyle("#0B0E2D", "#00E5FF", "#FFD700", "#FF3366", "#FFD700", MONO, "pixel", upper=True),
     ("scifi_hud", "dark"): BadgeStyle("#1C211F", "#5A635C", "#F28C28", "#A99F8A", "#F28C28", MONO, "chamfer", upper=True),
     ("tcg_card", "dark"): BadgeStyle("#12141C", "#F59E0B", "#F1F5F9", "#A855F7", "#F59E0B", SERIF, "rounded"),
-    ("anime", "dark"): BadgeStyle("#0B1230", "#22D3EE", "#E0F2FE", "#A855F7", "#22D3EE", SANS, "chamfer"),
+    ("anime", "dark"): BadgeStyle("#071A33", "#38BDF8", "#F0F9FF", "#7FA6C9", "#BAE6FD", SANS, "square", upper=True),
     ("football_manager", "dark"): BadgeStyle("#0B1F14", "#22C55E", "#F8FAFC", "#EAB308", "#EAB308", SANS, "rounded", upper=True),
     ("fluent", "light"): BadgeStyle("#FFFFFF", "#E0E0E0", "#242424", "#616161", "#0F6CBD", SANS, "rounded", brand_icons=True, icon_tile=True),
     ("fluent", "dark"): BadgeStyle("#292929", "#3D3D3D", "#FFFFFF", "#ADADAD", "#479EF5", SANS, "rounded", brand_icons=True, icon_tile=True),
@@ -188,8 +188,8 @@ def render_badge(kind: str, value: str, theme_id: str, mode: str, lang: str = "p
     if theme_id == "tcg_card":
         parts.append(f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="5" fill="none" stroke="#F59E0B" stroke-opacity=".35"/>')
     if theme_id == "anime":
-        parts.append(f'<path d="M4,{h - 14} V{h - 4} H18" fill="none" stroke="#A855F7" stroke-width="2"/>'
-                     f'<path d="M{w - 4},14 V4 H{w - 18}" fill="none" stroke="#A855F7" stroke-width="2"/>')
+        parts.append("".join(f'<path d="M{x},{y + dy * 8} V{y} H{x + dx * 8}" fill="none" stroke="#BAE6FD" stroke-width="2"/>'
+                             for x, y, dx, dy in ((2, 2, 1, 1), (w - 2, 2, -1, 1), (2, h - 2, 1, -1), (w - 2, h - 2, -1, -1))))
     if theme_id == "rpg":
         parts.append(_rpg_window(w, h, st))
     if st.icon_tile:

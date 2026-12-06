@@ -44,7 +44,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "Site secure. Nothing to defuse."},
         "tcg_card": {"name": "Memory Duel", "right": None, "first": "{n} cards revealed",
                      "empty": "No cards in the deck yet."},
-        "anime": {"name": "Aura Burst", "right": None, "first": "{n} cards awakened", "empty": "No aura charged yet."},
+        "anime": {"name": "Gate Raid", "right": None, "first": "{n} gates cleared", "empty": "No gates opened yet."},
         "football_manager": {"name": "Dribble Challenge", "right": "{n} touches · {w} weeks", "first": "{n} active days",
                              "empty": "Kick-off pending. Push some commits!"},
         "fluent": {"name": "Minesweeper", "right": None, "first": "{n} active days", "empty": "Nothing to sweep yet."},
@@ -65,7 +65,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "Área segura. Nada para desarmar."},
         "tcg_card": {"name": "Duelo da Memória", "right": None, "first": "{n} cartas reveladas",
                      "empty": "Ainda não há cartas no baralho."},
-        "anime": {"name": "Explosão de Aura", "right": None, "first": "{n} cartas despertadas", "empty": "Nenhuma aura carregada ainda."},
+        "anime": {"name": "Invasão de Portal", "right": None, "first": "{n} portais limpos", "empty": "Nenhum portal aberto ainda."},
         "football_manager": {"name": "Desafio de Drible", "right": "{n} toques · {w} semanas", "first": "{n} dias ativos",
                              "empty": "Aguardando o pontapé inicial. Manda uns commits!"},
         "fluent": {"name": "Campo Minado", "right": None, "first": "{n} dias ativos",
@@ -88,7 +88,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "Gebiet sicher. Nichts zu entschärfen."},
         "tcg_card": {"name": "Memory-Duell", "right": None, "first": "{n} Karten aufgedeckt",
                      "empty": "Noch keine Karten im Deck."},
-        "anime": {"name": "Aura-Ausbruch", "right": None, "first": "{n} Karten erweckt", "empty": "Noch keine Aura geladen."},
+        "anime": {"name": "Torangriff", "right": None, "first": "{n} Tore geräumt", "empty": "Noch keine Tore geöffnet."},
         "football_manager": {"name": "Dribbel-Challenge", "right": "{n} Ballkontakte · {w} Wochen", "first": "{n} aktive Tage",
                              "empty": "Anstoß steht noch aus. Pushe ein paar Commits!"},
         "fluent": {"name": "Minesweeper", "right": None, "first": "{n} aktive Tage", "empty": "Noch nichts zu räumen."},
@@ -110,7 +110,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "क्षेत्र सुरक्षित है। निष्क्रिय करने को कुछ नहीं।"},
         "tcg_card": {"name": "मेमोरी डुएल", "right": None, "first": "{n} कार्ड खुले",
                      "empty": "डेक में अभी कोई कार्ड नहीं।"},
-        "anime": {"name": "आभा विस्फोट", "right": None, "first": "{n} कार्ड जागे", "empty": "अभी कोई आभा चार्ज नहीं हुई।"},
+        "anime": {"name": "द्वार हमला", "right": None, "first": "{n} द्वार साफ़", "empty": "अभी कोई द्वार नहीं खुला।"},
         "football_manager": {"name": "ड्रिबल चुनौती", "right": "{n} टच · {w} सप्ताह", "first": "{n} सक्रिय दिन",
                              "empty": "किक-ऑफ़ बाकी है। कुछ कमिट पुश करें!"},
         "fluent": {"name": "माइनस्वीपर", "right": None, "first": "{n} सक्रिय दिन",
@@ -132,7 +132,7 @@ TEXT: dict[str, dict[str, object]] = {
         "scifi_hud": {"name": "拆除协议", "right": "{n} 个装置 · {w} 周", "first": "已拆除 {n} 个活跃日",
                       "empty": "区域安全，无需拆除。"},
         "tcg_card": {"name": "记忆对决", "right": None, "first": "翻开 {n} 张牌", "empty": "牌组里还没有卡牌。"},
-        "anime": {"name": "气场爆发", "right": None, "first": "觉醒 {n} 张牌", "empty": "还没有积蓄气场。"},
+        "anime": {"name": "传送门突袭", "right": None, "first": "清理 {n} 个传送门", "empty": "还没有开启传送门。"},
         "football_manager": {"name": "盘带挑战", "right": "{n} 次触球 · {w} 周", "first": "{n} 个活跃日",
                              "empty": "等待开球，快去推送提交吧！"},
         "fluent": {"name": "扫雷", "right": None, "first": "{n} 个活跃日", "empty": "还没有可扫的格子。"},
@@ -153,7 +153,7 @@ TEXT: dict[str, dict[str, object]] = {
                       "empty": "エリア安全。解除対象なし。"},
         "tcg_card": {"name": "神経衰弱デュエル", "right": None, "first": "{n} 枚オープン",
                      "empty": "デッキにまだカードがない。"},
-        "anime": {"name": "オーラバースト", "right": None, "first": "{n} 枚覚醒", "empty": "まだオーラが溜まっていない。"},
+        "anime": {"name": "ゲート攻略", "right": None, "first": "{n} ゲート攻略", "empty": "まだゲートは開いていない。"},
         "football_manager": {"name": "ドリブルチャレンジ", "right": "{n} タッチ · {w} 週", "first": "活動日 {n} 日",
                              "empty": "キックオフ待ち。コミットをプッシュしよう！"},
         "fluent": {"name": "マインスイーパ", "right": None, "first": "活動日 {n} 日", "empty": "まだ開けるマスがない。"},
@@ -585,17 +585,19 @@ def _memory_duel(stats: UserStats, opts: RenderOptions, theme_id: str = "tcg_car
 # --------------------------------------------------------------------------- Aura Burst (anime)
 
 
-def _aura_burst(stats: UserStats, opts: RenderOptions) -> str:
-    """Memory Duel with violet card backs inside a notched neon tech frame."""
+def _gate_raid(stats: UserStats, opts: RenderOptions) -> str:
+    """Gates (dark blue tiles) are cleared in a wave inside a hunter "System" window."""
     def frame(h: float) -> str:
-        n, b = 14, h - 12
-        return (
-            f'<path d="M{12 + n},46 H{W - 130} l10,-7 H{W - 12 - n} L{W - 12},{46 + n} V{b - n} L{W - 12 - n},{b} '
-            f'H130 l-10,7 H{12 + n} L12,{b - n} V{46 + n} Z" fill="#0B1230" stroke="#22D3EE" stroke-width="2" stroke-opacity=".8"/>'
-            f'<path d="M12,{46 + n + 30} V{46 + n} L{12 + n},46 H{12 + n + 60}" fill="none" stroke="#A855F7" stroke-width="3"/>'
-            f'<path d="M{W - 12},{b - n - 30} V{b - n} L{W - 12 - n},{b} H{W - 12 - n - 60}" fill="none" stroke="#A855F7" stroke-width="3"/>'
+        b, t = h - 12, 12
+        ticks = "".join(
+            f'<path d="M{x},{y + dy * t} V{y} H{x + dx * t}" fill="none" stroke="#BAE6FD" stroke-width="2.5"/>'
+            for x, y, dx, dy in ((12, 46, 1, 1), (W - 12, 46, -1, 1), (12, b, 1, -1), (W - 12, b, -1, -1))
         )
-    return _memory_duel(stats, opts, "anime", ("#3B1F7A", "#22D3EE"), frame)
+        return (f'<rect x="12" y="46" width="{W - 24}" height="{b - 46}" rx="3" fill="#071A33" fill-opacity=".85" '
+                'stroke="#38BDF8" stroke-width="1.5" stroke-opacity=".85"/>'
+                f'<rect x="17" y="51" width="{W - 34}" height="{b - 56}" rx="2" fill="none" stroke="#38BDF8" stroke-opacity=".2"/>'
+                + ticks)
+    return _memory_duel(stats, opts, "anime", ("#0B2A4A", "#38BDF8"), frame)
 
 
 # --------------------------------------------------------------------------- Dribble (football_manager)
@@ -910,7 +912,7 @@ GAMES = {
     "rpg": ("Treasure Hunt", _treasure_hunt),
     "scifi_hud": ("Defuse Protocol", _defuse_protocol),
     "tcg_card": ("Memory Duel", _memory_duel),
-    "anime": ("Aura Burst", _aura_burst),
+    "anime": ("Gate Raid", _gate_raid),
     "football_manager": ("Dribble Challenge", _dribble),
     "fluent": ("Minesweeper", _minesweeper),
     "material": ("Breakout", _breakout),

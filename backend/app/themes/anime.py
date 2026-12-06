@@ -1,45 +1,142 @@
-"""Anime hero card: the trading-card layout redrawn as an anime title screen.
+"""Anime Hero: the profile as a hunter's "System" status window, in the style of leveling anime.
 
-Neon cyan frame with a violet aura, speed lines, drifting embers, purple flame wisps, katakana tags and
-an original hooded-hero silhouette with glowing eyes when there is no avatar. Every text comes from the
-trading card's table (tcg_card.TEXT), so the six studio languages work the same way.
+Holographic blue windows with a [!] notice header (status, skills, daily quest, gates), a dimensional gate
+glowing in the dark background, shadows pouring out of the portrait and a hunter rank from E to S.
+Without an avatar, an original hooded silhouette with glowing eyes stands in. No titles or characters
+of any existing work are used.
 """
+
+import math
 
 from ..i18n import fit as fit_units
 from ..i18n import pick
 from ..models import UserStats
-from .base import SANS, RenderOptions, archetype, esc, fmt_compact, log_score, svg_document
-import math
+from .base import SANS, RenderOptions, archetype, esc, fmt_compact, fmt_int, log_score, svg_document
+from .rpg import level_info
+from .tcg_card import NO_SPACING, SERIF, TcgCardTheme, _fit, _ls, _text_px
+from .tcg_card import TEXT as TCG_TEXT
 
-from .tcg_card import (
-    NO_SPACING, SERIF, TEXT, TcgCardTheme, _bolt, _fit, _full_defs, _ls, _set_line, _text_px, rarity,
-)
-from .tcg_card import _section as _tcg_section
-
-CYAN = "#22D3EE"
+SYS = "#38BDF8"
+SYS_LT = "#BAE6FD"
+CYAN = SYS
 VIOLET = "#A855F7"
-INK = "#E0F2FE"
-DIM = "#7DA2C9"
-NIGHT = "#070B1E"
-PANEL = "#0B1230"
+INK = "#F0F9FF"
+DIM = "#7FA6C9"
+NIGHT = "#03060F"
+WIN = "#071A33"
 
 STYLE = (
-    f".s{{font-family:{SANS}}}.r{{font-family:{SERIF}}}.ink{{fill:{INK}}}.dim{{fill:{DIM}}}"
+    f".s{{font-family:{SANS}}}.r{{font-family:{SERIF}}}.ink{{fill:{INK}}}.dim{{fill:{DIM}}}.sys{{fill:{SYS}}}"
     ".grow{transform-box:fill-box;transform-origin:left;animation:grow 1s ease-out both}"
     "@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}"
-    ".deal{animation:deal .5s ease-out both}@keyframes deal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
-    ".ember{animation:ember 5s linear infinite both}"
-    "@keyframes ember{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-90px)}}"
+    ".pop{animation:pop .6s ease-out both}@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}"
+    ".float{animation:float 6s linear infinite both}"
+    "@keyframes float{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-70px)}}"
     ".flick{transform-box:fill-box;transform-origin:bottom;animation:flick 2.2s ease-in-out infinite alternate both}"
     "@keyframes flick{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.08) skewX(-4deg)}}"
     ".glow{animation:glow 2.6s ease-in-out infinite alternate both}@keyframes glow{from{opacity:1}to{opacity:.55}}"
     ".rise{animation:rise 4s ease-in-out infinite alternate both}@keyframes rise{to{transform:translateY(-5px);opacity:.8}}"
-    ".orb{transform-box:fill-box;transform-origin:center;animation:orb 2.4s ease-in-out infinite}"
-    "@keyframes orb{50%{transform:scale(1.06)}}"
+    ".spin{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}"
+    "@keyframes spin{to{transform:rotate(360deg)}}"
 )
 
-# decorative tags: katakana is part of the look in every language
-TAGS = {"abilities": "レベルアップ", "battle": "システム", "deck": "デッキ"}
+TEXT = {
+    "en": {
+        "title": "Status window of @{user}",
+        "desc": "Hunter rank {rank}, level {level}: {commits} commits, {stars} stars and {followers} followers.",
+        "player": "PLAYER", "status": "STATUS", "level": "LEVEL", "name": "NAME", "job": "JOB", "title_l": "TITLE",
+        "title_fmt": "{lang} Specialist", "no_title": "Awakened Developer",
+        "stats": {"str": "STRENGTH", "agi": "AGILITY", "per": "PERCEPTION", "vit": "VITALITY", "int": "INTELLIGENCE", "pts": "POINTS"},
+        "hints": {"str": "stars", "agi": "pull requests", "per": "issues", "vit": "best streak", "int": "repositories", "pts": "followers"},
+        "skills": "SKILLS", "passive": "PASSIVE", "active": "ACTIVE", "no_skills": "No skills unlocked yet.",
+        "hidden": "Hidden by the player.", "quest": "DAILY QUEST", "quest_sub": "Become a stronger developer",
+        "goals": ("Contributions this year", "Pull requests", "Issues", "Current streak (days)"),
+        "done": "COMPLETE", "ongoing": "IN PROGRESS", "reward": "Reward: +1 level",
+        "gates": "GATES // TOP {n}", "no_gates": "No gates opened yet.", "unknown": "unknown",
+        "visitor": "[!] {label} entered the dungeon",
+    },
+    "pt": {
+        "title": "Janela de status de @{user}",
+        "desc": "Rank de caçador {rank}, nível {level}: {commits} commits, {stars} estrelas e {followers} seguidores.",
+        "player": "JOGADOR", "status": "STATUS", "level": "NÍVEL", "name": "NOME", "job": "CLASSE", "title_l": "TÍTULO",
+        "title_fmt": "Especialista em {lang}", "no_title": "Dev Desperto",
+        "stats": {"str": "FORÇA", "agi": "AGILIDADE", "per": "PERCEPÇÃO", "vit": "VITALIDADE", "int": "INTELIGÊNCIA", "pts": "PONTOS"},
+        "hints": {"str": "estrelas", "agi": "pull requests", "per": "issues", "vit": "maior sequência", "int": "repositórios", "pts": "seguidores"},
+        "skills": "HABILIDADES", "passive": "PASSIVA", "active": "ATIVA", "no_skills": "Nenhuma habilidade desbloqueada.",
+        "hidden": "Oculto pelo jogador.", "quest": "MISSÃO DIÁRIA", "quest_sub": "Torne-se um dev mais forte",
+        "goals": ("Contribuições no ano", "Pull requests", "Issues", "Sequência atual (dias)"),
+        "done": "COMPLETA", "ongoing": "EM ANDAMENTO", "reward": "Recompensa: +1 nível",
+        "gates": "PORTAIS // TOP {n}", "no_gates": "Nenhum portal aberto ainda.", "unknown": "desconhecida",
+        "visitor": "[!] {label} entrou na masmorra",
+    },
+    "de": {
+        "title": "Statusfenster von @{user}",
+        "desc": "Jäger-Rang {rank}, Stufe {level}: {commits} Commits, {stars} Sterne und {followers} Follower.",
+        "player": "SPIELER", "status": "STATUS", "level": "STUFE", "name": "NAME", "job": "KLASSE", "title_l": "TITEL",
+        "title_fmt": "{lang}-Spezialist", "no_title": "Erwachter Entwickler",
+        "stats": {"str": "STÄRKE", "agi": "AGILITÄT", "per": "WAHRNEHMUNG", "vit": "VITALITÄT", "int": "INTELLIGENZ", "pts": "PUNKTE"},
+        "hints": {"str": "Sterne", "agi": "Pull Requests", "per": "Issues", "vit": "längste Serie", "int": "Repositorys", "pts": "Follower"},
+        "skills": "FÄHIGKEITEN", "passive": "PASSIV", "active": "AKTIV", "no_skills": "Noch keine Fähigkeiten freigeschaltet.",
+        "hidden": "Vom Spieler verborgen.", "quest": "TÄGLICHE QUEST", "quest_sub": "Werde ein stärkerer Entwickler",
+        "goals": ("Beiträge dieses Jahr", "Pull Requests", "Issues", "Aktuelle Serie (Tage)"),
+        "done": "ABGESCHLOSSEN", "ongoing": "LÄUFT", "reward": "Belohnung: +1 Stufe",
+        "gates": "TORE // TOP {n}", "no_gates": "Noch keine Tore geöffnet.", "unknown": "unbekannt",
+        "visitor": "[!] {label} hat den Dungeon betreten",
+    },
+    "hi": {
+        "title": "@{user} की स्टेटस विंडो",
+        "desc": "हंटर रैंक {rank}, लेवल {level}: {commits} कमिट, {stars} स्टार और {followers} फ़ॉलोअर।",
+        "player": "खिलाड़ी", "status": "स्टेटस", "level": "लेवल", "name": "नाम", "job": "वर्ग", "title_l": "उपाधि",
+        "title_fmt": "{lang} विशेषज्ञ", "no_title": "जागृत डेवलपर",
+        "stats": {"str": "ताक़त", "agi": "फुर्ती", "per": "बोध", "vit": "जीवनशक्ति", "int": "बुद्धि", "pts": "अंक"},
+        "hints": {"str": "स्टार", "agi": "पुल रिक्वेस्ट", "per": "इश्यू", "vit": "सबसे लंबी स्ट्रीक", "int": "रिपॉज़िटरी", "pts": "फ़ॉलोअर"},
+        "skills": "कौशल", "passive": "निष्क्रिय", "active": "सक्रिय", "no_skills": "अभी कोई कौशल अनलॉक नहीं हुआ।",
+        "hidden": "खिलाड़ी ने छिपाया।", "quest": "दैनिक क्वेस्ट", "quest_sub": "एक मज़बूत डेवलपर बनो",
+        "goals": ("इस साल के योगदान", "पुल रिक्वेस्ट", "इश्यू", "मौजूदा स्ट्रीक (दिन)"),
+        "done": "पूरा", "ongoing": "जारी", "reward": "इनाम: +1 लेवल",
+        "gates": "द्वार // शीर्ष {n}", "no_gates": "अभी कोई द्वार नहीं खुला।", "unknown": "अज्ञात",
+        "visitor": "[!] {label} कालकोठरी में आया",
+    },
+    "zh": {
+        "title": "@{user} 的状态窗口",
+        "desc": "猎人阶级 {rank}，等级 {level}：{commits} 次提交、{stars} 个星标、{followers} 位关注者。",
+        "player": "玩家", "status": "状态", "level": "等级", "name": "姓名", "job": "职业", "title_l": "称号",
+        "title_fmt": "{lang} 专家", "no_title": "觉醒的开发者",
+        "stats": {"str": "力量", "agi": "敏捷", "per": "感知", "vit": "体力", "int": "智力", "pts": "点数"},
+        "hints": {"str": "星标", "agi": "拉取请求", "per": "议题", "vit": "最长连续", "int": "仓库", "pts": "关注者"},
+        "skills": "技能", "passive": "被动", "active": "主动", "no_skills": "尚未解锁技能。",
+        "hidden": "已被玩家隐藏。", "quest": "每日任务", "quest_sub": "成为更强的开发者",
+        "goals": ("今年贡献", "拉取请求", "议题", "当前连续（天）"),
+        "done": "已完成", "ongoing": "进行中", "reward": "奖励：等级 +1",
+        "gates": "传送门 // 前 {n}", "no_gates": "还没有开启传送门。", "unknown": "未知",
+        "visitor": "[!] {label} 进入了地下城",
+    },
+    "ja": {
+        "title": "@{user} のステータスウィンドウ",
+        "desc": "ハンターランク {rank}、レベル {level}：コミット {commits}、スター {stars}、フォロワー {followers}。",
+        "player": "プレイヤー", "status": "ステータス", "level": "レベル", "name": "名前", "job": "職業", "title_l": "称号",
+        "title_fmt": "{lang}の専門家", "no_title": "覚醒した開発者",
+        "stats": {"str": "筋力", "agi": "敏捷", "per": "感覚", "vit": "体力", "int": "知力", "pts": "ポイント"},
+        "hints": {"str": "スター", "agi": "プルリクエスト", "per": "Issue", "vit": "最長連続", "int": "リポジトリ", "pts": "フォロワー"},
+        "skills": "スキル", "passive": "パッシブ", "active": "アクティブ", "no_skills": "まだスキルが解放されていない。",
+        "hidden": "プレイヤーが非表示にした。", "quest": "デイリークエスト", "quest_sub": "より強い開発者になれ",
+        "goals": ("今年の貢献", "プルリクエスト", "Issue", "現在の連続日数"),
+        "done": "達成", "ongoing": "進行中", "reward": "報酬：レベル +1",
+        "gates": "ゲート // トップ {n}", "no_gates": "まだゲートは開いていない。", "unknown": "不明",
+        "visitor": "[!] {label} がダンジョンに入った",
+    },
+}
+
+# (stat key, value getter, option that hides it)
+STATS = (
+    ("str", lambda s: s.total_stars, "stars"), ("agi", lambda s: s.total_prs, "prs"),
+    ("per", lambda s: s.total_issues, "issues"), ("vit", lambda s: s.longest_streak_days, "streak"),
+    ("int", lambda s: s.public_repos, "repos"), ("pts", lambda s: s.followers, "followers"),
+)
+# daily quest goals: (value getter, target, option that hides it)
+GOALS = ((lambda s: s.contributions_last_year, 1000, "activity"), (lambda s: s.total_prs, 100, "prs"),
+         (lambda s: s.total_issues, 50, "issues"), (lambda s: s.streak_days, 30, "streak"))
+GATE_RANKS = ((500, "S"), (100, "A"), (50, "B"), (25, "C"), (5, "D"), (0, "E"))
 
 
 def _defs() -> str:
@@ -76,44 +173,59 @@ def _flame(x: float, y: float, s: float, flip: bool = False, delay: float = 0) -
 
 
 def _backdrop(w: int, h: int) -> str:
-    """Night sky with auras, speed lines, flames, embers and the double neon frame."""
-    cx, cy = w * 0.72, h * 0.25
-    lines = "".join(
-        f'<line x1="{cx:.0f}" y1="{cy:.0f}" x2="{cx + 900 * math.cos(a / 36 * 6.283):.0f}" '
-        f'y2="{cy + 900 * math.sin(a / 36 * 6.283):.0f}" stroke="#93C5FD" stroke-opacity=".045" '
-        f'stroke-width="{1 + a % 3}"/>' for a in range(36)
+    """Dark void with a dimensional gate glowing at the top right, rising motes and shadow fog at the bottom."""
+    gx, gy = w - 150, 150
+    rings = "".join(
+        f'<ellipse class="spin" cx="{gx}" cy="{gy}" rx="{150 - i * 22}" ry="{186 - i * 27}" fill="none" '
+        f'stroke="{("#38BDF8", "#6366F1", "#A855F7")[i % 3]}" stroke-opacity="{.3 + i * .08:.2f}" stroke-width="{6 - i}" '
+        f'stroke-dasharray="{40 + i * 9} {18 + i * 5}" style="animation-duration:{30 + i * 8}s"/>' for i in range(5)
     )
-    embers = "".join(
-        f'<circle class="ember" style="animation-delay:{(i * 0.7) % 5:.1f}s" cx="{(i * 97) % (w - 20) + 10}" '
-        f'cy="{h - 30 - (i * 53) % (h // 2)}" r="{1.4 + (i % 3) * 0.6:.1f}" fill="#FB923C"/>' for i in range(14)
+    motes = "".join(
+        f'<rect class="float" style="animation-delay:{(i * .9) % 6:.1f}s" x="{(i * 113) % (w - 40) + 20}" '
+        f'y="{h - 40 - (i * 71) % (h - 120)}" width="{2 + i % 2}" height="{2 + i % 2}" fill="{SYS_LT}"/>' for i in range(18)
     )
     return (
-        f'<rect width="{w}" height="{h}" rx="20" fill="{NIGHT}"/>'
-        f'<clipPath id="bd"><rect width="{w}" height="{h}" rx="20"/></clipPath><g clip-path="url(#bd)">'
-        f'<circle cx="{w - 60}" cy="80" r="320" fill="url(#aura)"/><circle cx="60" cy="{h - 60}" r="300" fill="url(#aura2)"/>'
-        f'{lines}'
-        + embers + "</g>"
-        f'<rect class="glow" x="6" y="6" width="{w - 12}" height="{h - 12}" rx="16" fill="none" stroke="url(#neon)" '
-        'stroke-width="4" filter="url(#nglow)"/>'
-        f'<rect x="16" y="16" width="{w - 32}" height="{h - 32}" rx="12" fill="{PANEL}" fill-opacity=".9" stroke="{CYAN}" '
-        'stroke-opacity=".45"/>'
-        f'<g clip-path="url(#bd)" opacity=".55">'
-        + _flame(w - 30, 200, 1.1, flip=True, delay=0.3) + _flame(w - 20, h - 20, 1.4, flip=True, delay=1.1)
-        + _flame(20, h - 10, 1.0, delay=0.7) + _flame(w - 50, 26, 0.6, delay=1.5) + "</g>"
+        '<defs><radialGradient id="gate" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E0F2FE" stop-opacity=".8"/>'
+        '<stop offset=".35" stop-color="#3B82F6" stop-opacity=".35"/><stop offset=".7" stop-color="#6D28D9" stop-opacity=".18"/>'
+        '<stop offset="1" stop-color="#6D28D9" stop-opacity="0"/></radialGradient>'
+        '<linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E0B3A" stop-opacity="0"/>'
+        '<stop offset="1" stop-color="#1E0B3A" stop-opacity=".9"/></linearGradient></defs>'
+        f'<rect width="{w}" height="{h}" rx="14" fill="{NIGHT}"/>'
+        f'<clipPath id="bd"><rect width="{w}" height="{h}" rx="14"/></clipPath><g clip-path="url(#bd)">'
+        f'<ellipse cx="{gx}" cy="{gy}" rx="220" ry="260" fill="url(#gate)"/>{rings}'
+        f'<rect y="{h - 140}" width="{w}" height="140" fill="url(#fog)"/>{motes}</g>'
+        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="none" stroke="{SYS}" stroke-opacity=".3"/>'
     )
 
 
-def _section(x: float, y: float, label: str, lang: str, tag: str = "", max_px: float = 440) -> str:
-    label = _fit(label, max_px, 11 if lang in NO_SPACING else 13)
-    out = (f'<text x="{x}" y="{y}" class="s" font-size="11.5" font-weight="800"{_ls(lang, 1.6)} '
-           f'fill="{CYAN}">{esc(label)}</text>')
-    if tag:
-        tx = x + _text_px(label, 11.5) * (1.2 if lang in NO_SPACING else 1.12) + 14
-        tw = len(tag) * 11 + 14
-        out += (f'<rect x="{tx:.1f}" y="{y - 13}" width="{tw}" height="18" rx="3" fill="{CYAN}" fill-opacity=".12" '
-                f'stroke="{CYAN}" stroke-opacity=".5"/>'
-                f'<text x="{tx + tw / 2:.1f}" y="{y + 1}" text-anchor="middle" class="s" font-size="10.5" fill="{CYAN}">{tag}</text>')
-    return out
+def _window(x: float, y: float, w: float, h: float, title: str, lang: str, notice: bool = False) -> str:
+    """Holographic system window: translucent blue panel, glowing edge, corner ticks and a centred title
+    between two rules, with a [!] mark on the notice windows."""
+    t = 9
+    ticks = "".join(
+        f'<path d="M{cx},{cy + dy * t} V{cy} H{cx + dx * t}" fill="none" stroke="{SYS_LT}" stroke-width="2"/>'
+        for cx, cy, dx, dy in ((x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1))
+    )
+    title = _fit(title, w - 120, 12)
+    tw = _text_px(title, 12) * (1 if lang in NO_SPACING else 1.18) + (34 if notice else 0)
+    cx = x + w / 2
+    mark = ""
+    tx = cx
+    if notice:
+        mx = cx - tw / 2 + 9
+        mark = (f'<circle cx="{mx:.1f}" cy="{y + 21}" r="8.5" fill="none" stroke="{SYS_LT}" stroke-width="1.6"/>'
+                f'<text x="{mx:.1f}" y="{y + 25.5}" text-anchor="middle" class="s" font-size="12" font-weight="900" fill="{SYS_LT}">!</text>')
+        tx = cx + 13
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{WIN}" fill-opacity=".78" stroke="{SYS}" '
+        'stroke-opacity=".85" stroke-width="1.4" filter="url(#nglow)"/>'
+        f'<rect x="{x + 4}" y="{y + 4}" width="{w - 8}" height="{h - 8}" rx="2" fill="none" stroke="{SYS}" stroke-opacity=".18"/>'
+        + ticks + mark
+        + f'<line x1="{x + 18}" y1="{y + 21}" x2="{cx - tw / 2 - 10:.1f}" y2="{y + 21}" stroke="{SYS}" stroke-opacity=".5"/>'
+        f'<line x1="{cx + tw / 2 + 10:.1f}" y1="{y + 21}" x2="{x + w - 18}" y2="{y + 21}" stroke="{SYS}" stroke-opacity=".5"/>'
+        f'<text x="{tx:.1f}" y="{y + 25.5}" text-anchor="middle" class="s ink" font-size="12" font-weight="800"'
+        f'{_ls(lang, 2.4)} filter="url(#nglow)">{esc(title)}</text>'
+    )
 
 
 def _hero(x: float, y: float, size: float) -> str:
@@ -151,7 +263,7 @@ def _hero(x: float, y: float, size: float) -> str:
 RANKS = (("S", 0.70), ("A", 0.58), ("B", 0.46), ("C", 0.34), ("D", 0.22), ("E", 0.0))
 RANK_COLORS = {"S": ("#FDE68A", "#A855F7"), "A": ("#E9D5FF", "#8B5CF6"), "B": ("#A5F3FC", "#22D3EE"),
                "C": ("#BBF7D0", "#22C55E"), "D": ("#CBD5E1", "#64748B"), "E": ("#E2E8F0", "#475569")}
-RANK_LABEL = {"pt": "RANK", "en": "RANK", "de": "RANG", "hi": "रैंक", "zh": "等级", "ja": "ランク"}
+RANK_LABEL = {"pt": "RANK", "en": "RANK", "de": "RANG", "hi": "रैंक", "zh": "阶级", "ja": "ランク"}
 
 
 def hunter_rank(stats: UserStats) -> str:
@@ -236,163 +348,235 @@ def _shadows(ax: float, ay: float, asz: float, layer: str) -> str:
     return f'<g class="rise" style="animation-delay:1.6s" filter="url(#smoke)">{"".join(t)}</g>'
 
 
+
+
+def _gate_rank(stars: int) -> str:
+    return next(letter for floor, letter in GATE_RANKS if stars >= floor)
+
+
+def _bar(x: float, y: float, w: float, frac: float, color: str, delay: float = 0) -> str:
+    return (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="7" rx="1.5" fill="#fff" fill-opacity=".08" '
+            f'stroke="{SYS}" stroke-opacity=".35" stroke-width=".8"/>'
+            f'<rect class="grow" style="animation-delay:{delay:.2f}s" x="{x:.1f}" y="{y:.1f}" '
+            f'width="{max(2.0, w * frac):.1f}" height="7" rx="1.5" fill="{color}"/>')
+
+
 class AnimeTheme(TcgCardTheme):
     id = "anime"
-    name = "Anime Hero Card"
+    name = "Anime Hero"
     group = "games"
-    description = ("Carta de herói de anime: moldura neon ciano com aura violeta, linhas de velocidade, brasas e chamas, "
-                   "etiquetas em katakana e herói encapuzado de olhos brilhantes quando não há avatar. "
-                   "layout=full traz atributos, registro de cargas e deck top 10.")
+    description = ("Janela de status de caçador, no estilo dos animes de subir de nível: janelas holográficas azuis, "
+                   "portal dimensional, sombras saindo da foto e rank de caçador de E a S. "
+                   "layout=full traz habilidades, missão diária e portais (top 10).")
     layouts = ("compact", "full")
-    full_height = 840
+    width = 800
+    height = 440
+    full_height = 830
 
-    # ------------------------------------------------------------------ shared pieces
+    # ------------------------------------------------------------------ pieces
 
-    def _plate(self, stats: UserStats, opts: RenderOptions, tx: dict, w: int, ph: int) -> list[str]:
-        out = [f'<rect x="30" y="28" width="{w - 60}" height="{ph}" rx="10" fill="#0E1838" stroke="{CYAN}" stroke-opacity=".8"/>'
-               f'<path d="M30,{28 + ph - 8} V38 Q30,28 40,28 H120" fill="none" stroke="{CYAN}" stroke-width="3" filter="url(#nglow)"/>',
-               f'<text x="46" y="{28 + ph / 2 + 9:.0f}" font-family="Georgia,\'Times New Roman\',serif" font-size="25" font-weight="700" '
-               f'fill="#F8FAFC">{esc(_fit(stats.display_name, 420, 25))}</text>']
-        right = w - 92
-        cy = 28 + ph / 2
-        if opts.show("repos"):
-            out.append(f'<circle class="orb" cx="{w - 58}" cy="{cy:.0f}" r="20" fill="url(#mana)" stroke="{CYAN}" stroke-width="2"/>'
-                       f'<text x="{w - 58}" y="{cy + 6:.0f}" text-anchor="middle" class="s ink" font-size="16" font-weight="800">'
-                       f'{min(stats.public_repos, 999)}</text>')
-        if opts.show("commits"):
-            hp = fmt_compact(stats.total_commits)
-            out.append(f'<text x="{right}" y="{cy + 8:.0f}" text-anchor="end" class="s" font-size="13" font-weight="700" fill="#F87171">HP '
-                       f'<tspan font-size="23" fill="#F8FAFC">{esc(hp)}</tspan></text>')
-            right -= _text_px(f"HP {hp}", 18) + 22
-        status = "STATUS"
-        sw = _text_px(status, 11) + 34
-        out.append(f'<rect x="{right - sw:.1f}" y="{cy - 13:.0f}" width="{sw:.1f}" height="26" rx="13" fill="{CYAN}" fill-opacity=".1" '
-                   f'stroke="{CYAN}" filter="url(#nglow)"/>'
-                   f'<circle class="glow" cx="{right - sw + 14:.1f}" cy="{cy:.0f}" r="5" fill="{CYAN}"/>'
-                   f'<text x="{right - sw + 24:.1f}" y="{cy + 4:.0f}" class="s" font-size="11" font-weight="800" fill="{CYAN}" '
-                   f'letter-spacing="1">{status}</text>')
-        return out
-
-    def _art(self, stats: UserStats, opts: RenderOptions, tx: dict, ax: float, ay: float, asz: float) -> str:
-        out = [_shadow_defs(),
-               f'<clipPath id="av"><rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="6"/></clipPath>',
-               # shadows pouring out from behind the portrait, past every edge
-               _shadows(ax, ay, asz, "back"),
-               f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="6" fill="#05020C"/>']
-        if opts.show("avatar") and stats.avatar_b64:
-            out.append(f'<image href="{esc(stats.avatar_b64)}" x="{ax}" y="{ay}" width="{asz}" height="{asz}" clip-path="url(#av)" '
-                       'preserveAspectRatio="xMidYMid slice"/>')
-        else:
-            out.append(_hero(ax, ay, asz))
-        out.append(
-            # the portrait sinks into darkness from the bottom, with a violet rim light
-            f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="6" fill="url(#sink)"/>'
-            f'<g clip-path="url(#av)">{_shadows(ax, ay, asz, "inner")}</g>'
-            f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="6" fill="none" stroke="#A855F7" stroke-width="2" '
-            'stroke-opacity=".9" filter="url(#nglow)"/>'
-            + _shadows(ax, ay, asz, "front")
-        )
-        out.append(_rank_badge(stats, opts.lang, ax + 30, ay + 34))
-        type_line = tx["type_line"].format(type=tx["types"][archetype(stats)])
-        out.append(f'<rect x="{ax - 4}" y="{ay + asz + 12}" width="{asz + 8}" height="28" rx="6" fill="#0E1838" stroke="{CYAN}" stroke-opacity=".6"/>'
-                   f'<text x="{ax + 8}" y="{ay + asz + 31}" class="s ink" font-size="13" font-weight="700">{esc(fit_units(type_line, 34))}</text>')
-        return "".join(out)
-
-    def _abilities(self, stats: UserStats, opts: RenderOptions, tx: dict, bx: float, right: float, y: float, rows: int,
-                   step: float) -> str:
+    def _player(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float) -> str:
         lang = opts.lang
-        out = [_section(bx, y, tx["abilities"], lang, TAGS["abilities"])]
-        if not opts.show("languages"):
-            out.append(f'<text x="{bx}" y="{y + 32}" class="s dim" font-size="13" font-style="italic">{esc(tx["hidden"])}</text>')
-            return "".join(out)
-        if not stats.languages:
-            out.append(f'<text x="{bx}" y="{y + 32}" class="s dim" font-size="13" font-style="italic">{esc(tx["no_abilities"])}</text>')
-            return "".join(out)
-        for i, lng in enumerate(stats.languages[:rows]):
-            ry = y + 30 + i * step
-            cost = 3 if lng.percentage >= 40 else 2 if lng.percentage >= 15 else 1
-            out.append("".join(_bolt(bx + 9 + k * 19, ry - 5) for k in range(cost)))
-            name_x = bx + 9 + cost * 19 + 4
-            strike = tx["strike"].format(lang=fit_units(lng.name, 20))
-            name = _fit(strike, right - name_x - 150, 16)
-            out.append(f'<text x="{name_x}" y="{ry}" font-family="Georgia,\'Times New Roman\',serif" class="ink" font-size="16" '
-                       f'font-weight="700">{esc(name)}</text>')
-            if i < 2:
-                lv = f"Lv.{round(lng.percentage)}"
-                lx = name_x + _text_px(name, 16) + 10
-                if lx + 50 < right - 120:
-                    out.append(f'<rect x="{lx:.1f}" y="{ry - 14}" width="46" height="18" rx="3" fill="{CYAN}" fill-opacity=".1" '
-                               f'stroke="{CYAN}" stroke-opacity=".6"/><text x="{lx + 23:.1f}" y="{ry - 1}" text-anchor="middle" '
-                               f'class="s" font-size="10.5" font-weight="700" fill="{CYAN}">{lv}</text>')
-            sx = right - 95
-            out.append(f'<path d="M{sx},{ry + 10} L{sx + 22},{ry - 22}" stroke="{CYAN}" stroke-width="2" stroke-opacity=".7"/>'
-                       f'<path d="M{sx + 6},{ry + 10} L{sx + 28},{ry - 22}" stroke="#93C5FD" stroke-width="1" stroke-opacity=".5"/>'
-                       f'<text x="{right}" y="{ry}" text-anchor="end" class="s ink" font-size="19" font-weight="800">{round(lng.percentage)}'
-                       f'<tspan font-size="10" class="dim"> {esc(tx["dmg"])}</tspan></text>'
-                       f'<rect x="{bx}" y="{ry + 9}" width="{right - bx}" height="4" rx="2" fill="#fff" fill-opacity=".07"/>'
-                       f'<rect class="grow" style="animation-delay:{0.1 * i:.1f}s" x="{bx}" y="{ry + 9}" '
-                       f'width="{max(2.0, (right - bx) * lng.percentage / 100):.1f}" height="4" rx="2" fill="{esc(lng.color)}"/>')
+        out = [_window(x, y, w, h, tx["player"], lang)]
+        cx, cy, rx, ry = x + w / 2, y + 150, 92, 108
+        ax, ay, asz = cx - 108, cy - ry, 216
+        out.append(_shadow_defs()
+                   + f'<clipPath id="av"><ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/></clipPath>'
+                   + f'<clipPath id="pw"><rect x="{x + 2}" y="{y + 36}" width="{w - 4}" height="{h - 38}"/></clipPath>'
+                   + '<g clip-path="url(#pw)" opacity=".85">' + _shadows(ax, ay, asz, "back") + "</g>"
+                   + f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#05020C"/>')
+        if opts.show("avatar") and stats.avatar_b64:
+            out.append(f'<image href="{esc(stats.avatar_b64)}" x="{cx - rx}" y="{cy - ry}" width="{2 * rx}" height="{2 * ry}" '
+                       'clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>')
+        else:
+            out.append(f'<g clip-path="url(#av)">{_hero(cx - ry, cy - ry, 2 * ry)}</g>')
+        out.append(
+            f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="url(#sink)"/>'
+            f'<g clip-path="url(#av)">{_shadows(ax, ay, asz, "inner")}</g>'
+            f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="none" stroke="{SYS_LT}" stroke-width="2" filter="url(#nglow)"/>'
+            f'<ellipse cx="{cx}" cy="{cy}" rx="{rx + 6}" ry="{ry + 6}" fill="none" stroke="{VIOLET}" stroke-opacity=".55" '
+            'stroke-dasharray="3 6"/>'
+            + '<g clip-path="url(#pw)">' + _shadows(ax, ay, asz, "front") + "</g>"
+            + _rank_badge(stats, lang, x + 40, y + 66)
+        )
+        handle = f"@{stats.username}"
+        out.append(f'<text x="{cx}" y="{y + h - 40}" text-anchor="middle" class="s ink" font-size="15" font-weight="800">'
+                   f'{esc(_fit(handle, w - 30, 15))}</text>')
+        sub = stats.location or stats.company or ""
+        if sub:
+            out.append(f'<text x="{cx}" y="{y + h - 20}" text-anchor="middle" class="s dim" font-size="11.5">'
+                       f'{esc(_fit(sub, w - 30, 11.5))}</text>')
         return "".join(out)
 
-    def _pill(self, stats: UserStats, opts: RenderOptions, tx: dict, x_right: float, y: float) -> str:
-        text = self._pt_box(stats, opts, tx)
-        if not text:
-            return ""
-        bw = _text_px(text, 14) + 30
-        return (f'<rect x="{x_right - bw:.1f}" y="{y - 17}" width="{bw:.1f}" height="32" rx="16" fill="url(#steel)" stroke="{INK}" '
-                f'filter="url(#nglow)"/>'
-                f'<text x="{x_right - bw / 2:.1f}" y="{y + 4}" text-anchor="middle" class="s" font-size="15" font-weight="800" '
-                f'fill="#0B1230">{esc(text)}</text>')
+    def _status(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float,
+                 skills_line: bool) -> str:
+        lang = opts.lang
+        x0, x1 = x + 22, x + w - 22
+        out = [_window(x, y, w, h, tx["status"], lang, notice=True)]
+        level = level_info(stats)[0]
+        # level block
+        out.append(f'<text x="{x0 + 46}" y="{y + 60}" text-anchor="middle" class="s dim" font-size="10.5" font-weight="800"'
+                   f'{_ls(lang, 1.5)}>{esc(_fit(tx["level"], 90, 10.5))}</text>'
+                   f'<text x="{x0 + 46}" y="{y + 112}" text-anchor="middle" class="s ink" font-size="54" font-weight="800" '
+                   f'filter="url(#nglow)">{level}</text>')
+        job = pick(TCG_TEXT, lang)["types"][archetype(stats)]
+        title = opts.custom_title or (tx["title_fmt"].format(lang=stats.languages[0].name) if stats.languages else tx["no_title"])
+        lx = x0 + 112
+        for i, (label, value) in enumerate(((tx["name"], stats.display_name), (tx["job"], job), (tx["title_l"], title))):
+            ry = y + 64 + i * 24
+            out.append(f'<text x="{lx}" y="{ry}" class="s dim" font-size="11" font-weight="800"{_ls(lang, 1)}>'
+                       f'{esc(_fit(label, 80, 11))}:</text>'
+                       f'<text x="{lx + 88}" y="{ry}" class="s ink" font-size="13.5" font-weight="700">'
+                       f'{esc(_fit(value, x1 - lx - 92, 13.5))}</text>')
+        out.append(f'<line x1="{x0}" y1="{y + 132}" x2="{x1}" y2="{y + 132}" stroke="{SYS}" stroke-opacity=".35"/>')
+        # HP / MP
+        half = (x1 - x0 - 24) / 2
+        for i, (label, key, value, ref, color) in enumerate((("HP", "commits", stats.total_commits, 5000, "#F87171"),
+                                                              ("MP", "activity", stats.contributions_last_year, 1500, SYS))):
+            bx = x0 + i * (half + 24)
+            if not opts.show(key):
+                continue
+            out.append(f'<text x="{bx}" y="{y + 160}" class="s" font-size="13" font-weight="900" fill="{color}">{label}</text>'
+                       f'<text x="{bx + half}" y="{y + 160}" text-anchor="end" class="s ink" font-size="13" font-weight="700">'
+                       f'{fmt_int(value)}</text>'
+                       + _bar(bx, y + 168, half, log_score(value, ref), color, 0.2 * i))
+        out.append(f'<line x1="{x0}" y1="{y + 192}" x2="{x1}" y2="{y + 192}" stroke="{SYS}" stroke-opacity=".35"/>')
+        # attributes, two columns
+        items = [(k, get(stats)) for k, get, opt in STATS if opts.show(opt)]
+        colw = (x1 - x0) / 2
+        for i, (key, value) in enumerate(items):
+            col, row = i % 2, i // 2
+            sx, sy = x0 + col * colw, y + 218 + row * 34
+            label = _fit(tx["stats"][key], colw - 70, 12.5)
+            out.append(f'<g class="pop" style="animation-delay:{0.05 * i:.2f}s">'
+                       f'<text x="{sx}" y="{sy}" class="s ink" font-size="12.5" font-weight="800"{_ls(lang, 1)}>{esc(label)}:</text>'
+                       f'<text x="{sx + colw - 18}" y="{sy}" text-anchor="end" class="s" font-size="15" font-weight="800" '
+                       f'fill="{SYS_LT}">{esc(fmt_compact(value))}</text>'
+                       f'<text x="{sx}" y="{sy + 13}" class="s dim" font-size="9.5">{esc(_fit(tx["hints"][key], colw - 30, 9.5))}</text></g>')
+        if skills_line:
+            sy = y + h - 30
+            out.append(f'<line x1="{x0}" y1="{sy - 22}" x2="{x1}" y2="{sy - 22}" stroke="{SYS}" stroke-opacity=".35"/>')
+            if opts.show("languages") and stats.languages:
+                label = _fit(tx["skills"], 120, 11)
+                out.append(f'<text x="{x0}" y="{sy}" class="s sys" font-size="11" font-weight="800"{_ls(lang, 1.2)}>{esc(label)}</text>')
+                cx = x0 + _text_px(label, 11) * (1 if lang in NO_SPACING else 1.12) + 14
+                for lng in stats.languages[:3]:
+                    chip = f"{fit_units(lng.name, 14)} Lv.{max(1, round(lng.percentage))}"
+                    cw = _text_px(chip, 11.5) + 18
+                    if cx + cw > x1:
+                        break
+                    out.append(f'<rect x="{cx:.1f}" y="{sy - 14}" width="{cw:.1f}" height="20" rx="2" fill="{SYS}" fill-opacity=".1" '
+                               f'stroke="{SYS}" stroke-opacity=".6"/>'
+                               f'<text x="{cx + 9:.1f}" y="{sy + 1}" class="s ink" font-size="11.5" font-weight="700">{esc(chip)}</text>')
+                    cx += cw + 8
+        return "".join(out)
+
+    def _skills(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float) -> str:
+        lang = opts.lang
+        out = [_window(x, y, w, h, tx["skills"], lang)]
+        x0, x1 = x + 20, x + w - 20
+        if not opts.show("languages") or not stats.languages:
+            msg = tx["hidden"] if not opts.show("languages") else tx["no_skills"]
+            out.append(f'<text x="{x + w / 2}" y="{y + h / 2 + 10}" text-anchor="middle" class="s dim" font-size="13" '
+                       f'font-style="italic">{esc(msg)}</text>')
+            return "".join(out)
+        for i, lng in enumerate(stats.languages[:5]):
+            ry = y + 58 + i * 31
+            kind = tx["active"] if lng.percentage >= 25 else tx["passive"]
+            kw = _text_px(kind, 9) + 14
+            out.append(f'<rect x="{x0}" y="{ry - 12}" width="{kw:.1f}" height="16" rx="2" fill="none" stroke="{VIOLET if lng.percentage >= 25 else SYS}" '
+                       'stroke-opacity=".8"/>'
+                       f'<text x="{x0 + kw / 2:.1f}" y="{ry}" text-anchor="middle" class="s" font-size="9" font-weight="800" '
+                       f'fill="{"#D8B4FE" if lng.percentage >= 25 else SYS_LT}">{esc(kind)}</text>'
+                       f'<text x="{x0 + kw + 10:.1f}" y="{ry + 1}" class="s ink" font-size="13.5" font-weight="700">'
+                       f'{esc(_fit(lng.name, x1 - x0 - kw - 80, 13.5))}</text>'
+                       f'<text x="{x1}" y="{ry + 1}" text-anchor="end" class="s" font-size="13" font-weight="800" fill="{SYS_LT}">'
+                       f'Lv.{max(1, round(lng.percentage))}</text>'
+                       + _bar(x0, ry + 7, x1 - x0, lng.percentage / 100, esc(lng.color), 0.1 * i).replace('height="7"', 'height="4"'))
+        return "".join(out)
+
+    def _quest(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float) -> str:
+        lang = opts.lang
+        out = [_window(x, y, w, h, tx["quest"], lang, notice=True)]
+        x0, x1 = x + 20, x + w - 20
+        out.append(f'<text x="{x + w / 2}" y="{y + 52}" text-anchor="middle" class="s" font-size="12" font-style="italic" '
+                   f'fill="{SYS_LT}">{esc(_fit(tx["quest_sub"], w - 40, 12))}</text>')
+        shown = [(label, get(stats), target) for label, (get, target, opt) in zip(tx["goals"], GOALS) if opts.show(opt)]
+        done_all = bool(shown)
+        for i, (label, value, target) in enumerate(shown):
+            ry = y + 82 + i * 26
+            done = value >= target
+            done_all &= done
+            mark = (f'<rect x="{x0}" y="{ry - 11}" width="13" height="13" rx="2" fill="{SYS if done else "none"}" '
+                    f'stroke="{SYS}" stroke-width="1.3"/>'
+                    + (f'<path d="M{x0 + 3},{ry - 4.5} l3,3 l5,-6" fill="none" stroke="{WIN}" stroke-width="2"/>' if done else ""))
+            prog = f"{fmt_compact(value)}/{fmt_compact(target)}"
+            out.append(mark
+                       + f'<text x="{x0 + 22}" y="{ry}" class="s ink" font-size="12.5">{esc(_fit(label, x1 - x0 - 110, 12.5))}</text>'
+                       f'<text x="{x1}" y="{ry}" text-anchor="end" class="s" font-size="12.5" font-weight="800" '
+                       f'fill="{SYS_LT if done else DIM}">[{esc(prog)}]</text>')
+        status = tx["done"] if done_all else tx["ongoing"]
+        sw = _text_px(status, 11) * (1 if lang in NO_SPACING else 1.15) + 26
+        sy = y + h - 30
+        out.append(f'<text x="{x0}" y="{sy + 4}" class="s dim" font-size="11">{esc(_fit(tx["reward"], w - sw - 60, 11))}</text>'
+                   f'<rect x="{x1 - sw:.1f}" y="{sy - 12}" width="{sw:.1f}" height="22" rx="2" fill="{SYS if done_all else "none"}" '
+                   f'fill-opacity=".2" stroke="{SYS}" filter="url(#nglow)"/>'
+                   f'<text x="{x1 - sw / 2:.1f}" y="{sy + 3.5}" text-anchor="middle" class="s ink" font-size="11" font-weight="800"'
+                   f'{_ls(lang, 1.2)}>{esc(status)}</text>')
+        return "".join(out)
+
+    def _gates(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float) -> str:
+        lang = opts.lang
+        repos = stats.top_repos[:10] if opts.show("top_repos") else []
+        out = [_window(x, y, w, h, tx["gates"].format(n=len(repos) or 10), lang)]
+        if not repos:
+            msg = tx["hidden"] if not opts.show("top_repos") else tx["no_gates"]
+            out.append(f'<text x="{x + w / 2}" y="{y + h / 2 + 10}" text-anchor="middle" class="s dim" font-size="13" '
+                       f'font-style="italic">{esc(msg)}</text>')
+            return "".join(out)
+        gap = 18
+        cw = (w - 40 - gap) / 2
+        for i, repo in enumerate(repos):
+            col, row = i // 5, i % 5
+            gx, gy = x + 20 + col * (cw + gap), y + 40 + row * 30
+            letter = _gate_rank(repo.stars)
+            light, glow = RANK_COLORS[letter]
+            out.append(
+                f'<g class="pop" style="animation-delay:{0.2 + 0.04 * i:.2f}s">'
+                f'<rect x="{gx:.1f}" y="{gy}" width="{cw:.1f}" height="25" rx="2" fill="{SYS}" fill-opacity=".05" '
+                f'stroke="{SYS}" stroke-opacity=".3"/>'
+                f'<ellipse cx="{gx + 16:.1f}" cy="{gy + 12.5}" rx="9" ry="11" fill="none" stroke="{glow}" stroke-width="2" filter="url(#nglow)"/>'
+                f'<text x="{gx + 16:.1f}" y="{gy + 17}" text-anchor="middle" class="s" font-size="12" font-weight="900" fill="{light}">{letter}</text>'
+                f'<text x="{gx + 34:.1f}" y="{gy + 17}" class="s ink" font-size="12.5" font-weight="700">{esc(_fit(repo.name, cw - 170, 12.5))}</text>'
+                f'<text x="{gx + cw - 64:.1f}" y="{gy + 17}" text-anchor="end" class="s dim" font-size="10.5">'
+                f'{esc(_fit(repo.primary_language or tx["unknown"], 80, 10.5))}</text>'
+                f'<text x="{gx + cw - 8:.1f}" y="{gy + 17}" text-anchor="end" class="s" font-size="12" font-weight="800" '
+                f'fill="#FDE68A">★ {esc(fmt_compact(repo.stars))}</text></g>'
+            )
+        return "".join(out)
 
     # ------------------------------------------------------------------ layouts
 
+    def _doc(self, stats: UserStats, tx: dict, w: int, h: int, body: str) -> str:
+        rank = hunter_rank(stats)
+        return svg_document(w, h, body, style=STYLE, title=tx["title"].format(user=stats.username),
+                            desc=tx["desc"].format(rank=rank, level=level_info(stats)[0], commits=stats.total_commits,
+                                                   stars=stats.total_stars, followers=stats.followers))
+
     def _render_compact(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
-        w, h, lang = self.width, self.height, opts.lang
-        tier = rarity(stats)
-        parts = [_defs(), _backdrop(w, h)]
-        parts.append(self._art(stats, opts, tx, 40, 88, 236))
-        parts += self._plate(stats, opts, tx, w, 44)
-        bx, right = 300, w - 44
-        parts.append(self._abilities(stats, opts, tx, bx, right, 104, 3, 52))
-        flavor = stats.bio or tx["flavor"].format(n=stats.account_age_years)
-        parts.append(f'<text x="{bx}" y="292" class="s dim" font-size="12.5" font-style="italic">“{esc(fit_units(flavor, 64))}”</text>')
-        if opts.show("top_repos") and stats.top_repos:
-            relics = _fit(" · ".join(fit_units(r.name, 18) for r in stats.top_repos[:3]), right - bx - 70, 11)
-            parts.append(f'<text x="{bx}" y="318" class="s" font-size="11" font-weight="700" fill="{CYAN}">{esc(tx["relics"])} '
-                         f'<tspan class="ink" font-weight="400">{esc(relics)}</tspan></text>')
-        parts.append(f'<text x="40" y="{h - 34}" class="s dim" font-size="10"{_ls(lang, 1)}>{esc(_set_line(tx, tier, stats, 18))}</text>')
-        parts.append(self._pill(stats, opts, tx, right, h - 52))
-        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
-                            desc=tx["desc"].format(tier=tx["rarity"][tier], commits=stats.total_commits,
-                                                   repos=stats.public_repos))
+        w, h = self.width, self.height
+        body = (_defs() + _backdrop(w, h) + self._player(stats, opts, tx, 24, 24, 236, h - 48)
+                + self._status(stats, opts, tx, 276, 24, w - 300, h - 48, skills_line=True))
+        return self._doc(stats, tx, w, h, body)
 
     def _render_full(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
-        w, h, lang = self.width, self.full_height, opts.lang
-        tier = rarity(stats)
-        parts = [_defs(), _full_defs(), _backdrop(w, h)]
-        ax, ay, asz = 40, 92, 236
-        parts.append(self._art(stats, opts, tx, ax, ay, asz))
-        parts += self._plate(stats, opts, tx, w, 48)
-        bx, right = 300, w - 44
-        parts.append(self._abilities(stats, opts, tx, bx, right, 106, 5, 44))
-        flavor = stats.bio or tx["flavor"].format(n=stats.account_age_years)
-        parts.append(f'<line x1="{bx}" y1="{ay + asz + 4}" x2="{right}" y2="{ay + asz + 4}" stroke="{CYAN}" stroke-opacity=".25"/>'
-                     f'<text x="{bx}" y="{ay + asz + 31}" class="s dim" font-size="12.5" font-style="italic">“{esc(fit_units(flavor, 64))}”</text>')
-        battle = self._battle_stats(stats, opts, tx, bx, 388, right, CYAN)
-        parts.append(battle.replace(_tcg_section(bx, 388, tx["battle"], CYAN, lang),
-                                    _section(bx, 388, tx["battle"], lang, TAGS["battle"]), 1))
-        parts.append(self._charge_log(stats, opts, tx, ax - 4, 388, CYAN).replace('fill="#FACC15"', 'fill="#A855F7"'))
-        deck = self._deck_list(stats, opts, tx, 36, 548, w - 72, CYAN)
-        parts.append(deck.replace(_tcg_section(40, 548, tx["deck"], CYAN, lang, max_px=w - 132),
-                                  _section(40, 548, tx["deck"], lang, TAGS["deck"], max_px=w - 200), 1))
-        fy = h - 52
-        parts.append(f'<line x1="36" y1="{fy - 24}" x2="{w - 36}" y2="{fy - 24}" stroke="{CYAN}" stroke-opacity=".3"/>'
-                     f'<text x="40" y="{fy}" class="s dim" font-size="10"{_ls(lang, 1)}>{esc(_set_line(tx, tier, stats, 22))}</text>')
-        parts.append(self._pill(stats, opts, tx, w - 44, fy))
-        shown = min(10, len(stats.top_repos))
-        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
-                            desc=tx["desc_full"].format(tier=tx["rarity"][tier], commits=stats.total_commits,
-                                                        repos=stats.public_repos, n=shown))
+        w, h = self.width, self.full_height
+        body = (_defs() + _backdrop(w, h) + self._player(stats, opts, tx, 24, 24, 236, 352)
+                + self._status(stats, opts, tx, 276, 24, w - 300, 352, skills_line=False)
+                + self._skills(stats, opts, tx, 24, 392, 368, 206)
+                + self._quest(stats, opts, tx, 408, 392, w - 432, 206)
+                + self._gates(stats, opts, tx, 24, 614, w - 48, 192))
+        return self._doc(stats, tx, w, h, body)
 
     def render(self, stats: UserStats, opts: RenderOptions) -> str:
         tx = pick(TEXT, opts.lang)
@@ -402,10 +586,10 @@ class AnimeTheme(TcgCardTheme):
 
     def render_error(self, title: str, detail: str, opts: RenderOptions) -> str:
         w, h = self.width, 200
-        body = (_defs() + _backdrop(w, h)
-                + f'<text x="{w / 2}" y="92" text-anchor="middle" font-family="Georgia,serif" font-size="28" font-weight="700" '
-                f'fill="#F8FAFC">{esc(fit_units(title, 36))}</text>'
-                + f'<text x="{w / 2}" y="124" text-anchor="middle" class="s" font-size="14" fill="{CYAN}">{esc(_fit(detail, w - 80, 14))}</text>')
+        body = (_defs() + _backdrop(w, h) + _window(60, 40, w - 120, 120, "SYSTEM", opts.lang, notice=True)
+                + f'<text x="{w / 2}" y="104" text-anchor="middle" class="s ink" font-size="22" font-weight="800">'
+                f'{esc(fit_units(title, 40))}</text>'
+                + f'<text x="{w / 2}" y="132" text-anchor="middle" class="s" font-size="13" fill="{SYS_LT}">{esc(_fit(detail, w - 160, 13))}</text>')
         return svg_document(w, h, body, style=STYLE, title=title, desc=detail)
 
     def render_visitor(self, label: str, opts: RenderOptions) -> str:
@@ -413,8 +597,7 @@ class AnimeTheme(TcgCardTheme):
         w, h = 540, 64
         text = tx["visitor"].format(label=fit_units(label, 30))
         body = (_defs()
-                + f'<rect x="3" y="3" width="{w - 6}" height="{h - 6}" rx="12" fill="{PANEL}" stroke="url(#neon)" stroke-width="2.5" '
+                + f'<rect x="3" y="3" width="{w - 6}" height="{h - 6}" rx="3" fill="{WIN}" stroke="{SYS}" stroke-width="1.5" '
                 'filter="url(#nglow)"/>'
-                + '<circle class="orb" cx="34" cy="32" r="12" fill="url(#mana)" stroke="#22D3EE"/>'
-                + f'<text x="58" y="38" class="s ink" font-size="15" font-weight="700">{esc(_fit(text, w - 80, 14))}</text>')
+                + f'<text x="{w / 2}" y="38" text-anchor="middle" class="s ink" font-size="15" font-weight="700">{esc(_fit(text, w - 40, 15))}</text>')
         return svg_document(w, h, body, style=STYLE, title=text)
