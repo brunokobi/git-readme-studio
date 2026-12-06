@@ -107,6 +107,21 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | <img src="docs/themes/minimal_light.png" alt="minimal · mode=light" width="400" /> | <img src="docs/themes/minimal_dark.png" alt="minimal · mode=dark" width="400" /> |
 | Minimalista, pensado para recrutadores: linguagens com porcentagem, métricas principais, atividade de 12 semanas e top 10 projetos, sem metáforas de jogo. No estúdio, abre no modo claro |  |
 
+### Níveis que mudam o visual
+
+Em seis temas a aparência muda de acordo com o perfil: os números são recalculados a cada geração do card, então o nível sobe sozinho conforme o perfil cresce. As contas usam escala logarítmica (os primeiros números contam muito, depois cresce devagar). No estúdio, o painel **Como o nível muda neste tema** aparece embaixo do preview.
+
+| Tema | O que muda | Como é calculado | Níveis |
+|---|---|---|---|
+| `anime` | Letra e cor do selo de **rank de caçador** | Média de commits (máx. em 2.000), contribuições no ano (1.000), estrelas (500), seguidores (200), PRs (200) e anos de conta (10) | **S** ≥ 70% · **A** ≥ 58% · **B** ≥ 46% · **C** ≥ 34% · **D** ≥ 22% · **E** abaixo |
+| `football_manager` | Cor e acabamento da **carta** | Geral 40–99: média ponderada de ritmo (contribuições), finalização (commits), passe (PRs), drible (linguagens e volume de código), defesa (issues) e físico (tempo de conta e maior sequência) | **Seleção do ano** ≥ 85 · **Ouro** 75–84 · **Prata** 65–74 · **Bronze** < 65 |
+| `tcg_card` | **Raridade** e força do brilho holográfico | Poder = estrelas + 2 × seguidores + commits ÷ 20. No deck, cada repositório tem a raridade das próprias estrelas (25 / 100 / 500) | **Lendária** ≥ 2000 · **Épica** ≥ 500 · **Rara** ≥ 100 · **Comum** abaixo |
+| `arcade` | Letra e cor da **nota** | Pontuação ponderada de commits, estrelas, PRs, seguidores, contribuições no ano e maior sequência | **S** ≥ 85% · **A** ≥ 70% · **B** ≥ 55% · **C** ≥ 40% · **D** abaixo |
+| `neon_sunset` | Estrelas acesas no **nível de procurado** | Contribuições no último ano | ★5 ≥ 2000 · ★4 ≥ 1000 · ★3 ≥ 500 · ★2 ≥ 150 · ★1 abaixo |
+| `rpg` | **Nível do herói** e cor dos itens do inventário | Nível 1–99 pelo XP = commits + 3 × PRs + 2 × issues + 5 × estrelas; cada item (repositório) pela quantidade de estrelas | **Lendário** ≥ 500 · **Épico** ≥ 100 · **Raro** ≥ 25 · **Incomum** ≥ 5 · **Comum** abaixo |
+
+Os outros temas (`matrix_8bit`, `scifi_hud`, `kawaii_pink`, `minimal`, `fluent`, `material`) mostram os números sem faixas de nível.
+
 ### Idiomas
 
 Todo texto desenhado nas imagens segue o parâmetro `lang` (padrão `pt`): títulos, rótulos, datas, dias da semana, conquistas, posições, raridades, mensagens de erro. Os termos de jogo usam o que cada idioma costuma usar (`FIM DE JOGO`, `SPIEL VORBEI`, `ゲームオーバー`...). Os seus dados (nome, repositórios, linguagens) e as manchetes das notícias ficam como estão.

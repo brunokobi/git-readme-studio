@@ -41,6 +41,7 @@ export interface Messages {
   contactsHint: string;
   phoneNote: string;
   contactsHeading: string;
+  levelsHeading: string;
   contactText: ContactText;
   titleLabel: string;
   titlePlaceholder: string;
@@ -95,6 +96,7 @@ const pt: Messages = {
   contactsHint: "Cada contato vira um badge clicável abaixo do card. Só aparece o que você preencher.",
   phoneNote: "No GitHub, o link de telefone (tel:) não fica clicável; o número aparece no badge. Prefira o WhatsApp.",
   contactsHeading: "Contatos",
+  levelsHeading: "Como o nível muda neste tema",
   contactText: {
     linkedin: { label: "LinkedIn", placeholder: "seu-usuario ou URL do perfil" },
     instagram: { label: "Instagram", placeholder: "@usuario" },
@@ -184,6 +186,7 @@ const en: Messages = {
   contactsHint: "Each contact becomes a clickable badge below the card. Only what you fill in shows up.",
   phoneNote: "On GitHub, phone links (tel:) are not clickable; the number is shown on the badge. Prefer WhatsApp.",
   contactsHeading: "Contacts",
+  levelsHeading: "How the level changes in this theme",
   contactText: {
     linkedin: { label: "LinkedIn", placeholder: "your-username or profile URL" },
     instagram: { label: "Instagram", placeholder: "@username" },
@@ -273,6 +276,7 @@ const hi: Messages = {
   contactsHint: "हर संपर्क कार्ड के नीचे एक क्लिक करने योग्य बैज बन जाता है। सिर्फ़ वही दिखता है जो आप भरते हैं।",
   phoneNote: "GitHub पर फ़ोन लिंक (tel:) क्लिक नहीं होते; नंबर बैज पर दिखता है। WhatsApp बेहतर है।",
   contactsHeading: "संपर्क",
+  levelsHeading: "इस थीम में लेवल कैसे बदलता है",
   contactText: {
     linkedin: { label: "LinkedIn", placeholder: "आपका-यूज़रनेम या प्रोफ़ाइल URL" },
     instagram: { label: "Instagram", placeholder: "@यूज़रनेम" },
@@ -362,6 +366,7 @@ const zh: Messages = {
   contactsHint: "每个联系方式都会在卡片下方生成一个可点击的徽章。只显示你填写的内容。",
   phoneNote: "在 GitHub 上，电话链接（tel:）无法点击；号码会显示在徽章上。建议使用 WhatsApp。",
   contactsHeading: "联系方式",
+  levelsHeading: "此主题的等级如何变化",
   contactText: {
     linkedin: { label: "LinkedIn", placeholder: "用户名或个人主页 URL" },
     instagram: { label: "Instagram", placeholder: "@用户名" },
@@ -451,6 +456,7 @@ const ja: Messages = {
   contactsHint: "各連絡先はカードの下にクリックできるバッジになります。入力したものだけが表示されます。",
   phoneNote: "GitHub では電話リンク（tel:）はクリックできません。番号はバッジに表示されます。WhatsApp がおすすめです。",
   contactsHeading: "連絡先",
+  levelsHeading: "このテーマのレベルの決まり方",
   contactText: {
     linkedin: { label: "LinkedIn", placeholder: "ユーザー名またはプロフィール URL" },
     instagram: { label: "Instagram", placeholder: "@ユーザー名" },
@@ -540,6 +546,7 @@ const de: Messages = {
   contactsHint: "Jeder Kontakt wird zu einem klickbaren Badge unter der Karte. Es erscheint nur, was du ausfüllst.",
   phoneNote: "Auf GitHub sind Telefonlinks (tel:) nicht klickbar; die Nummer steht auf dem Badge. Nimm lieber WhatsApp.",
   contactsHeading: "Kontakte",
+  levelsHeading: "So ändert sich die Stufe in diesem Theme",
   contactText: {
     linkedin: { label: "LinkedIn", placeholder: "dein-name oder Profil-URL" },
     instagram: { label: "Instagram", placeholder: "@name" },

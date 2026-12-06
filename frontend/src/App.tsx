@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import CodeExporter from "./components/CodeExporter";
 import LivePreview from "./components/LivePreview";
 import ThemeSelector from "./components/ThemeSelector";
+import LevelGuide from "./components/LevelGuide";
 import VisitorRadar from "./components/VisitorRadar";
 import { LANGS, isLang, useI18n } from "./i18n";
 import {
@@ -335,6 +336,7 @@ export default function App() {
 
         <section className="min-w-0 space-y-6">
           <LivePreview src={previewSrc} isSample={!user} username={user} />
+          <LevelGuide themeId={themeInfo.id} />
           {snake && <LivePreview src={snakeSrc} isSample={!user} username={user} kind="snake" />}
           {news && <LivePreview src={newsSrc} isSample={false} username={user} kind="news" />}
           {badges.length > 0 && (
