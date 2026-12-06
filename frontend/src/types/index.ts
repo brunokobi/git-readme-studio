@@ -18,6 +18,11 @@ export interface ThemesResponse {
   hideable: string[];
 }
 
+export type ContactKind =
+  | "linkedin" | "instagram" | "x" | "youtube" | "portfolio" | "whatsapp" | "phone" | "email" | "telegram";
+
+export type Contacts = Partial<Record<ContactKind, string>>;
+
 export interface CardOptions {
   user: string;
   theme: string;
@@ -26,6 +31,7 @@ export interface CardOptions {
   customTitle: string;
   layout: Layout;
   snake: boolean;
+  contacts: Contacts;
 }
 
 export type ExportFormat = "markdown" | "html" | "actions";

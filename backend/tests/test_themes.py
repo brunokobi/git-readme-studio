@@ -236,3 +236,22 @@ def test_game_names_and_api_aliases():
     assert client.get("/api/demo/game?theme=fluent&mode=light").status_code == 200
     themes = client.get("/api/themes").json()["themes"]
     assert all("game" in t for t in themes)
+
+
+from app.themes.contacts import KINDS, render_badge  # noqa: E402
+
+
+@pytest.mark.parametrize("theme_id", sorted(THEMES))
+@pytest.mark.parametrize("kind", sorted(KINDS))
+def test_contact_badges(theme_id, kind):
+    for mode in ("dark", "light"):
+        svg = render_badge(kind, '<img src=x onerror=1>&"', theme_id, mode)
+        assert_safe_svg(svg)
+        assert "<img" not in svg
+        assert_safe_svg(render_badge(kind, "", theme_id, mode))
+
+
+def test_api_badge():
+    r = client.get("/api/badge?kind=whatsapp&value=%2B55%2027%2099999-0000&theme=arcade")
+    assert r.status_code == 200 and "image/svg+xml" in r.headers["content-type"]
+    assert client.get("/api/badge?kind=myspace").status_code == 422

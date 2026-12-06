@@ -97,6 +97,19 @@ No servidor público são os **últimos ~90 dias**; quem hospeda o próprio serv
 
 <img src="docs/themes/games.png" alt="Minijogos de cada tema" width="820" />
 
+### Contatos e redes (opcional)
+
+LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail e Telegram viram **badges clicáveis no estilo do tema**, um por contato (dentro do README cada imagem só aceita um link, então cada contato é uma imagem). Nada aparece por padrão: no estúdio, preencha só o que quiser em **Contatos e redes**.
+
+```markdown
+[![LinkedIn](https://readme.brunokobi.tech/api/badge?kind=linkedin&value=/in/SEU_USUARIO&theme=arcade)](https://www.linkedin.com/in/SEU_USUARIO)
+[![WhatsApp](https://readme.brunokobi.tech/api/badge?kind=whatsapp&value=%2B55%2027%2099999-0000&theme=arcade)](https://wa.me/5527999990000)
+```
+
+`kind`: `linkedin`, `instagram`, `x`, `youtube`, `portfolio`, `whatsapp`, `phone`, `email`, `telegram`. `value` é o texto exibido no badge. O GitHub não deixa link `tel:` clicável; para telefone, prefira o WhatsApp.
+
+<img src="docs/themes/contacts.png" alt="Badges de contato em cada tema" width="820" />
+
 Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
 
 ---
@@ -282,6 +295,7 @@ Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 6
 | `GET /api/game` · `/api/snake` | Minijogo do tema sobre o calendário de contribuições. |
 | `GET /api/demo?theme=` | Card com um perfil de exemplo, sem chamar o GitHub. |
 | `GET /api/demo/game?theme=` | Minijogo com o perfil de exemplo. |
+| `GET /api/badge?kind=&value=&theme=` | Badge de contato (LinkedIn, WhatsApp, e-mail...) no estilo do tema. |
 | `GET /api/visitor.svg?theme=` | Badge com a cidade aproximada de quem abre a página. |
 | `GET /api/themes` | Lista de temas, modos e métricas ocultáveis. |
 | `GET /api/health` | Status e quantidade de tokens configurados. |

@@ -1,4 +1,4 @@
-import type { CardOptions, ThemeInfo, ThemesResponse } from "../types";
+import type { CardOptions, ContactKind, Contacts, ThemeInfo, ThemesResponse } from "../types";
 
 /** Base URL that goes into the copied snippets. Same origin by default (the backend serves the studio). */
 export const PUBLIC_BASE = (import.meta.env.VITE_PUBLIC_API_URL as string | undefined)?.replace(/\/$/, "") || window.location.origin;
@@ -95,10 +95,80 @@ export function visitorUrl(themeId: string, mode: string): string {
   return `/api/visitor.svg?${new URLSearchParams({ theme: themeId, mode })}`;
 }
 
+// ------------------------------------------------------------------ contacts
+
+export const CONTACTS: { kind: ContactKind; label: string; placeholder: string }[] = [
+  { kind: "linkedin", label: "LinkedIn", placeholder: "seu-usuario ou URL do perfil" },
+  { kind: "instagram", label: "Instagram", placeholder: "@usuario" },
+  { kind: "x", label: "X (Twitter)", placeholder: "@usuario" },
+  { kind: "youtube", label: "YouTube", placeholder: "@canal" },
+  { kind: "portfolio", label: "Portfólio / site", placeholder: "meusite.dev" },
+  { kind: "whatsapp", label: "WhatsApp", placeholder: "+55 27 99999-0000" },
+  { kind: "phone", label: "Telefone", placeholder: "+55 27 3333-0000" },
+  { kind: "email", label: "E-mail", placeholder: "voce@email.com" },
+  { kind: "telegram", label: "Telegram", placeholder: "@usuario" },
+];
+
+const handle = (raw: string) =>
+  raw.trim().replace(/^https?:\/\/[^/]+\/(in\/)?@?/i, "").replace(/^@/, "").split(/[/?#\s]/)[0];
+const digits = (raw: string) => raw.replace(/\D/g, "");
+
+/** Text shown on the badge and the link around it, or null when the value can't be used. */
+export function contactLink(kind: ContactKind, raw: string): { shown: string; href: string } | null {
+  const value = raw.trim();
+  if (!value) return null;
+  switch (kind) {
+    case "linkedin": {
+      const h = handle(value);
+      return h ? { shown: `/in/${h}`, href: `https://www.linkedin.com/in/${encodeURIComponent(h)}` } : null;
+    }
+    case "instagram":
+    case "x":
+    case "telegram":
+    case "youtube": {
+      const h = handle(value);
+      if (!h) return null;
+      const base = { instagram: "https://instagram.com/", x: "https://x.com/", telegram: "https://t.me/", youtube: "https://youtube.com/@" }[kind];
+      return { shown: `@${h}`, href: base + encodeURIComponent(h) };
+    }
+    case "portfolio": {
+      const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+      try {
+        const parsed = new URL(url);
+        return { shown: (parsed.host + parsed.pathname).replace(/\/$/, ""), href: parsed.href };
+      } catch {
+        return null;
+      }
+    }
+    case "whatsapp":
+      return digits(value).length >= 8 ? { shown: value, href: `https://wa.me/${digits(value)}` } : null;
+    case "phone":
+      return digits(value).length >= 8 ? { shown: value, href: `tel:+${digits(value)}` } : null;
+    case "email":
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? { shown: value, href: `mailto:${value}` } : null;
+  }
+}
+
+export function badgeUrl(kind: ContactKind, shown: string, opts: Pick<CardOptions, "theme" | "mode">, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
+  const params = new URLSearchParams({ kind, value: shown, theme: opts.theme });
+  if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
+  return `${base}/api/badge?${params}`;
+}
+
+export function contactBadges(opts: CardOptions, theme: ThemeInfo | undefined, base = PUBLIC_BASE) {
+  return CONTACTS.flatMap(({ kind, label }) => {
+    const link = contactLink(kind, opts.contacts[kind] ?? "");
+    return link ? [{ kind, label, href: link.href, src: badgeUrl(kind, link.shown, opts, theme, base) }] : [];
+  });
+}
+
 export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
   const card = `[![GitHub stats de @${opts.user}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
-  if (!opts.snake) return card;
-  return `${card}\n\n![Minijogo de contribuições de @${opts.user}](${snakeUrl(opts, theme)})`;
+  const parts = [card];
+  if (opts.snake) parts.push(`![Minijogo de contribuições de @${opts.user}](${snakeUrl(opts, theme)})`);
+  const badges = contactBadges(opts, theme);
+  if (badges.length) parts.push(badges.map((b) => `[![${b.label}](${b.src})](${b.href})`).join(" "));
+  return parts.join("\n\n");
 }
 
 export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
@@ -111,6 +181,15 @@ export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined): st
       ? ["  <br />", `  <img src="${snakeUrl(opts, theme).replace(/&/g, "&amp;")}" alt="Minijogo de contribuições de @${opts.user}" width="800" />`]
       : []),
     "</p>",
+    ...(contactBadges(opts, theme).length
+      ? [
+          '<p align="center">',
+          ...contactBadges(opts, theme).map(
+            (b) => `  <a href="${b.href.replace(/&/g, "&amp;")}"><img src="${b.src.replace(/&/g, "&amp;")}" alt="${b.label}" height="40" /></a>`,
+          ),
+          "</p>",
+        ]
+      : []),
   ].join("\n");
 }
 
@@ -127,10 +206,12 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined):
   inputs.push("          out: stats.svg");
   if (opts.snake) inputs.push("          snake_out: snake.svg");
   const readme = opts.snake ? "![GitHub stats](./stats.svg)  e  ![Minijogo](./snake.svg)" : "![GitHub stats](./stats.svg)";
+  const badgeLines = contactBadges(opts, theme).map((b) => `# [![${b.label}](${b.src})](${b.href})`);
+  const badgeNote = badgeLines.length ? `\n# Contatos (cole também no README.md):\n${badgeLines.join("\n")}` : "";
   const addFiles = opts.snake ? "stats.svg snake.svg" : "stats.svg";
   return `# .github/workflows/update-readme-stats.yml no repositório ${opts.user}/${opts.user}
 # Não precisa de nenhum segredo: usa o token automático do GitHub.
-# No README.md use:  ${readme}
+# No README.md use:  ${readme}${badgeNote}
 name: Update README stats
 
 on:
@@ -170,7 +251,13 @@ export function readUrlState(): Partial<CardOptions> {
   if (q.get("hide")) state.hide = q.get("hide")!.split(",").filter(Boolean);
   if (q.get("custom_title")) state.customTitle = q.get("custom_title")!;
   if (q.get("layout") === "compact") state.layout = "compact";
-  if (q.get("snake") === "1") state.snake = true;
+  if (q.get("snake") === "0") state.snake = false;
+  const contacts: Contacts = {};
+  for (const { kind } of CONTACTS) {
+    const v = q.get(`c_${kind}`);
+    if (v) contacts[kind] = v.slice(0, 80);
+  }
+  if (Object.keys(contacts).length) state.contacts = contacts;
   return state;
 }
 
@@ -182,6 +269,7 @@ export function writeUrlState(opts: CardOptions): void {
   if (opts.hide.length) params.set("hide", opts.hide.join(","));
   if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
   if (opts.layout === "compact") params.set("layout", "compact");
-  if (opts.snake) params.set("snake", "1");
+  if (!opts.snake) params.set("snake", "0");
+  for (const { kind } of CONTACTS) if (opts.contacts[kind]?.trim()) params.set(`c_${kind}`, opts.contacts[kind]!.trim());
   window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
 }

@@ -98,6 +98,9 @@ def _frame(b: Board, h: float, title: str, right: str, footer: str, legend: bool
 
 
 def _empty(b: Board, h: float, parts: list[str], message: str) -> str:
+    tw = len(message) * 7.4 + 32
+    parts.append(f'<rect x="{W / 2 - tw / 2:g}" y="{b.y0 + b.grid_h / 2 - 20:g}" width="{tw:g}" height="30" rx="8" '
+                 f'fill="{b.pal.bg}" fill-opacity=".92" stroke="{b.pal.border}" stroke-opacity=".6"/>')
     parts.append(f'<text x="{W / 2}" y="{b.y0 + b.grid_h / 2}" text-anchor="middle" font-family="{esc(b.pal.font)}" '
                  f'font-size="14" fill="{b.pal.sub}">{esc(message)}</text>')
     return svg_document(W, round(h), "".join(parts), style="", title=f"Contribution game of @{b.stats.username}")

@@ -17,6 +17,7 @@ from .github_service import GitHubError, RateLimited, UserNotFound
 from .sample import sample_stats
 from .models import UserStats
 from .themes import ALIASES, HIDEABLE, THEMES, build_options, get_theme
+from .themes.contacts import KINDS, render_badge
 from .themes.games import game_name, render_game
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -167,6 +168,20 @@ async def demo(
     """Card with a fixed sample profile: used by the studio gallery, never calls GitHub."""
     chosen = get_theme(theme, settings.default_theme)
     return _svg(chosen.render(sample_stats(), build_options(mode, hide, custom_title, layout)), max_age=3600)
+
+
+@app.api_route("/api/badge", methods=["GET", "HEAD"])
+async def badge(
+    kind: str = Query(..., pattern="^(" + "|".join(KINDS) + ")$"),
+    value: str | None = Query(None, max_length=60, description="Text shown on the badge (handle, e-mail, number...)"),
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+) -> Response:
+    """Contact badge (LinkedIn, WhatsApp, e-mail...) in the style of the theme; the link goes around it in the README."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode)
+    shown = " ".join((value or "").split())
+    return _svg(render_badge(kind, shown, chosen.id, opts.mode), max_age=86400)
 
 
 @app.api_route("/api/visitor.svg", methods=["GET", "HEAD"])

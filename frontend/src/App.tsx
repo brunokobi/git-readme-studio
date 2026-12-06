@@ -4,10 +4,12 @@ import LivePreview from "./components/LivePreview";
 import ThemeSelector from "./components/ThemeSelector";
 import VisitorRadar from "./components/VisitorRadar";
 import {
+  CONTACTS,
   FALLBACK_THEMES,
   HIDE_LABELS,
   actionsSnippet,
   cardUrl,
+  contactBadges,
   demoSnakeUrl,
   demoUrl,
   htmlSnippet,
@@ -21,7 +23,7 @@ import {
   visitorUrl,
   writeUrlState,
 } from "./lib/studio";
-import type { CardOptions, ExportFormat, Layout, Mode, ThemesResponse } from "./types";
+import type { CardOptions, ContactKind, Contacts, ExportFormat, Layout, Mode, ThemesResponse } from "./types";
 
 const initial = readUrlState();
 
@@ -44,7 +46,8 @@ export default function App() {
   const [hide, setHide] = useState<string[]>(initial.hide ?? []);
   const [customTitle, setCustomTitle] = useState(initial.customTitle ?? "");
   const [layout, setLayout] = useState<Layout>(initial.layout ?? "full");
-  const [snake, setSnake] = useState(initial.snake ?? false);
+  const [snake, setSnake] = useState(initial.snake ?? true);
+  const [contactInput, setContactInput] = useState<Contacts>(initial.contacts ?? {});
 
   useEffect(() => {
     fetch("/api/themes")
@@ -55,13 +58,16 @@ export default function App() {
 
   const themeInfo = catalog.themes.find((t) => t.id === (catalog.aliases[theme] ?? theme)) ?? catalog.themes[0];
   const title = useDebounced(customTitle, 450);
-  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake };
+  const contacts = useDebounced(contactInput, 500);
+  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, contacts };
 
   useEffect(() => {
     writeUrlState(options);
-  }, [user, themeInfo.id, mode, hide, title, layout, snake]);
+  }, [user, themeInfo.id, mode, hide, title, layout, snake, contacts]);
 
   const previewSrc = user ? cardUrl(options, themeInfo, "") : demoUrl(options, themeInfo);
+  const badges = contactBadges(options, themeInfo, "");
+  const setContact = (kind: ContactKind, value: string) => setContactInput((c) => ({ ...c, [kind]: value }));
   const snakeSrc = user ? snakeUrl(options, themeInfo, "") : demoSnakeUrl(options, themeInfo);
   const snippets: Record<ExportFormat, string> = useMemo(
     () => ({
@@ -69,7 +75,7 @@ export default function App() {
       html: user ? htmlSnippet(options, themeInfo) : "",
       actions: user ? actionsSnippet(options, themeInfo) : "",
     }),
-    [user, themeInfo, mode, hide, title, layout, snake],
+    [user, themeInfo, mode, hide, title, layout, snake, contacts],
   );
 
   const onLoadProfile = (event: FormEvent) => {
@@ -203,6 +209,33 @@ export default function App() {
               </label>
             </div>
 
+            <details className="group rounded-lg border border-slate-700 p-3" open={Object.values(contactInput).some(Boolean)}>
+              <summary className="cursor-pointer select-none text-sm text-white">
+                Contatos e redes <span className="text-xs text-slate-400">(opcional, no estilo do tema)</span>
+              </summary>
+              <p className="mt-2 text-xs text-slate-400">
+                Cada contato vira um badge clicável abaixo do card. Só aparece o que você preencher.
+              </p>
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {CONTACTS.map(({ kind, label, placeholder }) => (
+                  <label key={kind} className="block">
+                    <span className="mb-1 block text-xs text-slate-400">{label}</span>
+                    <input
+                      value={contactInput[kind] ?? ""}
+                      maxLength={80}
+                      onChange={(e) => setContact(kind, e.target.value)}
+                      placeholder={placeholder}
+                      autoComplete="off"
+                      className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none"
+                    />
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                No GitHub, o link de telefone (tel:) não fica clicável; o número aparece no badge. Prefira o WhatsApp.
+              </p>
+            </details>
+
             <div>
               <label htmlFor="title" className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">
                 Título ou assinatura
@@ -244,6 +277,18 @@ export default function App() {
         <section className="min-w-0 space-y-6">
           <LivePreview src={previewSrc} isSample={!user} username={user} />
           {snake && <LivePreview src={snakeSrc} isSample={!user} username={user} kind="snake" />}
+          {badges.length > 0 && (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+              <p className="mb-3 text-xs text-slate-400">Contatos</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {badges.map((b) => (
+                  <a key={b.kind} href={b.href} target="_blank" rel="noopener noreferrer">
+                    <img src={b.src} alt={b.label} className="h-10" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
           <CodeExporter snippets={snippets} disabled={!user} />
           <VisitorRadar src={visitorUrl(themeInfo.id, supportsLight(themeInfo) ? mode : "dark")} />
         </section>
