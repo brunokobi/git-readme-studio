@@ -87,7 +87,7 @@ STYLES: dict[tuple[str, str], BadgeStyle] = {
     ("neon_sunset", "dark"): BadgeStyle("#1A0B2E", "#FF2A85", "#FFFFFF", "#00F5D4", "#00F5D4", SANS, "pill"),
     ("rpg", "dark"): BadgeStyle("#1B3283", "#F4F7FF", "#FFFFFF", "#EAC45C", "#EAC45C", SERIF, "rounded"),
     ("arcade", "dark"): BadgeStyle("#0B0E2D", "#00E5FF", "#FFD700", "#FF3366", "#FFD700", MONO, "pixel", upper=True),
-    ("scifi_hud", "dark"): BadgeStyle("#09111E", "#38BDF8", "#E2E8F0", "#FB923C", "#38BDF8", MONO, "chamfer", upper=True),
+    ("scifi_hud", "dark"): BadgeStyle("#1C211F", "#5A635C", "#F28C28", "#A99F8A", "#F28C28", MONO, "chamfer", upper=True),
     ("tcg_card", "dark"): BadgeStyle("#12141C", "#F59E0B", "#F1F5F9", "#A855F7", "#F59E0B", SERIF, "rounded"),
     ("football_manager", "dark"): BadgeStyle("#0B1F14", "#22C55E", "#F8FAFC", "#EAB308", "#EAB308", SANS, "rounded", upper=True),
     ("fluent", "light"): BadgeStyle("#FFFFFF", "#E0E0E0", "#242424", "#616161", "#0F6CBD", SANS, "rounded", brand_icons=True, icon_tile=True),

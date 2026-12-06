@@ -1,37 +1,48 @@
+"""Tactical ops console: a riveted gunmetal board under a desk lamp, amber analog dials, a clipped paper
+telemetry sheet, a target list with fader knobs and nixie tubes. Theme id kept as scifi_hud for old URLs."""
+
+import math
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
 
 from ..i18n import fit as fit_units
 from ..i18n import is_wide, pick, weekday_name
 from ..models import UserStats
-from .base import (
-    MONO, SANS, RenderOptions, Theme, chamfer_points, esc, fmt_compact, fmt_int, log_score, segments, svg_document,
-)
+from .base import MONO, SANS, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, segments, svg_document
 
-BG = "#09111E"
-CYAN = "#38BDF8"
-ORANGE = "#FB923C"
-FG = "#E2E8F0"
-DIM = "#64748B"
+AMBER = "#F28C28"
+AMBER_SOFT = "#E0A060"
+TEAL = "#6FB7C4"
+STEEL = "#A9BAB3"
+FG = "#E6E1D3"
+DIM = "#7D857F"
+GREEN = "#4ADE80"
+EDGE_HI = "#48514B"
+EDGE_LO = "#090B0A"
+EMPTY = "#2A302C"
+PAPER_INK = "#2A2823"
+PAPER_DIM = "#716A5B"
+PALE = "#CFC7B4"
 
 STYLE = (
     f".m{{font-family:{MONO}}}.s{{font-family:{SANS}}}"
-    f".c{{fill:{CYAN}}}.o{{fill:{ORANGE}}}.t{{fill:{FG}}}.dim{{fill:{DIM}}}"
-    ".scan{animation:scan 5s linear infinite}@keyframes scan{from{transform:translateY(0)}to{transform:translateY(400px)}}"
+    f".a{{fill:{AMBER}}}.as{{fill:{AMBER_SOFT}}}.tl{{fill:{TEAL}}}.st{{fill:{STEEL}}}.t{{fill:{FG}}}.dim{{fill:{DIM}}}"
+    f".g{{fill:{GREEN}}}.ink{{fill:{PAPER_INK}}}.inkd{{fill:{PAPER_DIM}}}"
     ".gauge{animation:gauge 1.4s ease-out both}@keyframes gauge{from{stroke-dashoffset:75}to{stroke-dashoffset:0}}"
     ".charge{animation:charge .25s steps(1) both}@keyframes charge{from{opacity:0}to{opacity:1}}"
     ".ping{animation:ping 2.4s ease-in-out infinite}@keyframes ping{50%{opacity:.3}}"
-    ".scanf{animation:scanf 8s linear infinite}@keyframes scanf{from{transform:translateY(0)}to{transform:translateY(900px)}}"
+    ".led{animation:led 3s ease-in-out infinite}@keyframes led{0%,100%{opacity:1}60%{opacity:.35}}"
     ".rise{transform-box:fill-box;transform-origin:bottom;animation:rise .8s ease-out both}"
     "@keyframes rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}"
+    ".nx{animation:nx 4s steps(1) infinite}@keyframes nx{0%,92%,96%,100%{opacity:1}94%{opacity:.55}}"
 )
 
-HEAT = ("#13233A", "#0E4A6E", "#1F7FB0", CYAN, ORANGE)
+HEAT = ("#26211B", "#5A3414", "#9A5418", "#D9761F", "#FFA040")
 
 # Every human-readable string of the theme, per language (see app/i18n.py).
 TEXT = {
     "en": {
-        "visor": "TACTICAL VISOR", "pilot": "PILOT", "stardate": "STARDATE", "sector": "SECTOR: {loc}",
+        "visor": "TACTICAL VIEWER", "pilot": "PILOT", "debrief": "DEBRIEF", "command": "OPERATIONS COMMAND", "team": "ALPHA TEAM", "status": "STATUS", "online": "ONLINE", "agent": "AGENT", "sector": "SECTOR_{loc}",
         "unknown": "UNKNOWN", "defense": "DEFENSE", "shield_pr": "SHIELD · PR RATIO", "hull_cons": "HULL · CONSISTENCY",
         "integrity": "INTEGRITY", "arsenal": "ARSENAL // STACK", "no_weapons": "NO WEAPONS ONLINE",
         "telemetry": "TELEMETRY", "commits": "COMMITS", "stars": "STARS", "prs": "PULL REQS", "issues": "ISSUES",
@@ -51,7 +62,7 @@ TEXT = {
         "wd": ("M", "T", "W", "T", "F", "S", "S"),
     },
     "pt": {
-        "visor": "VISOR TÁTICO", "pilot": "PILOTO", "stardate": "DATA ESTELAR", "sector": "SETOR: {loc}",
+        "visor": "VISOR TÁTICO", "pilot": "PILOTO", "debrief": "RELATÓRIO", "command": "COMANDO DE OPERAÇÕES", "team": "EQUIPE ALFA", "status": "STATUS", "online": "ONLINE", "agent": "AGENTE", "sector": "SETOR_{loc}",
         "unknown": "DESCONHECIDO", "defense": "DEFESA", "shield_pr": "ESCUDO · TAXA DE PR",
         "hull_cons": "CASCO · CONSTÂNCIA", "integrity": "INTEGRIDADE", "arsenal": "ARSENAL // STACK",
         "no_weapons": "NENHUMA ARMA ATIVA", "telemetry": "TELEMETRIA", "commits": "COMMITS", "stars": "ESTRELAS",
@@ -72,7 +83,7 @@ TEXT = {
         "wd": ("S", "T", "Q", "Q", "S", "S", "D"),
     },
     "de": {
-        "visor": "TAKTISCHES VISIER", "pilot": "PILOT", "stardate": "STERNZEIT", "sector": "SEKTOR: {loc}",
+        "visor": "TAKTISCHES VISIER", "pilot": "PILOT", "debrief": "EINSATZBERICHT", "command": "EINSATZKOMMANDO", "team": "TEAM ALPHA", "status": "STATUS", "online": "ONLINE", "agent": "AGENT", "sector": "SEKTOR_{loc}",
         "unknown": "UNBEKANNT", "defense": "ABWEHR", "shield_pr": "SCHILD · PR-QUOTE", "hull_cons": "HÜLLE · KONSTANZ",
         "integrity": "INTEGRITÄT", "arsenal": "ARSENAL // STACK", "no_weapons": "KEINE WAFFEN AKTIV",
         "telemetry": "TELEMETRIE", "commits": "COMMITS", "stars": "STERNE", "prs": "PULL REQS", "issues": "ISSUES",
@@ -92,7 +103,7 @@ TEXT = {
         "wd": ("M", "D", "M", "D", "F", "S", "S"),
     },
     "hi": {
-        "visor": "सामरिक वाइज़र", "pilot": "पायलट", "stardate": "तारकीय तिथि", "sector": "सेक्टर: {loc}",
+        "visor": "सामरिक वाइज़र", "pilot": "पायलट", "debrief": "ब्रीफ़िंग", "command": "ऑपरेशन कमांड", "team": "अल्फ़ा दल", "status": "स्थिति", "online": "ऑनलाइन", "agent": "एजेंट", "sector": "सेक्टर_{loc}",
         "unknown": "अज्ञात", "defense": "रक्षा", "shield_pr": "कवच · PR अनुपात", "hull_cons": "ढांचा · निरंतरता",
         "integrity": "अखंडता", "arsenal": "शस्त्रागार // स्टैक", "no_weapons": "कोई हथियार सक्रिय नहीं",
         "telemetry": "टेलीमेट्री", "commits": "कमिट", "stars": "स्टार", "prs": "पुल रिक्वेस्ट", "issues": "इश्यू",
@@ -111,7 +122,7 @@ TEXT = {
         "wd": ("सो", "मं", "बु", "गु", "शु", "श", "र"),
     },
     "zh": {
-        "visor": "战术目镜", "pilot": "驾驶员", "stardate": "星历", "sector": "扇区：{loc}", "unknown": "未知",
+        "visor": "战术目镜", "pilot": "驾驶员", "debrief": "简报", "command": "作战指挥部", "team": "阿尔法小队", "status": "状态", "online": "在线", "agent": "特工", "sector": "扇区_{loc}", "unknown": "未知",
         "defense": "防御", "shield_pr": "护盾 · PR 比率", "hull_cons": "船体 · 稳定度", "integrity": "完整度",
         "arsenal": "武器库 // 技术栈", "no_weapons": "无武器在线", "telemetry": "遥测", "commits": "提交",
         "stars": "星标", "prs": "拉取请求", "issues": "议题", "forks": "复刻", "crew": "船员", "streak": "连续",
@@ -129,7 +140,7 @@ TEXT = {
         "wd": ("一", "二", "三", "四", "五", "六", "日"),
     },
     "ja": {
-        "visor": "戦術バイザー", "pilot": "パイロット", "stardate": "宇宙暦", "sector": "セクター: {loc}",
+        "visor": "戦術バイザー", "pilot": "パイロット", "debrief": "報告", "command": "作戦司令部", "team": "アルファ班", "status": "状態", "online": "オンライン", "agent": "エージェント", "sector": "セクター_{loc}",
         "unknown": "不明", "defense": "防御", "shield_pr": "シールド · PR比率", "hull_cons": "船体 · 継続性",
         "integrity": "健全性", "arsenal": "兵装 // スタック", "no_weapons": "兵装オフライン", "telemetry": "テレメトリ",
         "commits": "コミット", "stars": "スター", "prs": "プルリク", "issues": "イシュー", "forks": "フォーク",
@@ -187,93 +198,189 @@ def fit(text: str, max_px: float, size: float, mono: bool = True) -> str:
 
 DEFS = (
     "<defs>"
-    '<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">'
-    f'<path d="M24,0 H0 V24" fill="none" stroke="{CYAN}" stroke-opacity=".06"/></pattern>'
-    '<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">'
-    f'<stop offset="0" stop-color="{CYAN}" stop-opacity="0"/><stop offset="1" stop-color="{CYAN}" stop-opacity=".18"/></linearGradient>'
-    '<filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6" result="b"/>'
+    '<linearGradient id="tmetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D3430"/>'
+    '<stop offset="1" stop-color="#191D1B"/></linearGradient>'
+    '<pattern id="tbrush" width="8" height="3" patternUnits="userSpaceOnUse">'
+    '<rect width="8" height="1" fill="#FFFFFF" opacity=".025"/></pattern>'
+    '<radialGradient id="tlamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE7BD" stop-opacity=".2"/>'
+    '<stop offset=".55" stop-color="#FFC27A" stop-opacity=".06"/><stop offset="1" stop-color="#FFC27A" stop-opacity="0"/></radialGradient>'
+    '<linearGradient id="tplate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131715"/>'
+    '<stop offset="1" stop-color="#1D221F"/></linearGradient>'
+    '<linearGradient id="tbezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A635C"/>'
+    '<stop offset="1" stop-color="#161A18"/></linearGradient>'
+    '<radialGradient id="tdial" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#3A2A18"/>'
+    '<stop offset="1" stop-color="#0D0E0D"/></radialGradient>'
+    '<linearGradient id="tpaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE9D7"/>'
+    '<stop offset="1" stop-color="#DCD3BB"/></linearGradient>'
+    '<linearGradient id="tclip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9AA39C"/>'
+    '<stop offset="1" stop-color="#3C433E"/></linearGradient>'
+    '<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8" result="b"/>'
     '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
     "</defs>"
 )
 
 
-def _visor(width: int, height: int, scan: str = "scan") -> str:
+def _screw(cx: float, cy: float, r: float = 4.5) -> str:
+    return (f'<circle cx="{cx:g}" cy="{cy:g}" r="{r:g}" fill="url(#tbezel)" stroke="{EDGE_LO}"/>'
+            f'<path d="M{cx - r * .6:.1f},{cy + r * .3:.1f} L{cx + r * .6:.1f},{cy - r * .3:.1f}" stroke="{EDGE_LO}" stroke-width="1.2"/>')
+
+
+def _board(width: int, height: int) -> str:
+    """Gunmetal board: brushed plate, inner bevel, corner screws, status LEDs and the desk lamp glow."""
+    w, h = width, height
     return (
-        f'<polygon points="{chamfer_points(2, 2, width - 4, height - 4, 26)}" fill="{BG}" stroke="{CYAN}" stroke-width="2"/>'
-        f'<polygon points="{chamfer_points(2, 2, width - 4, height - 4, 26)}" fill="url(#grid)"/>'
-        f'<polygon points="{chamfer_points(12, 12, width - 24, height - 24, 20)}" fill="none" stroke="{CYAN}" stroke-opacity=".25"/>'
-        f'<clipPath id="vz"><polygon points="{chamfer_points(2, 2, width - 4, height - 4, 26)}"/></clipPath>'
-        f'<g clip-path="url(#vz)"><rect class="{scan}" x="0" y="-40" width="{width}" height="40" fill="url(#beam)"/></g>'
+        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="url(#tmetal)" stroke="{EDGE_LO}" stroke-width="2"/>'
+        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="url(#tbrush)"/>'
+        f'<rect x="8" y="8" width="{w - 16}" height="{h - 16}" rx="10" fill="none" stroke="{EDGE_HI}" stroke-opacity=".55"/>'
+        f'<clipPath id="tb"><rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14"/></clipPath>'
+        f'<g clip-path="url(#tb)"><circle cx="{w - 70}" cy="-20" r="300" fill="url(#tlamp)"/></g>'
+        + "".join(_screw(x, y) for x, y in ((20, 20), (w - 20, 20), (20, h - 20), (w - 20, h - 20)))
+        + f'<circle class="led" cx="40" cy="18" r="2.4" fill="{GREEN}" filter="url(#glow)"/>'
+        f'<circle class="led" style="animation-delay:1.3s" cx="{w - 40}" cy="{h - 18}" r="2.4" fill="{GREEN}" filter="url(#glow)"/>'
+    )
+
+
+def _plate(x: float, y: float, w: float, h: float) -> str:
+    """Recessed panel with a dark lip on top, a lit edge below and four small screws."""
+    return (
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="url(#tplate)" stroke="{EDGE_LO}" stroke-width="2"/>'
+        f'<path d="M{x + 8},{y + h - .5} H{x + w - 8}" stroke="{EDGE_HI}" stroke-opacity=".7"/>'
+        + "".join(_screw(sx, sy, 2.6) for sx, sy in ((x + 9, y + 9), (x + w - 9, y + 9), (x + 9, y + h - 9), (x + w - 9, y + h - 9)))
     )
 
 
 def _panel(x: float, y: float, w: float, h: float, title: str, lang: str) -> str:
-    spacing = 0.0 if lang in NO_SPACING else 1.5
-    title = fit(title, w - 40, 10)
-    return (
-        f'<polygon points="{chamfer_points(x, y, w, h, 10)}" fill="{CYAN}" fill-opacity=".04" stroke="{CYAN}" stroke-opacity=".45"/>'
-        f'<rect x="{x + 14}" y="{y - 7}" width="{_px(title, 10, spacing=spacing) + 12:.1f}" height="14" fill="{BG}"/>'
-        f'<text x="{x + 20}" y="{y + 4}" class="m c" font-size="10" font-weight="700"{_ls(lang, 1.5)}>{esc(title)}</text>'
-    )
+    title = fit(title, w - 44, 11)
+    return (_plate(x, y, w, h)
+            + f'<text x="{x + 22}" y="{y + 24}" class="m st" font-size="11" font-weight="700"{_ls(lang, 1.5)}>{esc(title)}</text>')
 
 
-def _gauge(cx: float, cy: float, r: float, pct: float, color: str, label: str, value: str, delay: float,
-           sub: str, lang: str, label_px: float) -> str:
-    """270-degree gauge. With pathLength=100 and a 200 gap, dashoffset 75 hides any dash <= 75,
-    so one shared keyframe grows every value."""
-    filled = 75 * max(0.0, min(1.0, pct))
-    common = f'cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke-width="7" pathLength="100" transform="rotate(135 {cx} {cy})"'
-    return (
-        f'<circle {common} stroke="{DIM}" stroke-opacity=".35" stroke-dasharray="75 100"/>'
-        f'<circle class="gauge" style="animation-delay:{delay:.2f}s" {common} stroke="{color}" '
+def _dial(cx: float, cy: float, r: float, pct: float, label: str, value: str, sub: str, delay: float, idx: int,
+          lang: str, label_px: float) -> tuple[str, str]:
+    """Analog gauge: bezel, warm face, ticks, glowing amber arc and a needle that swings in. Returns (svg, css)."""
+    pct = max(0.0, min(1.0, pct))
+    filled = 75 * pct
+    angle = -135 + 270 * pct
+    ticks = []
+    for k in range(11):
+        a = math.radians(-135 + 27 * k)
+        inner = r - (11 if k % 5 == 0 else 7 if k % 2 == 0 else 5)
+        ticks.append(f'<line x1="{cx + inner * math.sin(a):.1f}" y1="{cy - inner * math.cos(a):.1f}" '
+                     f'x2="{cx + (r - 2) * math.sin(a):.1f}" y2="{cy - (r - 2) * math.cos(a):.1f}" '
+                     f'stroke="{AMBER}" stroke-opacity="{.9 if k % 5 == 0 else .55}" stroke-width="{1.6 if k % 5 == 0 else 1}"/>')
+    arc_r = r - 14
+    common = (f'cx="{cx}" cy="{cy}" r="{arc_r}" fill="none" stroke-width="3" pathLength="100" '
+              f'transform="rotate(135 {cx} {cy})"')
+    svg = (
+        f'<circle cx="{cx}" cy="{cy}" r="{r + 6}" fill="url(#tbezel)" stroke="{EDGE_LO}" stroke-width="1.5"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#tdial)" stroke="#000" stroke-opacity=".6"/>'
+        + "".join(ticks)
+        + f'<circle {common} stroke="{AMBER}" stroke-opacity=".12" stroke-dasharray="75 100"/>'
+        f'<circle class="gauge" style="animation-delay:{delay:.2f}s" {common} stroke="{AMBER}" '
         f'stroke-dasharray="{filled:.2f} 200" filter="url(#glow)"/>'
-        f'<text x="{cx}" y="{cy + 4}" text-anchor="middle" class="m t" font-size="20" font-weight="700">{value}</text>'
-        f'<text x="{cx}" y="{cy + 20}" text-anchor="middle" class="m dim" font-size="9">{esc(fit(sub, r * 1.7, 9))}</text>'
-        f'<text x="{cx}" y="{cy + r + 14}" text-anchor="middle" class="m" font-size="10" font-weight="700"{_ls(lang, 1.5)} '
-        f'fill="{color}">{esc(fit(label, label_px, 10))}</text>'
+        f'<text x="{cx}" y="{cy + r * .58:.1f}" text-anchor="middle" class="m t" font-size="{11 if r < 40 else 13}" '
+        f'font-weight="700">{esc(value)}</text>'
+        f'<g transform="rotate({angle:.1f} {cx} {cy})"><g class="nd{idx}" style="transform-origin:{cx}px {cy}px">'
+        f'<path d="M{cx - 1.8},{cy + 7} L{cx},{cy - r + 9} L{cx + 1.8},{cy + 7}Z" fill="{AMBER}" filter="url(#glow)"/></g></g>'
+        f'<circle cx="{cx}" cy="{cy}" r="4.5" fill="#3A403C" stroke="{AMBER}" stroke-width="1"/>'
+        f'<text x="{cx}" y="{cy + r + 22}" text-anchor="middle" class="m a" font-size="11" font-weight="700"{_ls(lang, 1.5)}>'
+        f'{esc(fit(label, label_px, 11))}</text>'
+        f'<text x="{cx}" y="{cy + r + 35}" text-anchor="middle" class="m dim" font-size="8.5">{esc(fit(sub, label_px, 8.5))}</text>'
+    )
+    css = (f".nd{idx}{{animation:nd{idx} 1.6s cubic-bezier(.3,1.4,.5,1) {delay:.2f}s both}}"
+           f"@keyframes nd{idx}{{from{{transform:rotate({-270 * pct:.1f}deg)}}to{{transform:rotate(0deg)}}}}")
+    return svg, css
+
+
+def _nixie(x: float, y: float, digits: str, size: float = 18) -> str:
+    """Row of nixie tubes, one glowing amber digit each."""
+    tw, th = size * .8, size * 1.35
+    out = []
+    for i, d in enumerate(digits):
+        tx = x + i * (tw + 2)
+        out.append(
+            f'<rect x="{tx:.1f}" y="{y}" width="{tw:.1f}" height="{th:.1f}" rx="{tw / 2.4:.1f}" fill="#1A120B" '
+            f'stroke="#5C4A36" stroke-width="1"/>'
+            f'<path d="M{tx + tw * .3:.1f},{y + 3} V{y + th - 3:.1f} M{tx + tw * .7:.1f},{y + 3} V{y + th - 3:.1f}" '
+            f'stroke="{AMBER}" stroke-opacity=".08"/>'
+            f'<text class="m nx" style="animation-delay:{i * .7:.1f}s" x="{tx + tw / 2:.1f}" y="{y + th * .74:.1f}" '
+            f'text-anchor="middle" font-size="{size:g}" fill="#FFA040" filter="url(#glow)">{esc(d)}</text>'
+        )
+    return "".join(out)
+
+
+def _paper(x: float, y: float, w: float, h: float, title: str, lang: str) -> str:
+    """Telemetry sheet: torn bottom edge, drop shadow, a binder clip and an inked title."""
+    teeth = []
+    n = int(w / 9)
+    for i in range(n + 1):
+        teeth.append(f"{x + w - i * w / n:.1f},{y + h - (0 if i % 2 else 4)}")
+    pts = f"{x},{y} {x + w},{y} " + " ".join(teeth)
+    title = fit(title, w * .45, 11)
+    cx = max(x + w / 2, x + 12 + _px(title, 11, spacing=0 if lang in NO_SPACING else 1) + 10 + 34)
+    return (
+        f'<polygon points="{pts}" transform="translate(3 4)" fill="#000" opacity=".4"/>'
+        f'<polygon points="{pts}" fill="url(#tpaper)"/>'
+        f'<rect x="{x + 12}" y="{y + 9}" width="{_px(title, 11, spacing=0 if lang in NO_SPACING else 1) + 10:.1f}" height="17" fill="{PAPER_INK}"/>'
+        f'<text x="{x + 17}" y="{y + 21.5}" class="m" fill="#EFE9D7" font-size="11" font-weight="700"{_ls(lang, 1)}>{esc(title)}</text>'
+        # binder clip
+        f'<path d="M{cx - 11},{y + 2} C{cx - 11},{y - 16} {cx - 3},{y - 22} {cx - 3},{y - 8} '
+        f'M{cx + 11},{y + 2} C{cx + 11},{y - 16} {cx + 3},{y - 22} {cx + 3},{y - 8}" fill="none" stroke="#B9C1BB" stroke-width="2"/>'
+        f'<polygon points="{cx - 20},{y - 4} {cx + 20},{y - 4} {cx + 16},{y + 12} {cx - 16},{y + 12}" fill="url(#tclip)" stroke="{EDGE_LO}"/>'
     )
 
 
 class SciFiHudTheme(Theme):
     id = "scifi_hud"
-    name = "Sci-Fi Tactical HUD"
+    name = "Tactical Ops Console"
     group = "games"
-    description = ("Visor tático de cockpit: escudo e casco em gauges, arsenal de linguagens, telemetria e alvos prioritários. "
-                   "layout=full mostra a aquisição de alvos com o top 10 e o radar de atividade.")
+    description = ("Console de operações táticas: placa de metal rebitada, mostradores analógicos em âmbar, "
+                   "telemetria numa folha presa por clipe e alvos prioritários. "
+                   "layout=full mostra a aquisição de alvos com o top 10 e a varredura de atividade com tubos nixie.")
     layouts = ("compact", "full")
 
     width = 800
     height = 440
-    full_height = 840
-    targets_height = 336  # vertical space the target list takes in the full layout
+    full_height = 842
+    targets_height = 338  # vertical space the target list takes in the full layout
 
-    def _header(self, stats: UserStats, opts: RenderOptions, tx: dict, full: bool = False) -> list[str]:
+    def _header(self, stats: UserStats, opts: RenderOptions, tx: dict) -> list[str]:
         w, lang = self.width, opts.lang
         parts = []
-        stardate = datetime.now(timezone.utc)
-        stardate_text = f"{tx['stardate']} {stardate.year}.{stardate.timetuple().tm_yday:03d}"
-
+        now = datetime.now(timezone.utc)
+        debrief = f"{tx['debrief']} // {now.year}.{now.timetuple().tm_yday:03d}"
         name_x = 40
         if opts.show("avatar") and stats.avatar_b64:
             parts.append(
-                f'<clipPath id="av"><polygon points="{chamfer_points(36, 30, 52, 52, 10)}"/></clipPath>'
-                f'<image href="{esc(stats.avatar_b64)}" x="36" y="30" width="52" height="52" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>'
-                f'<polygon points="{chamfer_points(36, 30, 52, 52, 10)}" fill="none" stroke="{CYAN}" stroke-width="1.5"/>'
+                f'<clipPath id="av"><rect x="38" y="32" width="50" height="50" rx="6"/></clipPath>'
+                f'<rect x="34" y="28" width="58" height="58" rx="8" fill="url(#tbezel)" stroke="{EDGE_LO}"/>'
+                f'<image href="{esc(stats.avatar_b64)}" x="38" y="32" width="50" height="50" clip-path="url(#av)" '
+                'preserveAspectRatio="xMidYMid slice"/>'
+                f'<rect x="38" y="32" width="50" height="50" rx="6" fill="none" stroke="{AMBER}" stroke-opacity=".7"/>'
             )
-            name_x = 102
-        right_px = _px(stardate_text, 11) + 24
+            name_x = 106
+        location = "_".join(fit_units(stats.location or tx["unknown"], 22).upper().replace(",", " ").split())
+        sector = fit(tx["sector"].format(loc=location), 250, 11)
+        right_px = max(_px(debrief, 11), _px(sector, 11)) + 20
         title = fit_units((opts.custom_title or tx["visor"]).upper(), 24)
-        pilot = f"{title} // {tx['pilot']} @{fit_units(stats.username, 20).upper()}"
-        location = fit_units(stats.location or tx["unknown"], 24).upper()
+        line = f"{title} / {tx['command']} // {tx['team']}"
+        spacing = 0 if lang in NO_SPACING else 1 / 0.62
+        name = fit(stats.display_name, w - 40 - right_px - name_x - 120, 26, mono=False)
+        name_px = _px(name, 26, mono=False)
+        agent = f"{tx['agent']}_{fit_units(stats.username, 18).upper()}"
+        agent_room = w - 40 - right_px - (name_x + name_px + 12)
+        status = f"{tx['status']} // "
         parts.append(
-            f'<text x="{name_x}" y="44" class="m c" font-size="11" font-weight="700"{_ls(lang, 2)}>'
-            f'{esc(fit(pilot, w - 40 - right_px - name_x, 11 + (0 if lang in NO_SPACING else 2 / 0.62)))}</text>'
-            f'<text x="{name_x}" y="72" class="s t" font-size="24" font-weight="600" letter-spacing=".5">'
-            f'{esc(fit(stats.display_name, w - 290 - name_x, 24, mono=False) if full else fit_units(stats.display_name, 30))}</text>'
-            f'<text x="{w - 40}" y="44" text-anchor="end" class="m o" font-size="11" font-weight="700">{esc(stardate_text)}</text>'
-            f'<text x="{w - 40}" y="64" text-anchor="end" class="m dim" font-size="11">'
-            f'{esc(fit(tx["sector"].format(loc=location), 260, 11))}</text>'
-            f'<circle class="ping" cx="{w - 40}" cy="78" r="4" fill="{ORANGE}"/>'
+            f'<text x="{name_x}" y="46" class="m tl" font-size="11" font-weight="700"{_ls(lang, 1)}>'
+            f'{esc(fit(line, w - 40 - right_px - name_x, 11 + spacing))}</text>'
+            f'<text x="{name_x}" y="80" class="s a" font-size="26" font-weight="700" filter="url(#glow)">{esc(name)}</text>'
+            + (f'<text x="{name_x + name_px + 12:.1f}" y="78" class="m as" font-size="12" font-weight="700">'
+               f'{esc(fit(agent, agent_room, 12))}</text>' if agent_room > 60 else "")
+            + f'<text x="{w - 40}" y="46" text-anchor="end" class="m a" font-size="11" font-weight="700">{esc(debrief)}</text>'
+            f'<text x="{w - 40}" y="64" text-anchor="end" class="m a" font-size="11" font-weight="700">{esc(sector)}</text>'
+            f'<text x="{w - 40}" y="82" text-anchor="end" class="m g" font-size="11" font-weight="700">'
+            f'<tspan class="tl">{esc(status)}</tspan>{esc(tx["online"])}</text>'
+            f'<circle class="ping" cx="{w - 46 - _px(status + tx["online"], 11) - 4:.1f}" cy="78" r="3.5" fill="{GREEN}" filter="url(#glow)"/>'
         )
         return parts
 
@@ -282,68 +389,80 @@ class SciFiHudTheme(Theme):
         label = fit(label, label_px, 11)
         start = x + _px(f"[{label}]", 11) + 6
         return (
-            f'<text x="{x}" y="{y}" class="m dim" font-size="11">[{esc(label)}]</text>'
-            + (f'<line x1="{start:.1f}" y1="{y - 4}" x2="{line_end:.1f}" y2="{y - 4}" stroke="{CYAN}" stroke-opacity=".2"/>'
-               if line_end - start > 6 else "")
-            + f'<text x="{value_x}" y="{y}" text-anchor="end" class="m t" font-size="13" font-weight="700">{esc(value)}</text>'
+            f'<text x="{x}" y="{y}" class="m inkd" font-size="11">[{esc(label)}]</text>'
+            + (f'<line x1="{start:.1f}" y1="{y - 3}" x2="{line_end:.1f}" y2="{y - 3}" stroke="{PAPER_DIM}" '
+               'stroke-opacity=".7" stroke-dasharray="1.5 3"/>' if line_end - start > 6 else "")
+            + f'<text x="{value_x}" y="{y}" text-anchor="end" class="m ink" font-size="13" font-weight="700">{esc(value)}</text>'
         )
+
+    @staticmethod
+    def _bar(x: float, y: float, cells: int, filled: int, color: str, step: float = 14, cw: float = 11, ch: float = 5,
+             delay0: float = 0.2, knob: bool = False) -> str:
+        out = []
+        for cell in range(cells):
+            cx = x + cell * step
+            if cell < filled:
+                out.append(f'<rect class="charge" style="animation-delay:{delay0 + cell * 0.03:.2f}s" x="{cx:.1f}" y="{y}" '
+                           f'width="{cw}" height="{ch}" fill="{color}"/>')
+            else:
+                out.append(f'<rect x="{cx:.1f}" y="{y}" width="{cw}" height="{ch}" fill="{EMPTY}"/>')
+        if knob and filled:
+            kx = x + filled * step - (step - cw) / 2 - 3
+            out.append(f'<rect class="charge" style="animation-delay:{delay0 + filled * 0.03:.2f}s" x="{kx:.1f}" y="{y - 5}" '
+                       f'width="7" height="{ch + 10}" rx="1.5" fill="#C9CFC8" stroke="{EDGE_LO}"/>'
+                       f'<rect x="{kx + 1:.1f}" y="{y + ch / 2 - .8:.1f}" width="5" height="1.6" fill="{color}"/>')
+        return "".join(out)
+
+    def _languages(self, stats: UserStats, tx: dict, lang: str, x: float, y: float, w: float, h: float) -> str:
+        out = [_panel(x, y, w, h, tx["arsenal"], lang)]
+        if not stats.languages:
+            out.append(f'<text x="{x + 22}" y="{y + 56}" class="m dim" font-size="12">{esc(tx["no_weapons"])}</text>')
+        cells = int((w - 92) / 14)
+        for i, lng in enumerate(stats.languages[:5]):
+            ry = y + 50 + i * 29
+            out.append(
+                f'<rect x="{x + 18}" y="{ry - 11}" width="9" height="15" rx="3" fill="{esc(lng.color)}" stroke="{EDGE_LO}"/>'
+                f'<rect x="{x + 20}" y="{ry - 9}" width="2.5" height="6" rx="1" fill="#FFFFFF" opacity=".35"/>'
+                f'<text x="{x + 36}" y="{ry}" class="m t" font-size="12" font-weight="700">{esc(fit(lng.name.upper(), 190, 12))}</text>'
+                f'<text x="{x + w - 18}" y="{ry}" text-anchor="end" class="m tl" font-size="11">{lng.percentage:.1f}%</text>'
+                + self._bar(x + 36, ry + 6, cells, segments(lng.percentage, cells), PALE, delay0=0.2 + i * 0.1)
+            )
+        return "".join(out)
 
     def _render_compact(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         w, h, lang = self.width, self.height, opts.lang
-        parts = [DEFS, _visor(w, h)]
+        parts = [DEFS, _board(w, h)]
         parts += self._header(stats, opts, tx)
+        css = []
 
-        # Gauges ---------------------------------------------------------------
         prs, issues = stats.total_prs, stats.total_issues
         shield = prs / (prs + issues) if prs + issues else 0.0
         active = sum(1 for d in stats.recent_activity if d > 0)
         hull = active / len(stats.recent_activity) if stats.recent_activity else 0.0
         parts.append(_panel(30, 108, 200, 296, tx["defense"], lang))
-        parts.append(_gauge(130, 182, 46, shield, CYAN, tx["shield_pr"], f"{shield * 100:.0f}%", 0.1,
-                            tx["integrity"], lang, 170))
-        parts.append(_gauge(130, 322, 46, hull, ORANGE, tx["hull_cons"], f"{hull * 100:.0f}%", 0.3,
-                            tx["integrity"], lang, 170))
+        for idx, (cy, pct, label, delay) in enumerate(((198, shield, tx["shield_pr"], 0.1), (320, hull, tx["hull_cons"], 0.3))):
+            svg, c = _dial(130, cy, 36, pct, label, f"{pct * 100:.0f}%", tx["integrity"], delay, idx, lang, 176)
+            parts.append(svg)
+            css.append(c)
 
-        # Arsenal --------------------------------------------------------------
         if opts.show("languages"):
-            x, y = 248, 108
-            parts.append(_panel(x, y, 274, 196, tx["arsenal"], lang))
-            if not stats.languages:
-                parts.append(f'<text x="{x + 20}" y="{y + 44}" class="m dim" font-size="12">{esc(tx["no_weapons"])}</text>')
-            cells = 16
-            for i, lng in enumerate(stats.languages[:5]):
-                ry = y + 34 + i * 33
-                filled = segments(lng.percentage, cells)
-                parts.append(
-                    f'<polygon points="{chamfer_points(x + 16, ry - 12, 10, 16, 3)}" fill="{esc(lng.color)}"/>'
-                    f'<text x="{x + 34}" y="{ry}" class="m t" font-size="12" font-weight="700">{esc(fit_units(lng.name, 18).upper())}</text>'
-                    f'<text x="{x + 258}" y="{ry}" text-anchor="end" class="m c" font-size="11">{lng.percentage:.1f}%</text>'
-                )
-                for cell in range(cells):
-                    cell_x = x + 34 + cell * 14
-                    if cell < filled:
-                        delay = 0.2 + i * 0.1 + cell * 0.03
-                        parts.append(f'<rect class="charge" style="animation-delay:{delay:.2f}s" x="{cell_x}" '
-                                     f'y="{ry + 6}" width="11" height="5" fill="{CYAN}"/>')
-                    else:
-                        parts.append(f'<rect x="{cell_x}" y="{ry + 6}" width="11" height="5" fill="{DIM}" fill-opacity=".3"/>')
+            parts.append(self._languages(stats, tx, lang, 248, 108, 274, 196))
 
-        # Telemetry ------------------------------------------------------------
         x, y = 540, 108
-        parts.append(_panel(x, y, 230, 196, tx["telemetry"], lang))
+        parts.append(_plate(x, y, 230, 196))
+        parts.append(_paper(x + 12, y + 18, 206, 168, tx["telemetry"], lang))
         readouts = [("commits", tx["commits"], fmt_int(stats.total_commits)), ("stars", tx["stars"], fmt_int(stats.total_stars)),
                     ("prs", tx["prs"], fmt_int(stats.total_prs)), ("followers", tx["crew"], fmt_int(stats.followers)),
                     ("streak", tx["streak"], tx["days"].format(n=stats.streak_days)),
                     ("repos", tx["fleet"], fmt_int(stats.public_repos)),
                     ("age", tx["service"], tx["years"].format(n=stats.account_age_years))]
-        readouts = [r for r in readouts if opts.show(r[0])][:6]
+        readouts = [r for r in readouts if opts.show(r[0])][:5]
         for i, (_, label, value) in enumerate(readouts):
-            value = fit(value, 70, 13)
-            ry = y + 36 + i * 27
-            parts.append(self._readout_line(x + 18, ry, label, value, x + 150, x + 212,
-                                            194 - _px(value, 13) - 24))
+            value = fit(value, 64, 13)
+            ry = y + 70 + i * 22
+            parts.append(self._readout_line(x + 24, ry, label, value, x + 196 - _px(value, 13) - 8, x + 204,
+                                            172 - _px(value, 13) - 24))
 
-        # Targets --------------------------------------------------------------
         if opts.show("top_repos"):
             parts.append(_panel(248, 320, 522, 84, tx["targets"], lang))
             for i, repo in enumerate(stats.top_repos[:3]):
@@ -352,38 +471,41 @@ class SciFiHudTheme(Theme):
                 if repo.primary_language:
                     meta += "  " + fit_units(repo.primary_language, 10).upper()
                 parts.append(
-                    f'<polygon points="{chamfer_points(rx, 336, 160, 56, 8)}" fill="{ORANGE}" fill-opacity=".06" stroke="{ORANGE}" stroke-opacity=".6"/>'
-                    f'<text x="{rx + 12}" y="360" class="m t" font-size="12" font-weight="700">{esc(fit(repo.name, 140, 12))}</text>'
-                    f'<text x="{rx + 12}" y="380" class="m o" font-size="10">{esc(fit(meta, 140, 10))}</text>'
+                    f'<rect x="{rx}" y="352" width="160" height="44" rx="5" fill="{AMBER}" fill-opacity=".07" '
+                    f'stroke="{AMBER}" stroke-opacity=".55"/>'
+                    f'<text x="{rx + 10}" y="370" class="m t" font-size="12" font-weight="700">{esc(fit(repo.name, 142, 12))}</text>'
+                    f'<text x="{rx + 10}" y="387" class="m a" font-size="10">{esc(fit(meta, 142, 10))}</text>'
                 )
             if not stats.top_repos:
-                parts.append(f'<text x="268" y="366" class="m dim" font-size="12">{esc(tx["no_targets"])}</text>')
-        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
+                parts.append(f'<text x="270" y="378" class="m dim" font-size="12">{esc(tx["no_targets"])}</text>')
+        return svg_document(w, h, "".join(parts), style=STYLE + "".join(css), title=tx["title"].format(user=stats.username),
                             desc=tx["desc"].format(name=stats.display_name, commits=stats.total_commits,
                                                    stars=stats.total_stars))
 
     # ------------------------------------------------------------------ full
 
-    def _defense(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float) -> str:
+    def _defense(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float
+                 ) -> tuple[str, str]:
         prs, issues = stats.total_prs, stats.total_issues
         active = sum(1 for d in stats.recent_activity if d > 0)
         gauges = []
         if opts.show("prs"):
             shield = prs / (prs + issues) if prs + issues else 0.0
-            gauges.append((shield, CYAN, tx["shield"], f"{shield * 100:.0f}%", tx["pr_ratio"]))
+            gauges.append((shield, tx["shield"], tx["pr_ratio"]))
         if opts.show("activity"):
             hull = active / len(stats.recent_activity) if stats.recent_activity else 0.0
-            reactor = log_score(stats.contributions_last_year, 2000)
-            gauges.append((hull, ORANGE, tx["hull"], f"{hull * 100:.0f}%", tx["consist"]))
-            gauges.append((reactor, "#A78BFA", tx["reactor"], f"{reactor * 100:.0f}%", tx["output"]))
-        out = [_panel(x, y, w, h, tx["grid"], opts.lang)]
+            gauges.append((hull, tx["hull"], tx["consist"]))
+            gauges.append((log_score(stats.contributions_last_year, 2000), tx["reactor"], tx["output"]))
+        out, css = [_panel(x, y, w, h, tx["grid"], opts.lang)], []
         if not gauges:
-            out.append(f'<text x="{x + 20}" y="{y + 44}" class="m dim" font-size="12">{esc(tx["offline"])}</text>')
+            out.append(f'<text x="{x + 22}" y="{y + 56}" class="m dim" font-size="12">{esc(tx["offline"])}</text>')
         slot = w / 3
-        for i, (pct, color, label, value, sub) in enumerate(gauges):
-            out.append(_gauge(x + slot * (i + 0.5), y + 66, 36, pct, color, label, value, 0.1 + i * 0.2, sub,
-                              opts.lang, slot - 12))
-        return "".join(out)
+        for i, (pct, label, sub) in enumerate(gauges):
+            svg, c = _dial(x + slot * (i + 0.5), y + 76, 32, pct, label, f"{pct * 100:.0f}%", sub, 0.1 + i * 0.2, i,
+                           opts.lang, slot - 12)
+            out.append(svg)
+            css.append(c)
+        return "".join(out), "".join(css)
 
     def _telemetry(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float) -> str:
         readouts = [("commits", tx["commits"], fmt_int(stats.total_commits)), ("stars", tx["stars"], fmt_int(stats.total_stars)),
@@ -392,41 +514,40 @@ class SciFiHudTheme(Theme):
                     ("repos", tx["fleet"], fmt_int(stats.public_repos)),
                     ("age", tx["service"], tx["years"].format(n=stats.account_age_years))]
         readouts = [r for r in readouts if opts.show(r[0])]
-        out = [_panel(x, y, w, h, tx["telemetry"], opts.lang)]
+        out = [_plate(x, y, w, h), _paper(x + 12, y + 18, w - 24, h - 30, tx["telemetry"], opts.lang)]
         if not readouts:
-            out.append(f'<text x="{x + 20}" y="{y + 44}" class="m dim" font-size="12">{esc(tx["no_link"])}</text>')
-        col_w = (w - 20) / 2
+            out.append(f'<text x="{x + 30}" y="{y + 70}" class="m inkd" font-size="12">{esc(tx["no_link"])}</text>')
+        col_w = (w - 44) / 2
         for i, (_, label, value) in enumerate(readouts):
-            cx, ry = x + 10 + (i // 4) * col_w, y + 36 + (i % 4) * 28
-            value_text = fit(value, 64, 13)
+            cx, ry = x + 24 + (i // 4) * (col_w + 4), y + 64 + (i % 4) * 22
+            value_text = fit(value, 60, 13)
             value_px = _px(value_text, 13)
-            out.append(self._readout_line(cx + 8, ry, label, value_text, cx + col_w - 18 - value_px,
-                                          cx + col_w - 10, col_w - 30 - value_px - 14))
+            out.append(self._readout_line(cx, ry, label, value_text, cx + col_w - 12 - value_px,
+                                          cx + col_w - 4, col_w - 22 - value_px - 10))
         return "".join(out)
 
     def _targets(self, stats: UserStats, tx: dict, lang: str, x: float, y: float, w: float, h: float) -> str:
         repos = stats.top_repos[:10]
         out = [_panel(x, y, w, h, tx["acquisition"], lang)]
         locked = tx["locked_one" if len(repos) == 1 else "locked_many"].format(n=len(repos))
-        out.append(f'<text x="{x + w - 18}" y="{y + 4}" text-anchor="end" class="m o ping" font-size="10" font-weight="700">'
+        out.append(f'<text x="{x + w - 22}" y="{y + 24}" text-anchor="end" class="m a ping" font-size="10" font-weight="700">'
                    f'{esc(locked)}</text>')
         if not repos:
-            cx, cy = x + w / 2, y + h / 2 + 4
+            cx, cy = x + w / 2, y + h / 2 + 8
             out.append(
-                f'<circle cx="{cx}" cy="{cy}" r="70" fill="none" stroke="{CYAN}" stroke-opacity=".2"/>'
-                f'<circle cx="{cx}" cy="{cy}" r="44" fill="none" stroke="{CYAN}" stroke-opacity=".2" stroke-dasharray="3 5"/>'
-                f'<line x1="{cx - 80}" y1="{cy}" x2="{cx + 80}" y2="{cy}" stroke="{CYAN}" stroke-opacity=".15"/>'
-                f'<line x1="{cx}" y1="{cy - 80}" x2="{cx}" y2="{cy + 80}" stroke="{CYAN}" stroke-opacity=".15"/>'
-                f'<rect x="{cx - 200}" y="{cy - 26}" width="400" height="46" fill="{BG}"/>'
-                f'<text x="{cx}" y="{cy - 6}" text-anchor="middle" class="m o" font-size="14" font-weight="700"{_ls(lang, 2)}>'
+                f'<circle cx="{cx}" cy="{cy}" r="70" fill="none" stroke="{AMBER}" stroke-opacity=".2"/>'
+                f'<circle cx="{cx}" cy="{cy}" r="44" fill="none" stroke="{AMBER}" stroke-opacity=".2" stroke-dasharray="3 5"/>'
+                f'<line x1="{cx - 80}" y1="{cy}" x2="{cx + 80}" y2="{cy}" stroke="{AMBER}" stroke-opacity=".15"/>'
+                f'<line x1="{cx}" y1="{cy - 80}" x2="{cx}" y2="{cy + 80}" stroke="{AMBER}" stroke-opacity=".15"/>'
+                f'<rect x="{cx - 200}" y="{cy - 26}" width="400" height="46" fill="#181C1A"/>'
+                f'<text x="{cx}" y="{cy - 6}" text-anchor="middle" class="m a" font-size="14" font-weight="700"{_ls(lang, 2)}>'
                 f'{esc(tx["no_targets"])}</text>'
                 f'<text x="{cx}" y="{cy + 12}" text-anchor="middle" class="m dim" font-size="11">{esc(fit(tx["clear"], 396, 11))}</text>'
             )
             return "".join(out)
-        cols = {"id": x + 22, "ret": x + 76, "name": x + 92, "bar": x + 300, "stars": x + 548, "forks": x + 618, "cls": x + 634}
-        hy = y + 30
-        ls = _ls(lang, 1)
-        head = f'class="m dim" font-size="9.5"{ls}'
+        cols = {"id": x + 22, "ret": x + 74, "name": x + 92, "bar": x + 300, "stars": x + 548, "forks": x + 618, "cls": x + 634}
+        hy = y + 46
+        head = f'class="m dim" font-size="9.5"{_ls(lang, 1)}'
         out.append(
             f'<text x="{cols["id"]}" y="{hy}" {head}>{esc(fit(tx["col_id"], 46, 9.5))}</text>'
             f'<text x="{cols["name"]}" y="{hy}" {head}>{esc(fit(tx["col_name"], 196, 9.5))}</text>'
@@ -434,81 +555,49 @@ class SciFiHudTheme(Theme):
             f'<text x="{cols["stars"]}" y="{hy}" text-anchor="end" {head}>{esc(fit(tx["col_stars"], 64, 9.5))}</text>'
             f'<text x="{cols["forks"]}" y="{hy}" text-anchor="end" {head}>{esc(fit(tx["col_forks"], 62, 9.5))}</text>'
             f'<text x="{cols["cls"]}" y="{hy}" {head}>{esc(fit(tx["col_class"], x + w - 20 - cols["cls"], 9.5))}</text>'
-            f'<line x1="{x + 14}" y1="{hy + 7}" x2="{x + w - 14}" y2="{hy + 7}" stroke="{CYAN}" stroke-opacity=".3"/>'
+            f'<line x1="{x + 16}" y1="{hy + 7}" x2="{x + w - 16}" y2="{hy + 7}" stroke="{EDGE_HI}"/>'
         )
         top = max(1, repos[0].stars)
         cells = 16
         for i in range(10):
-            ry = y + 58 + i * 26
-            stripe = (f'<rect x="{x + 14}" y="{ry - 16}" width="{w - 28}" height="22" fill="{CYAN}" fill-opacity=".035"/>'
-                      if i % 2 == 0 else "")
+            ry = y + 72 + i * 25
             if i >= len(repos):
                 out.append(
-                    stripe
-                    + f'<text x="{cols["id"]}" y="{ry}" class="m dim" font-size="11" opacity=".6">T-{i + 1:02d}</text>'
-                    + f'<text x="{cols["name"]}" y="{ry}" class="m dim" font-size="11" opacity=".6">{esc(fit(tx["no_contact"], 196, 11))}</text>'
-                    + "".join(f'<rect x="{cols["bar"] + c * 13}" y="{ry - 8}" width="10" height="6" fill="{DIM}" fill-opacity=".15"/>'
-                              for c in range(cells))
+                    f'<text x="{cols["id"]}" y="{ry}" class="m dim" font-size="11" opacity=".6">T-{i + 1:02d}</text>'
+                    f'<text x="{cols["name"]}" y="{ry}" class="m dim" font-size="11" opacity=".6">{esc(fit(tx["no_contact"], 196, 11))}</text>'
+                    + self._bar(cols["bar"], ry - 8, cells, 0, AMBER, step=13, cw=10, ch=6)
                 )
                 continue
             repo = repos[i]
-            hot = i < 3
-            color = ORANGE if hot else CYAN
+            color = AMBER if i < 3 else TEAL
             filled = segments(100 * log_score(repo.stars, top) if repo.stars else 0, cells)
             rx, rcy = cols["ret"], ry - 4
             rlang = repo.primary_language
-            cls_px = x + w - 20 - cols["cls"]
             out.append(
-                f'<g class="charge" style="animation-delay:{0.15 + i * 0.07:.2f}s">{stripe}'
+                f'<g class="charge" style="animation-delay:{0.15 + i * 0.07:.2f}s">'
                 f'<text x="{cols["id"]}" y="{ry}" class="m" font-size="11" font-weight="700" fill="{color}">T-{i + 1:02d}</text>'
                 f'<g{" class=\"ping\"" if i == 0 else ""}>'
-                f'<circle cx="{rx}" cy="{rcy}" r="6.5" fill="none" stroke="{color}" stroke-width="1.2"/>'
-                f'<path d="M{rx - 10},{rcy}h5M{rx + 5},{rcy}h5M{rx},{rcy - 10}v5M{rx},{rcy + 5}v5" stroke="{color}" stroke-width="1.2"/>'
-                f'<circle cx="{rx}" cy="{rcy}" r="2.6" fill="{esc(repo.language_color)}"/></g>'
+                f'<polygon points="{rx},{rcy - 8} {rx + 8},{rcy} {rx},{rcy + 8} {rx - 8},{rcy}" fill="none" stroke="{color}" stroke-width="1.2"/>'
+                f'<path d="M{rx - 11},{rcy}h4M{rx + 7},{rcy}h4M{rx},{rcy - 11}v4M{rx},{rcy + 7}v4" stroke="{color}" stroke-width="1.2"/>'
+                f'<circle cx="{rx}" cy="{rcy}" r="2.8" fill="{esc(repo.language_color)}"/></g>'
                 f'<text x="{cols["name"]}" y="{ry}" class="m t" font-size="12.5" font-weight="700">{esc(fit(repo.name, 196, 12.5))}</text>'
-                + "".join(
-                    f'<rect x="{cols["bar"] + c * 13}" y="{ry - 8}" width="10" height="6" '
-                    + (f'fill="{color}"/>' if c < filled else f'fill="{DIM}" fill-opacity=".3"/>')
-                    for c in range(cells)
-                )
+                + self._bar(cols["bar"], ry - 8, cells, filled, color, step=13, cw=10, ch=6, delay0=0.2 + i * 0.07, knob=True)
                 + f'<text x="{cols["stars"]}" y="{ry}" text-anchor="end" class="m t" font-size="12" font-weight="700">'
                 f'{esc(fmt_compact(repo.stars))}</text>'
                 f'<text x="{cols["forks"]}" y="{ry}" text-anchor="end" class="m dim" font-size="12">{esc(fmt_compact(repo.forks))}</text>'
-                f'<text x="{cols["cls"]}" y="{ry}" class="m" font-size="10.5" fill="{"#94A3B8" if rlang else DIM}">'
-                f'{esc(fit(rlang.upper() if rlang else tx["unknown"], cls_px, 10.5))}</text></g>'
+                f'<text x="{cols["cls"]}" y="{ry}" class="m" font-size="10.5" fill="{STEEL if rlang else DIM}">'
+                f'{esc(fit(rlang.upper() if rlang else tx["unknown"], x + w - 20 - cols["cls"], 10.5))}</text></g>'
             )
-        return "".join(out)
-
-    def _arsenal(self, stats: UserStats, tx: dict, lang: str, x: float, y: float, w: float, h: float) -> str:
-        out = [_panel(x, y, w, h, tx["arsenal"], lang)]
-        if not stats.languages:
-            out.append(f'<text x="{x + 20}" y="{y + 44}" class="m dim" font-size="12">{esc(tx["no_weapons"])}</text>')
-        cells = int((w - 92) / 14)
-        for i, lng in enumerate(stats.languages[:5]):
-            ry = y + 36 + i * 31
-            filled = segments(lng.percentage, cells)
-            out.append(
-                f'<polygon points="{chamfer_points(x + 16, ry - 12, 10, 16, 3)}" fill="{esc(lng.color)}"/>'
-                f'<text x="{x + 34}" y="{ry}" class="m t" font-size="12" font-weight="700">{esc(fit(lng.name.upper(), 190, 12))}</text>'
-                f'<text x="{x + w - 16}" y="{ry}" text-anchor="end" class="m c" font-size="11">{lng.percentage:.1f}%</text>'
-            )
-            for cell in range(cells):
-                cell_x = x + 34 + cell * 14
-                if cell < filled:
-                    out.append(f'<rect class="charge" style="animation-delay:{0.2 + i * 0.1 + cell * 0.03:.2f}s" x="{cell_x}" '
-                               f'y="{ry + 6}" width="11" height="5" fill="{CYAN}"/>')
-                else:
-                    out.append(f'<rect x="{cell_x}" y="{ry + 6}" width="11" height="5" fill="{DIM}" fill-opacity=".3"/>')
         return "".join(out)
 
     def _activity(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float) -> str:
-        """12-week sensor sweep (heatmap) plus streak readouts and a weekday histogram."""
+        """12-week sensor sweep (amber heatmap), streak readouts, weekday histogram and a nixie day counter."""
         out = [_panel(x, y, w, h, tx["sweep"], opts.lang)]
         activity = stats.recent_activity
-        gx, gy, cell, gap = x + 34, y + 30, 11, 3
+        gx, gy, cell, gap = x + 36, y + 40, 11, 3
         wd = tx["wd"]
         if not activity:
-            out.append(f'<text x="{x + 20}" y="{y + 44}" class="m dim" font-size="12">{esc(tx["no_sensor"])}</text>')
+            out.append(f'<text x="{x + 22}" y="{y + 56}" class="m dim" font-size="12">{esc(tx["no_sensor"])}</text>')
         else:
             try:
                 end = date.fromisoformat(stats.recent_activity_end) if stats.recent_activity_end else date.today()
@@ -518,14 +607,13 @@ class SciFiHudTheme(Theme):
             first_monday = start - timedelta(days=start.weekday())
             peak = max(activity) or 1
             for row in (0, 2, 4, 6):
-                out.append(f'<text x="{x + 16}" y="{gy + row * (cell + gap) + 9}" class="m dim" font-size="8">{esc(wd[row])}</text>')
+                out.append(f'<text x="{x + 18}" y="{gy + row * (cell + gap) + 9}" class="m dim" font-size="8">{esc(wd[row])}</text>')
             for i, count in enumerate(activity):
                 day = start + timedelta(days=i)
                 col = (day - first_monday).days // 7
                 level = 0 if count == 0 else min(4, 1 + int(3 * count / peak))
                 out.append(f'<rect x="{gx + col * (cell + gap)}" y="{gy + day.weekday() * (cell + gap)}" '
-                           f'width="{cell}" height="{cell}" fill="{HEAT[level]}"/>')
-            active = sum(1 for d in activity if d > 0)
+                           f'width="{cell}" height="{cell}" rx="1" fill="{HEAT[level]}"/>')
             ly = gy + 7 * (cell + gap) + 18
             low, high = fit(tx["low"], 40, 9), fit(tx["high"], 52, 9)
             sx = gx + _px(low, 9) + 6
@@ -533,11 +621,8 @@ class SciFiHudTheme(Theme):
                 f'<text x="{gx}" y="{ly}" class="m dim" font-size="9">{esc(low)}</text>'
                 + "".join(f'<rect x="{sx + k * 13:.1f}" y="{ly - 8}" width="10" height="8" fill="{HEAT[k]}"/>' for k in range(5))
                 + f'<text x="{sx + 68:.1f}" y="{ly}" class="m dim" font-size="9">{esc(high)}</text>'
-                f'<text x="{gx + 186}" y="{ly}" text-anchor="end" class="m c" font-size="9">'
-                f'{esc(tx["days"].format(n=f"{active}/{len(activity)}"))}</text>'
             )
-        # readouts
-        rx = x + w - 140
+        rx = x + w - 150
         totals = stats.weekday_totals
         peak_day = max(range(7), key=lambda d: totals[d]) if any(totals) else None
         readouts = []
@@ -547,58 +632,58 @@ class SciFiHudTheme(Theme):
         readouts += [(tx["sorties"], fmt_int(stats.contributions_last_year)),
                      (tx["peak"], weekday_name(peak_day, opts.lang).upper() if peak_day is not None else "---")]
         for i, (label, value) in enumerate(readouts):
-            ry = y + 38 + i * 22
+            ry = y + 46 + i * 20
             value = fit(value, 60, 12)
             out.append(
-                f'<text x="{rx}" y="{ry}" class="m dim" font-size="10">{esc(fit(label, 118 - _px(value, 12), 10))}</text>'
-                f'<text x="{rx + 124}" y="{ry}" text-anchor="end" class="m t" font-size="12" font-weight="700">{esc(value)}</text>'
+                f'<text x="{rx}" y="{ry}" class="m dim" font-size="10">{esc(fit(label, 126 - _px(value, 12), 10))}</text>'
+                f'<text x="{rx + 132}" y="{ry}" text-anchor="end" class="m t" font-size="12" font-weight="700">{esc(value)}</text>'
             )
-        # weekday histogram
+        base, max_h = y + h - 22, 32
         if peak_day is not None:
-            base, max_h, slot = y + h - 22, 34, 124 / 7
+            slot = 84 / 7
             top = totals[peak_day]
             for d, total in enumerate(totals):
-                bx = rx + d * slot + 2
+                bx = rx + d * slot + 1
                 bh = max(1.5, max_h * total / top)
-                color = ORANGE if d == peak_day else CYAN
+                color = AMBER if d == peak_day else "#B8682A"
                 out.append(
-                    f'<rect x="{bx:.1f}" y="{base - max_h}" width="{slot - 4:.1f}" height="{max_h}" fill="{DIM}" fill-opacity=".15"/>'
+                    f'<rect x="{bx:.1f}" y="{base - max_h}" width="{slot - 3:.1f}" height="{max_h}" fill="{EMPTY}"/>'
                     f'<rect class="rise" style="animation-delay:{0.3 + d * 0.05:.2f}s" x="{bx:.1f}" y="{base - bh:.1f}" '
-                    f'width="{slot - 4:.1f}" height="{bh:.1f}" fill="{color}" fill-opacity="{1 if d == peak_day else 0.65}"/>'
-                    f'<text x="{bx + (slot - 4) / 2:.1f}" y="{base + 11}" text-anchor="middle" class="m {"o" if d == peak_day else "dim"}" '
-                    f'font-size="8">{esc(wd[d])}</text>'
+                    f'width="{slot - 3:.1f}" height="{bh:.1f}" fill="{color}"/>'
+                    f'<text x="{bx + (slot - 3) / 2:.1f}" y="{base + 11}" text-anchor="middle" class="m {"a" if d == peak_day else "dim"}" '
+                    f'font-size="7.5">{esc(wd[d])}</text>'
                 )
+        if activity:
+            active = sum(1 for d in activity if d > 0)
+            out.append(_nixie(rx + 92, base - 26, f"{min(active, 999):03d}", 15))
         return "".join(out)
 
     def _render_full(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         w, lang = self.width, opts.lang
         show_targets = opts.show("top_repos")
         h = self.full_height - (0 if show_targets else self.targets_height)
-        parts = [DEFS, _visor(w, h, "scanf")]
-        parts += self._header(stats, opts, tx, full=True)
+        parts = [DEFS, ""]
+        parts += self._header(stats, opts, tx)
 
-        parts.append(self._defense(stats, opts, tx, 30, 108, 380, 150))
-        parts.append(self._telemetry(stats, opts, tx, 428, 108, 342, 150))
-        y = 280
+        defense, css = self._defense(stats, opts, tx, 30, 108, 380, 160)
+        parts.append(defense)
+        parts.append(self._telemetry(stats, opts, tx, 428, 108, 342, 160))
+        y = 286
         if show_targets:
-            parts.append(self._targets(stats, tx, lang, 30, y, 740, 318))
+            parts.append(self._targets(stats, tx, lang, 30, y, 740, 320))
             y += self.targets_height
-        bottom = []
-        if opts.show("languages"):
-            bottom.append("languages")
-        if opts.show("activity"):
-            bottom.append("activity")
+        bottom = [k for k in ("languages", "activity") if opts.show(k)]
         if bottom == ["languages", "activity"]:
-            parts.append(self._arsenal(stats, tx, lang, 30, y, 330, 196))
+            parts.append(self._languages(stats, tx, lang, 30, y, 330, 196))
             parts.append(self._activity(stats, opts, tx, 378, y, 392, 196))
         elif bottom == ["languages"]:
-            parts.append(self._arsenal(stats, tx, lang, 30, y, 740, 196))
+            parts.append(self._languages(stats, tx, lang, 30, y, 740, 196))
         elif bottom == ["activity"]:
             parts.append(self._activity(stats, opts, tx, 30, y, 740, 196))
         else:
             h -= 214
-            parts[1] = _visor(w, h, "scanf")
-        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
+        parts[1] = _board(w, h)
+        return svg_document(w, h, "".join(parts), style=STYLE + css, title=tx["title"].format(user=stats.username),
                             desc=tx["desc_full"].format(name=stats.display_name, n=len(stats.top_repos[:10]),
                                                         commits=stats.total_commits, stars=stats.total_stars))
 
@@ -614,11 +699,11 @@ class SciFiHudTheme(Theme):
         tx = pick(TEXT, opts.lang)
         w, h = self.width, 200
         body = (
-            DEFS + _visor(w, h)
-            + f'<text x="{w / 2}" y="66" text-anchor="middle" class="m o ping" font-size="12" font-weight="700"{_ls(opts.lang, 3)}>'
+            DEFS + _board(w, h)
+            + f'<text x="{w / 2}" y="66" text-anchor="middle" class="m a ping" font-size="12" font-weight="700"{_ls(opts.lang, 3)}>'
             + f'{esc(tx["alert"])}</text>'
-            + f'<text x="{w / 2}" y="104" text-anchor="middle" class="s t" font-size="28" font-weight="600">{esc(fit_units(title, 36))}</text>'
-            + f'<text x="{w / 2}" y="136" text-anchor="middle" class="m c" font-size="13">{esc(fit(detail, 700, 13))}</text>'
+            + f'<text x="{w / 2}" y="104" text-anchor="middle" class="s t" font-size="28" font-weight="700">{esc(fit_units(title, 36))}</text>'
+            + f'<text x="{w / 2}" y="136" text-anchor="middle" class="m tl" font-size="13">{esc(fit(detail, 700, 13))}</text>'
         )
         return svg_document(w, h, body, style=STYLE, title=title, desc=detail)
 
@@ -626,12 +711,14 @@ class SciFiHudTheme(Theme):
         tx = pick(TEXT, opts.lang)
         w, h = 560, 64
         prefix = tx["visitor"]
-        text = prefix + fit(label, 480 - _px(prefix, 13), 13)
+        text = prefix + fit(label, 470 - _px(prefix, 13), 13)
         body = (
             DEFS
-            + f'<polygon points="{chamfer_points(2, 2, w - 4, h - 4, 12)}" fill="{BG}" stroke="{CYAN}" stroke-width="2"/>'
-            + f'<circle cx="32" cy="32" r="12" fill="none" stroke="{CYAN}"/><circle cx="32" cy="32" r="5" fill="none" stroke="{CYAN}" stroke-opacity=".5"/>'
-            + f'<circle class="ping" cx="36" cy="28" r="3" fill="{ORANGE}"/>'
-            + f'<text x="56" y="37" class="m t" font-size="13" font-weight="700">{esc(text)}</text>'
+            + f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="10" fill="url(#tmetal)" stroke="{EDGE_LO}" stroke-width="2"/>'
+            + f'<rect x="6" y="6" width="{w - 12}" height="{h - 12}" rx="7" fill="none" stroke="{EDGE_HI}" stroke-opacity=".6"/>'
+            + f'<circle cx="34" cy="32" r="13" fill="url(#tdial)" stroke="{AMBER}" stroke-opacity=".7"/>'
+            + f'<path d="M34,32 L42,25" stroke="{AMBER}" stroke-width="1.6"/>'
+            + f'<circle class="ping" cx="34" cy="32" r="3" fill="{GREEN}" filter="url(#glow)"/>'
+            + f'<text x="58" y="37" class="m a" font-size="13" font-weight="700">{esc(text)}</text>'
         )
         return svg_document(w, h, body, style=STYLE, title=text)

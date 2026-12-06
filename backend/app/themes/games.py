@@ -5,7 +5,7 @@ Every game is pure SVG + CSS keyframes (safe inside a README image) and loops fo
 - matrix_8bit / arcade -> Snake (see snake.py)
 - neon_sunset          -> Night Drive: a neon car cruises lane by lane, picking up every day
 - rpg                  -> Treasure Hunt: a hero walks the dungeon collecting gold and gems
-- scifi_hud            -> Space Defense: a fighter sweeps the columns, lasering active days
+- scifi_hud            -> Defuse Protocol: a scanner sweeps the columns, defusing every armed day
 - tcg_card             -> Memory Duel: face-down cards flip in a wave, revealing the year
 - football_manager     -> Dribble: a ball runs through every active day, then GOAL!
 - fluent               -> Minesweeper: a click reveals the board in a flood
@@ -39,8 +39,8 @@ TEXT: dict[str, dict[str, object]] = {
                         "empty": "Empty streets tonight. Push some commits!"},
         "rpg": {"name": "Treasure Hunt", "right": "{n} gold · {w} weeks", "first": "{n} chests",
                 "empty": "The dungeon is empty. Go on a quest (push commits)!"},
-        "scifi_hud": {"name": "Space Defense", "right": "{n} contacts · {w} weeks", "first": "{n} targets down",
-                      "empty": "Sector clear. No contacts on radar."},
+        "scifi_hud": {"name": "Defuse Protocol", "right": "{n} charges · {w} weeks", "first": "{n} active days defused",
+                      "empty": "Site secure. Nothing to defuse."},
         "tcg_card": {"name": "Memory Duel", "right": None, "first": "{n} cards revealed",
                      "empty": "No cards in the deck yet."},
         "football_manager": {"name": "Dribble", "right": "{n} touches · {w} weeks", "first": "{n} active days",
@@ -58,8 +58,8 @@ TEXT: dict[str, dict[str, object]] = {
                         "empty": "Ruas vazias esta noite. Manda uns commits!"},
         "rpg": {"name": "Caça ao Tesouro", "right": "{n} moedas de ouro · {w} semanas", "first": "{n} baús",
                 "empty": "A masmorra está vazia. Parta em missão (faça commits)!"},
-        "scifi_hud": {"name": "Defesa Espacial", "right": "{n} contatos · {w} semanas", "first": "{n} alvos abatidos",
-                      "empty": "Setor limpo. Nenhum contato no radar."},
+        "scifi_hud": {"name": "Protocolo de Desarme", "right": "{n} cargas · {w} semanas", "first": "{n} dias ativos desarmados",
+                      "empty": "Área segura. Nada para desarmar."},
         "tcg_card": {"name": "Duelo da Memória", "right": None, "first": "{n} cartas reveladas",
                      "empty": "Ainda não há cartas no baralho."},
         "football_manager": {"name": "Drible", "right": "{n} toques · {w} semanas", "first": "{n} dias ativos",
@@ -79,8 +79,8 @@ TEXT: dict[str, dict[str, object]] = {
                         "empty": "Leere Straßen heute Nacht. Pushe ein paar Commits!"},
         "rpg": {"name": "Schatzsuche", "right": "{n} Gold · {w} Wochen", "first": "{n} Truhen",
                 "empty": "Der Dungeon ist leer. Auf zur Quest (pushe Commits)!"},
-        "scifi_hud": {"name": "Weltraumabwehr", "right": "{n} Kontakte · {w} Wochen", "first": "{n} Ziele zerstört",
-                      "empty": "Sektor frei. Keine Kontakte auf dem Radar."},
+        "scifi_hud": {"name": "Entschärfungsprotokoll", "right": "{n} Ladungen · {w} Wochen", "first": "{n} aktive Tage entschärft",
+                      "empty": "Gebiet sicher. Nichts zu entschärfen."},
         "tcg_card": {"name": "Memory-Duell", "right": None, "first": "{n} Karten aufgedeckt",
                      "empty": "Noch keine Karten im Deck."},
         "football_manager": {"name": "Dribbling", "right": "{n} Ballkontakte · {w} Wochen", "first": "{n} aktive Tage",
@@ -99,8 +99,8 @@ TEXT: dict[str, dict[str, object]] = {
                         "empty": "आज रात सड़कें सूनी हैं। कुछ कमिट पुश करें!"},
         "rpg": {"name": "ख़ज़ाने की खोज", "right": "{n} सोने के सिक्के · {w} सप्ताह", "first": "{n} संदूक",
                 "empty": "तहख़ाना ख़ाली है। क्वेस्ट पर निकलें (कमिट पुश करें)!"},
-        "scifi_hud": {"name": "अंतरिक्ष रक्षा", "right": "{n} रडार संपर्क · {w} सप्ताह", "first": "{n} लक्ष्य ढेर",
-                      "empty": "सेक्टर साफ़। रडार पर कोई संपर्क नहीं।"},
+        "scifi_hud": {"name": "निष्क्रियकरण प्रोटोकॉल", "right": "{n} चार्ज · {w} सप्ताह", "first": "{n} सक्रिय दिन निष्क्रिय",
+                      "empty": "क्षेत्र सुरक्षित है। निष्क्रिय करने को कुछ नहीं।"},
         "tcg_card": {"name": "मेमोरी डुएल", "right": None, "first": "{n} कार्ड खुले",
                      "empty": "डेक में अभी कोई कार्ड नहीं।"},
         "football_manager": {"name": "ड्रिबल", "right": "{n} टच · {w} सप्ताह", "first": "{n} सक्रिय दिन",
@@ -120,8 +120,8 @@ TEXT: dict[str, dict[str, object]] = {
                         "empty": "今夜街道空无一人，快去推送提交吧！"},
         "rpg": {"name": "寻宝之旅", "right": "{n} 金币 · {w} 周", "first": "{n} 个宝箱",
                 "empty": "地牢空空如也，出发做任务（推送提交）吧！"},
-        "scifi_hud": {"name": "太空防线", "right": "{n} 个目标 · {w} 周", "first": "击落 {n} 个",
-                      "empty": "扇区安全，雷达上没有目标。"},
+        "scifi_hud": {"name": "拆除协议", "right": "{n} 个装置 · {w} 周", "first": "已拆除 {n} 个活跃日",
+                      "empty": "区域安全，无需拆除。"},
         "tcg_card": {"name": "记忆对决", "right": None, "first": "翻开 {n} 张牌", "empty": "牌组里还没有卡牌。"},
         "football_manager": {"name": "盘带过人", "right": "{n} 次触球 · {w} 周", "first": "{n} 个活跃日",
                              "empty": "等待开球，快去推送提交吧！"},
@@ -138,8 +138,8 @@ TEXT: dict[str, dict[str, object]] = {
                         "empty": "今夜の街は空っぽ。コミットをプッシュしよう！"},
         "rpg": {"name": "トレジャーハント", "right": "{n} ゴールド · {w} 週", "first": "宝箱 {n} 個",
                 "empty": "ダンジョンは空っぽ。クエストに出よう（コミットをプッシュ）！"},
-        "scifi_hud": {"name": "スペースディフェンス", "right": "敵影 {n} · {w} 週", "first": "撃墜 {n}",
-                      "empty": "セクタークリア。レーダーに反応なし。"},
+        "scifi_hud": {"name": "解除プロトコル", "right": "装置 {n} · {w} 週", "first": "活動日 {n} を解除",
+                      "empty": "エリア安全。解除対象なし。"},
         "tcg_card": {"name": "神経衰弱デュエル", "right": None, "first": "{n} 枚オープン",
                      "empty": "デッキにまだカードがない。"},
         "football_manager": {"name": "ドリブル", "right": "{n} タッチ · {w} 週", "first": "活動日 {n} 日",
@@ -468,48 +468,70 @@ def _treasure_hunt(stats: UserStats, opts: RenderOptions) -> str:
     return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
-# --------------------------------------------------------------------------- Space Defense (scifi_hud)
+# --------------------------------------------------------------------------- Defuse Protocol (scifi_hud)
 
 
-def _space_defense(stats: UserStats, opts: RenderOptions) -> str:
+def _defuse_protocol(stats: UserStats, opts: RenderOptions) -> str:
+    """Amber charges on a recessed console screen; a scanner sweeps column by column and every armed day it
+    passes goes dark (defused) while the progress bar fills. Reduced motion rests on the armed, readable board."""
+    from .scifi_hud import AMBER, DEFS as TAC_DEFS, EDGE_HI, EDGE_LO, _nixie, _screw
+
     b = _board(stats, "scifi_hud", opts, lead_cells=0.5)
-    ship_y = b.y0 + b.grid_h + 14
-    h = ship_y + b.step + 50
+    bottom = b.y0 + b.grid_h
+    bar_y = bottom + 24
+    h = bar_y + 70
+    screen = (
+        TAC_DEFS
+        + f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="url(#tmetal)" stroke="{EDGE_LO}" stroke-width="2"/>'
+        + f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="url(#tbrush)"/>'
+        + f'<rect x="{MARGIN - 14}" y="{b.y0 - 14:g}" width="{W - 2 * MARGIN + 28}" height="{bar_y - b.y0 + 34:g}" rx="8" '
+        f'fill="#141210" stroke="{EDGE_LO}" stroke-width="2"/>'
+        + f'<path d="M{MARGIN - 6},{bar_y + 20:g} H{W - MARGIN + 6}" stroke="{EDGE_HI}" stroke-opacity=".7"/>'
+        + "".join(_screw(x, y, 3.2) for x, y in ((14, 14), (W - 14, 14), (14, h - 14), (W - 14, h - 14)))
+    )
     cp = _copy(stats, "scifi_hud", opts, len(b.active), b.total, len(b.active))
-    parts = _frame(b, h, cp, opts.lang)
+    parts = _frame(b, h, cp, opts.lang, extra_bg=screen)
     if not b.active:
         parts.append(_cells(b))
         return _empty(b, h, parts, cp)
     cols = sorted({c for c, _ in b.active})
-    per_col = 3  # beats spent per column: move + fire
-    steps = len(cols) * per_col + 6
-    duration = max(8.0, min(24.0, steps * 0.12))
-    kill = {}
-    ship_frames = []
+    per_col = 2
+    steps = len(cols) * per_col + 8
+    duration = max(8.0, min(22.0, steps * 0.14))
+    defuse, frames = {}, []
     for i, c in enumerate(cols):
-        t_arrive = i * per_col + 1
-        t_fire = t_arrive + 1
+        t = i * per_col + 2
         for key in b.active:
             if key[0] == c:
-                kill[key] = t_fire / steps * 100
-        x = b.x(c) + b.cell / 2
-        ship_frames.append(f"{t_arrive / steps * 100:.2f}%,{t_fire / steps * 100:.2f}%{{transform:translateX({x:g}px)}}")
-    first_x = b.x(cols[0]) + b.cell / 2
-    last_x = b.x(cols[-1]) + b.cell / 2
-    cls_of, css = _vanish(kill, "k", duration)
+                defuse[key] = t / steps * 100
+        frames.append(f"{t / steps * 100:.2f}%{{transform:translateX({b.x(c) + b.cell / 2:g}px)}}")
+    first_x, last_x = b.x(cols[0]) + b.cell / 2, b.x(cols[-1]) + b.cell / 2
+    end_pct = (len(cols) * per_col + 2) / steps * 100
+    cls_of, css = _vanish(defuse, "d", duration)
+    # defused layer under the armed one: active days stay visible as dark embers
+    parts.append("".join(f'<rect x="{b.x(c)}" y="{b.y(r)}" width="{b.cell}" height="{b.cell}" rx="1.5" fill="#3B2615"/>'
+                         for c, r in b.active))
     parts.append(_cells(b, cls_of))
-    css += (f"@keyframes ship{{0%{{transform:translateX({first_x - 40:g}px)}}{''.join(ship_frames)}"
+    css += (f"@keyframes scan{{0%{{transform:translateX({first_x - 30:g}px)}}{''.join(frames)}"
             f"100%{{transform:translateX({last_x:g}px)}}}}"
-            f".ship{{animation:ship {duration:.2f}s linear infinite both}}"
-            ".laser{animation:laser .36s steps(2) infinite both}@keyframes laser{0%{opacity:.9}100%{opacity:0}}")
+            f".scan{{animation:scan {duration:.2f}s linear infinite both}}"
+            f"@keyframes fill{{0%{{transform:scaleX(0)}}{end_pct:.1f}%,100%{{transform:scaleX(1)}}}}"
+            f".fill{{transform-box:fill-box;transform-origin:left;animation:fill {duration:.2f}s linear infinite both}}"
+            ".nx{animation:nx 4s steps(1) infinite}@keyframes nx{0%,92%,96%,100%{opacity:1}94%{opacity:.55}}")
     s = b.step
     parts.append(
-        f'<g class="ship" transform="translate({last_x:g},0)">'
-        f'<rect class="laser" opacity="0" x="-1.5" y="{b.y0:g}" width="3" height="{ship_y - b.y0:g}" fill="#FB923C"/>'
-        f'<polygon points="0,{ship_y:g} {s * 0.7:.1f},{ship_y + s:.1f} 0,{ship_y + s * 0.75:.1f} {-s * 0.7:.1f},{ship_y + s:.1f}" fill="#38BDF8"/>'
-        f'<rect x="-2" y="{ship_y + s * 0.8:.1f}" width="4" height="{s * 0.45:.1f}" fill="#FB923C"/></g>'
-        f'<line x1="{MARGIN}" y1="{ship_y + s + 6:.1f}" x2="{W - MARGIN}" y2="{ship_y + s + 6:.1f}" stroke="#38BDF8" stroke-opacity=".25" stroke-dasharray="2 6"/>'
+        f'<g class="scan" transform="translate({last_x:g},0)">'
+        f'<rect x="-1" y="{b.y0 - 6:g}" width="2" height="{b.grid_h + 12:g}" fill="{AMBER}" opacity=".85" filter="url(#glow)"/>'
+        f'<polygon points="0,{bottom + 4:g} {s * .45:.1f},{bottom + 4 + s * .7:.1f} {-s * .45:.1f},{bottom + 4 + s * .7:.1f}" '
+        f'fill="{AMBER}"/></g>'
     )
+    bar_w = W / 2 - MARGIN
+    parts.append(
+        f'<rect x="{MARGIN}" y="{bar_y:g}" width="{bar_w:g}" height="10" fill="#0E0C0A" stroke="{AMBER}" stroke-opacity=".8"/>'
+        f'<rect class="fill" x="{MARGIN + 2}" y="{bar_y + 2:g}" width="{bar_w - 4:g}" height="6" fill="{AMBER}"/>'
+    )
+    digits = f"{min(len(b.active), 9999):04d}"
+    parts.append(_nixie(W - MARGIN - 4 * 14.4, bar_y - 3, digits, 16))
     return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
@@ -808,7 +830,7 @@ def _bow_hunt(stats: UserStats, opts: RenderOptions) -> str:
 GAMES = {
     "neon_sunset": ("Night Drive", _night_drive),
     "rpg": ("Treasure Hunt", _treasure_hunt),
-    "scifi_hud": ("Space Defense", _space_defense),
+    "scifi_hud": ("Defuse Protocol", _defuse_protocol),
     "tcg_card": ("Memory Duel", _memory_duel),
     "football_manager": ("Dribble", _dribble),
     "fluent": ("Minesweeper", _minesweeper),

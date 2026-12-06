@@ -43,7 +43,7 @@ export const FALLBACK_THEMES: ThemesResponse = {
     { id: "neon_sunset", name: "Neon Sunset HUD", group: "games", description: "HUD neon de mundo aberto.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "rpg", name: "Fantasy RPG Sheet", group: "games", description: "Ficha de personagem.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "arcade", name: "Arcade High Score", group: "games", description: "Tela de fliperama.", modes: ["dark"], layouts: ["compact", "full"] },
-    { id: "scifi_hud", name: "Sci-Fi Tactical HUD", group: "games", description: "Visor tático de cockpit.", modes: ["dark"], layouts: ["compact", "full"] },
+    { id: "scifi_hud", name: "Tactical Ops Console", group: "games", description: "Console de operações táticas.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "tcg_card", name: "Trading Card", group: "games", description: "Carta colecionável.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "football_manager", name: "Football Player Card", group: "games", description: "Carta de jogador colecionável.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "kawaii_pink", name: "Kawaii Pink", group: "cute", description: "Painel fofo em rosa pastel.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },

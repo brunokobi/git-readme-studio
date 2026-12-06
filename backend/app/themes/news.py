@@ -335,6 +335,8 @@ def render_news(feed: NewsFeed, theme_id: str, opts: RenderOptions, limit: int =
                 now: datetime | None = None) -> str:
     if theme_id == "rpg":
         return _render_news_rpg(feed, opts, limit, now)
+    if theme_id == "scifi_hud":
+        return _render_news_tactical(feed, opts, limit, now)
     st = style_for(theme_id, opts.mode)
     skin = SKINS.get(theme_id, SKINS["arcade"])
     lang = opts.lang
@@ -393,6 +395,8 @@ def _skin_title(theme_id: str, skin: Skin, tx: dict) -> str:
 def render_news_error(theme_id: str, opts: RenderOptions, detail: str | None = None) -> str:
     if theme_id == "rpg":
         return _render_news_error_rpg(opts, detail)
+    if theme_id == "scifi_hud":
+        return _render_news_error_tactical(opts, detail)
     st = style_for(theme_id, opts.mode)
     skin = SKINS.get(theme_id, SKINS["arcade"])
     tx = pick(TEXT, opts.lang)
@@ -499,3 +503,126 @@ def _render_news_error_rpg(opts: RenderOptions, detail: str | None) -> str:
     parts.append(_shadow_text(W / 2, HEAD + 44, fit(detail or tx["err_detail"], 80),
                               f'text-anchor="middle" font-family="{esc(SERIF)}" font-size="15" font-style="italic"', CREAM))
     return svg_document(W, h, "".join(parts), style=RPG_STYLE, title=tx["err_title"])
+
+
+# --------------------------------------------------------------------------- scifi_hud (CRT terminal)
+
+TAC_TEXT, TAC_META = "#FFB35C", "#B07B45"
+TAC_STAMPS = {"URGENTE": "#E5484D", "DESTAQUE": "#F2A33A"}
+TAC_TOP = 26  # screen top inside the bezel
+TAC_BOTTOM = 40  # bezel strip under the screen
+
+
+def _tac_monitor(h: int, title: str, subtitle: str, lang: str) -> list[str]:
+    """Gunmetal board, rounded CRT bezel, amber phosphor screen with scanlines, vignette and corner brackets."""
+    from .scifi_hud import AMBER, DEFS as TAC_DEFS, EDGE_LO, GREEN, _screw
+
+    tx = pick(TEXT, lang)
+    sx, sy, sw, sh = 30, TAC_TOP, W - 60, h - TAC_TOP - TAC_BOTTOM
+    mono = esc(MONO)
+    brackets = "".join(
+        f'<path d="{d}" fill="none" stroke="{AMBER}" stroke-opacity=".7" stroke-width="1.5"/>'
+        for d in (f"M{sx + 10},{sy + 26}V{sy + 10}H{sx + 26}", f"M{sx + sw - 26},{sy + 10}H{sx + sw - 10}V{sy + 26}",
+                  f"M{sx + 10},{sy + sh - 26}V{sy + sh - 10}H{sx + 26}",
+                  f"M{sx + sw - 26},{sy + sh - 10}H{sx + sw - 10}V{sy + sh - 26}")
+    )
+    live = fit(tx["live"], 9)
+    live_x = W - PAD - 92
+    title = fit(title, (live_x - PAD - 40) / (20 * 0.62))
+    return [
+        TAC_DEFS,
+        '<defs><radialGradient id="crt" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#22160B"/>'
+        '<stop offset="1" stop-color="#0A0705"/></radialGradient>'
+        '<radialGradient id="vig" cx=".5" cy=".5" r=".72"><stop offset=".6" stop-color="#000" stop-opacity="0"/>'
+        '<stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>'
+        '<pattern id="crtl" width="4" height="3" patternUnits="userSpaceOnUse">'
+        f'<rect width="4" height="1" fill="{AMBER}" opacity=".07"/></pattern></defs>',
+        f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="url(#tmetal)" stroke="{EDGE_LO}" stroke-width="2"/>',
+        f'<rect x="12" y="10" width="{W - 24}" height="{h - 20}" rx="26" fill="url(#tbezel)" stroke="{EDGE_LO}" stroke-width="2"/>',
+        f'<rect x="{sx - 4}" y="{sy - 4}" width="{sw + 8}" height="{sh + 8}" rx="22" fill="#050403"/>',
+        f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="18" fill="url(#crt)"/>',
+        f'<rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="18" fill="url(#crtl)"/>',
+        f'<clipPath id="crtc"><rect x="{sx}" y="{sy}" width="{sw}" height="{sh}" rx="18"/></clipPath>'
+        f'<g clip-path="url(#crtc)"><rect class="sweep" x="{sx}" y="{sy}" width="{sw}" height="2" fill="{AMBER}" opacity=".25"/></g>',
+        brackets,
+        "".join(_screw(x, y, 3.2) for x, y in ((24, h - 22), (W - 24, h - 22))),
+        f'<circle class="pulse" cx="52" cy="{h - 22}" r="3" fill="{GREEN}" filter="url(#glow)"/>'
+        f'<circle cx="66" cy="{h - 22}" r="3" fill="{GREEN}" filter="url(#glow)"/>'
+        + "".join(f'<rect x="{W - 150 + i * 9}" y="{h - 28}" width="5" height="12" rx="1.5" fill="#0D0F0E"/>' for i in range(10)),
+        f'<text x="{PAD + 28}" y="{sy + 38}" font-family="{mono}" font-size="20" font-weight="800" fill="{AMBER}" '
+        f'filter="url(#glow)"{_spacing(lang, "1.5")}>{esc(title)}</text>',
+        f'<text x="{PAD + 28}" y="{sy + 57}" font-family="{mono}" font-size="11.5" fill="{TAC_META}">{esc(fit(subtitle, 100))}</text>',
+        f'<circle class="pulse" cx="{live_x}" cy="{sy + 33}" r="5" fill="{LEVELS["URGENTE"][0]}"/>'
+        f'<text x="{live_x + 12}" y="{sy + 37}" font-family="{mono}" font-size="11" font-weight="800" fill="{TAC_TEXT}"'
+        f'{_spacing(lang, "1")}>{esc(live)}</text>',
+        f'<line x1="{PAD + 28}" y1="{sy + HEAD - 4}" x2="{W - PAD - 28}" y2="{sy + HEAD - 4}" stroke="{AMBER}" '
+        'stroke-opacity=".45" stroke-dasharray="6 3"/>',
+    ]
+
+
+def _tac_stamp(cx: float, cy: float, label: str, color: str, st: BadgeStyle, lang: str) -> tuple[str, float]:
+    """Rubber stamp: double outline, heavy letters, tilted a few degrees."""
+    spaced = lang in SPACED_LANGS
+    w = _width(label, 11, st, 1.2 if spaced else 0) + 20
+    x, y = cx - w / 2, cy - 12
+    return (f'<g transform="rotate(-8 {cx:.1f} {cy:.1f})" opacity=".92">'
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="24" rx="3" fill="{color}" fill-opacity=".08" '
+            f'stroke="{color}" stroke-width="2"/>'
+            f'<rect x="{x + 3:.1f}" y="{y + 3:.1f}" width="{w - 6:.1f}" height="18" rx="2" fill="none" stroke="{color}" '
+            'stroke-width=".8"/>'
+            f'<text x="{cx:.1f}" y="{cy + 4:.1f}" text-anchor="middle" font-family="{esc(MONO)}" font-size="11" '
+            f'font-weight="800" fill="{color}"{_spacing(lang, "1.2")}>{esc(label)}</text></g>', w)
+
+
+def _render_news_tactical(feed: NewsFeed, opts: RenderOptions, limit: int, now: datetime | None) -> str:
+    from .scifi_hud import AMBER
+
+    lang = opts.lang
+    tx = pick(TEXT, lang)
+    st = style_for("scifi_hud", "dark")
+    now = now or datetime.now(timezone.utc)
+    items = feed.items[: max(1, min(limit, 10))]
+    h = TAC_TOP + HEAD + len(items) * ROW + FOOT + TAC_BOTTOM
+    updated = _ago(feed.generated_at, now, lang)
+    subtitle = tx["subtitle"].format(n=len(items)) + (" · " + tx["updated"].format(ago=updated) if updated else "")
+    title = opts.custom_title or tx["titles"]["scifi_hud"]
+    parts = _tac_monitor(h, title, subtitle, lang)
+    mono = esc(MONO)
+    x0 = PAD + 28
+    for i, item in enumerate(items):
+        y = TAC_TOP + HEAD + i * ROW
+        row = [f'<text x="{x0}" y="{y + 31}" font-family="{mono}" font-size="13" font-weight="800" fill="{AMBER}">'
+               f'TX{i + 1:02d}</text>']
+        x = x0 + 52
+        right = W - PAD - 34
+        if item.level in TAC_STAMPS:
+            label = tx["levels"].get(item.level, item.level)
+            stamp, sw = _tac_stamp(W - PAD - 34 - 70, y + 26, label, TAC_STAMPS[item.level], st, lang)
+            row.append(stamp)
+            right = W - PAD - 34 - 70 - sw / 2 - 12
+        chars = int((right - x) / _char_width(st, 13))
+        row.append(f'<text x="{x}" y="{y + 23}" font-family="{mono}" font-size="13" font-weight="700" fill="{TAC_TEXT}">'
+                   f'{esc(fit(item.title, chars))}</text>')
+        meta = " · ".join(p for p in (item.source, _ago(item.date, now, lang), item.category or "") if p)
+        row.append(f'<text x="{x}" y="{y + 42}" font-family="{mono}" font-size="11" fill="{TAC_META}">'
+                   f'{esc(fit(meta, int((right - x) / _char_width(st, 11))))}</text>')
+        if i < len(items) - 1:
+            row.append(f'<line x1="{x}" y1="{y + ROW}" x2="{W - PAD - 34}" y2="{y + ROW}" stroke="{AMBER}" '
+                       'stroke-opacity=".18" stroke-dasharray="2 4"/>')
+        parts.append(f'<g class="row" style="animation-delay:{i * 0.12:.2f}s">{"".join(row)}</g>')
+    fy = h - TAC_BOTTOM - 16
+    parts.append(f'<text x="{x0}" y="{fy}" font-family="{mono}" font-size="11" fill="{TAC_META}">{esc(fit(tx["source"], 74))}</text>'
+                 f'<text x="{W - PAD - 34}" y="{fy}" text-anchor="end" font-family="{mono}" font-size="11" font-weight="700" '
+                 f'fill="{AMBER}">{esc(fit(tx["read"], 28))}</text>')
+    style = STYLE.replace("var(--sweep,300px)", f"{h - TAC_TOP - TAC_BOTTOM - 2}px")
+    return svg_document(W, h, "".join(parts), style=style, title=title, desc="; ".join(fit(i.title, 80) for i in items))
+
+
+def _render_news_error_tactical(opts: RenderOptions, detail: str | None) -> str:
+    tx = pick(TEXT, opts.lang)
+    h = TAC_TOP + HEAD + 70 + TAC_BOTTOM
+    parts = _tac_monitor(h, opts.custom_title or tx["titles"]["scifi_hud"], tx["err_sub"], opts.lang)
+    parts.append(f'<text x="{W / 2}" y="{TAC_TOP + HEAD + 40}" text-anchor="middle" font-family="{esc(MONO)}" font-size="14" '
+                 f'font-weight="700" fill="{TAC_TEXT}">{esc(fit(detail or tx["err_detail"], 80))}</text>')
+    return svg_document(W, h, "".join(parts), style=STYLE.replace("var(--sweep,300px)", f"{h - TAC_TOP - TAC_BOTTOM - 2}px"),
+                        title=tx["err_title"])

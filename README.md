@@ -75,7 +75,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | `scifi_hud` | `tcg_card` |
 |:---:|:---:|
 | <img src="docs/themes/scifi_hud.png" alt="scifi_hud" width="400" /> | <img src="docs/themes/tcg_card.png" alt="tcg_card" width="400" /> |
-| Visor tático: escudo, casco, reator, telemetria e aquisição de alvos (top 10) | Carta colecionável: habilidades, battle stats e deck list com raridade (top 10) |
+| Console de operações táticas: placa de metal rebitada, mostradores analógicos em âmbar, telemetria numa folha presa por clipe, alvos com faders (top 10) e tubos nixie | Carta colecionável: habilidades, battle stats e deck list com raridade (top 10) |
 
 | `football_manager` | `arcade · layout=compact` |
 |:---:|:---:|
@@ -112,7 +112,7 @@ Um SVG separado, para usar junto com o card: um joguinho animado em cima do seu 
 | `matrix_8bit`, `arcade` | **Cobrinha** (Snake): a cobrinha come cada dia com contribuição |
 | `neon_sunset` | **Corrida Noturna** (Night Drive): um carro neon percorre as faixas recolhendo os dias |
 | `rpg` | **Caça ao Tesouro** (Treasure Hunt): um herói explora a masmorra coletando moedas e gemas |
-| `scifi_hud` | **Defesa Espacial** (Space Defense): uma nave varre as colunas a laser |
+| `scifi_hud` | **Protocolo de Desarme** (Defuse Protocol): um scanner varre as colunas e desarma cada dia ativo enquanto a barra de progresso enche |
 | `tcg_card` | **Duelo da Memória** (Memory Duel): cartas viradas para baixo revelam o ano em onda |
 | `football_manager` | **Drible** (Dribble): a bola dribla por todos os dias ativos até o GOL! |
 | `kawaii_pink` | **Caça aos Laços** (Bow Hunt): uma varinha abre o papel de presente e revela laços, corações e estrelas; embaixo, sorvetes por dia da semana |
