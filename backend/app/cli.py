@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .github_service import GitHubError, UserNotFound, get_user_stats
 from .sample import sample_stats
-from .themes import THEMES, build_options, get_theme
+from .themes import THEMES, build_options, finish, get_theme
 from .themes.games import render_game
 
 
@@ -21,7 +21,7 @@ async def _main(args: argparse.Namespace) -> int:
         stats = sample_stats() if args.sample else await get_user_stats(args.user)
         svg = theme.render(stats, opts)
         if args.snake_out:
-            Path(args.snake_out).write_text(render_game(stats, theme.id, opts), encoding="utf-8")
+            Path(args.snake_out).write_text(finish(render_game(stats, theme.id, opts), theme.id, opts.mode), encoding="utf-8")
             print(f"wrote {args.snake_out} (game, {theme.id})", file=sys.stderr)
         code = 0
     except UserNotFound:
@@ -30,7 +30,7 @@ async def _main(args: argparse.Namespace) -> int:
     except GitHubError as exc:
         svg = theme.render_error("GITHUB UNAVAILABLE", str(exc), opts)
         code = 3
-    Path(args.out).write_text(svg, encoding="utf-8")
+    Path(args.out).write_text(finish(svg, theme.id, opts.mode), encoding="utf-8")
     print(f"wrote {args.out} ({theme.id})", file=sys.stderr)
     return code
 

@@ -582,7 +582,7 @@ def _shirt(cx: float, cy: float, color: str, number: str, vacant: bool = False) 
 
 class FootballManagerTheme(Theme):
     id = "football_manager"
-    name = "Football Player Card"
+    name = "Football Card"
     group = "games"
     description = "Carta de jogador colecionável: nota geral, posição, 6 atributos e tier bronze, prata, ouro ou especial."
 

@@ -64,7 +64,8 @@ class Theme(ABC):
 
     def info(self) -> dict:
         return {"id": self.id, "name": self.name, "group": self.group,
-                "description": self.description, "modes": list(self.modes), "layouts": list(self.layouts),
+                # every theme offers both modes: themes drawn for dark get an automatic light version
+                "description": self.description, "modes": ["dark", "light"], "layouts": list(self.layouts),
                 "default_mode": self.default_mode}
 
 
@@ -101,6 +102,10 @@ def fmt_month(iso: str, lang: str = "en") -> str:
 
 
 def svg_document(width: int, height: int, body: str, *, style: str, title: str, desc: str = "") -> str:
+    from .effects import count_up  # local import: effects is a leaf module, kept out of base's import time
+
+    body, count_css = count_up(body)
+    style += count_css
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
         f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="t d">'

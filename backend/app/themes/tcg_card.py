@@ -353,7 +353,7 @@ def _set_line(tx: dict, tier: str, stats: UserStats, limit: int) -> str:
 
 class TcgCardTheme(Theme):
     id = "tcg_card"
-    name = "Trading Card"
+    name = "War Cards"
     group = "games"
     description = "Carta colecionável: raridade pela relevância, mana = repositórios, HP = commits, linguagens viram ataques."
 

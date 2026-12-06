@@ -319,7 +319,9 @@ def _badge(text: str, right: int, y: int) -> str:
 
 class Matrix8BitTheme(Theme):
     id = "matrix_8bit"
-    name = "Matrix 8-Bit"
+    name = "Matrix BK"
+    # light mode: the mid green is used for secondary text, keep it a readable dark green
+    light_overrides = {"#00FF41": "#11852F", "#008F11": "#1F6E2B", "#0A6B1E": "#2E8A3E"}
     group = "games"
     description = "Terminal retro verde com chuva de 0/1, moldura pixelada e assinatura BK."
 
@@ -580,7 +582,8 @@ class Matrix8BitTheme(Theme):
             filled = max(1, round(10 * log_score(repo.stars + repo.forks, max(top_score, 1))))
             for s in range(10):
                 color = (BG if s < filled else "#0A6B1E") if first else (GREEN if s < filled else DARK)
-                row.append(f'<rect x="{x0 + 262 + s * 8}" y="{y - 9}" width="6" height="10" fill="{color}"/>')
+                seg = f' class="seg" style="animation-delay:{0.5 + i * 0.08 + s * 0.04:.2f}s"' if s < filled else ""
+                row.append(f'<rect{seg} x="{x0 + 262 + s * 8}" y="{y - 9}" width="6" height="10" fill="{color}"/>')
             row.append(
                 f'<text x="{x0 + 352}" y="{y}" class="m {"" if first else "mid"}" font-size="12"{fill}>{esc(lang)}</text>'
                 f'<text x="{x0 + 446}" y="{y}" class="m {"" if first else "lt"}" font-size="12" font-weight="700"{fill}>'

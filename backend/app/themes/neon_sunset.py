@@ -310,7 +310,7 @@ def _desc(tx: dict, stats: UserStats) -> str:
 
 class NeonSunsetTheme(Theme):
     id = "neon_sunset"
-    name = "Neon Sunset HUD"
+    name = "Neon Sunset"
     group = "games"
     description = "HUD de jogo de mundo aberto ao pôr do sol: nível de procurado, saldo, radar e arsenal de linguagens."
 

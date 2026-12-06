@@ -17,7 +17,7 @@ from .geo_service import client_ip, visitor_label
 from .github_service import GitHubError, RateLimited, UserNotFound
 from .sample import sample_stats
 from .models import UserStats
-from .themes import ALIASES, HIDEABLE, THEMES, build_options, get_theme
+from .themes import ALIASES, HIDEABLE, THEMES, build_options, finish, get_theme
 from .themes.contacts import KINDS, render_badge
 from .themes.games import game_name, render_game
 from .themes.news import render_news, render_news_error
@@ -93,7 +93,7 @@ async def _lookup(request: Request, user: str, chosen, opts) -> UserStats | Resp
 
     def error(key: str, max_age: int | None) -> Response:
         title, detail = words[key]
-        return _svg(chosen.render_error(title, detail.format(user=username), opts), max_age=max_age)
+        return _svg(finish(chosen.render_error(title, detail.format(user=username), opts), chosen.id, opts.mode), max_age=max_age)
 
     if not github_service.is_valid_username(username):
         return error("err_invalid", settings.error_max_age)
@@ -130,7 +130,7 @@ async def card(
     stats = await _lookup(request, user, chosen, opts)
     if isinstance(stats, Response):
         return stats
-    return _svg(chosen.render(stats, opts), max_age=settings.card_max_age)
+    return _svg(finish(chosen.render(stats, opts), chosen.id, opts.mode), max_age=settings.card_max_age)
 
 
 @app.api_route("/api/game", methods=["GET", "HEAD"])
@@ -149,7 +149,7 @@ async def snake(
     stats = await _lookup(request, user, chosen, opts)
     if isinstance(stats, Response):
         return stats
-    return _svg(render_game(stats, chosen.id, opts), max_age=settings.card_max_age)
+    return _svg(finish(render_game(stats, chosen.id, opts), chosen.id, opts.mode), max_age=settings.card_max_age)
 
 
 @app.api_route("/api/demo/game", methods=["GET", "HEAD"])
@@ -161,7 +161,8 @@ async def demo_snake(
     custom_title: str | None = Query(None, max_length=40),
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
-    return _svg(render_game(sample_stats(), chosen.id, build_options(mode, None, custom_title, None, lang)), max_age=3600)
+    opts = build_options(mode, None, custom_title, None, lang)
+    return _svg(finish(render_game(sample_stats(), chosen.id, opts), chosen.id, opts.mode), max_age=3600)
 
 
 @app.api_route("/api/demo", methods=["GET", "HEAD"])
@@ -175,7 +176,8 @@ async def demo(
 ) -> Response:
     """Card with a fixed sample profile: used by the studio gallery, never calls GitHub."""
     chosen = get_theme(theme, settings.default_theme)
-    return _svg(chosen.render(sample_stats(), build_options(mode, hide, custom_title, layout, lang)), max_age=3600)
+    opts = build_options(mode, hide, custom_title, layout, lang)
+    return _svg(finish(chosen.render(sample_stats(), opts), chosen.id, opts.mode), max_age=3600)
 
 
 @app.api_route("/api/badge", methods=["GET", "HEAD"])
@@ -190,7 +192,7 @@ async def badge(
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, lang=lang)
     shown = " ".join((value or "").split())
-    return _svg(render_badge(kind, shown, chosen.id, opts.mode, opts.lang), max_age=86400)
+    return _svg(finish(render_badge(kind, shown, chosen.id, opts.mode, opts.lang), chosen.id, opts.mode), max_age=86400)
 
 
 @app.api_route("/api/news", methods=["GET", "HEAD"])
@@ -207,8 +209,8 @@ async def news(
     try:
         feed = await get_news()
     except NewsUnavailable:
-        return _svg(render_news_error(chosen.id, opts), max_age=settings.error_max_age)
-    return _svg(render_news(feed, chosen.id, opts, limit), max_age=settings.news_cache_seconds)
+        return _svg(finish(render_news_error(chosen.id, opts), chosen.id, opts.mode), max_age=settings.error_max_age)
+    return _svg(finish(render_news(feed, chosen.id, opts, limit), chosen.id, opts.mode), max_age=settings.news_cache_seconds)
 
 
 @app.api_route("/api/demo/news", methods=["GET", "HEAD"])
@@ -220,7 +222,8 @@ async def demo_news(
     custom_title: str | None = Query(None, max_length=40),
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
-    return _svg(render_news(sample_news(), chosen.id, build_options(mode, None, custom_title, None, lang), limit), max_age=3600)
+    opts = build_options(mode, None, custom_title, None, lang)
+    return _svg(finish(render_news(sample_news(), chosen.id, opts, limit), chosen.id, opts.mode), max_age=3600)
 
 
 @app.api_route("/api/visitor.svg", methods=["GET", "HEAD"])
@@ -242,7 +245,7 @@ async def visitor(
         label = await visitor_label(request)
     if label.startswith("@"):
         label = common(opts.lang)["visitor_" + label[1:]]
-    return _svg(chosen.render_visitor(label, opts), max_age=None)
+    return _svg(finish(chosen.render_visitor(label, opts), chosen.id, opts.mode), max_age=None)
 
 
 # The studio (React build) is served by the same container, so deploying needs one service only.

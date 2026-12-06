@@ -31,7 +31,8 @@
 
 O **Git README Studio BK** transforma o seu perfil do GitHub em cards animados para o README, com a cara de um jogo ou de uma ferramenta corporativa. Você digita o usuário no estúdio, escolhe o tema, ajusta o que quiser e copia uma linha de Markdown: o card passa a se atualizar sozinho.
 
-- **12 temas**, de terminal Matrix e fliperama 8-bit a carta de jogador de futebol, janela de RPG clássico, carta holográfica, carta de herói de anime, um painel fofo em rosa pastel, um card minimalista para recrutadores e painéis no estilo Microsoft 365 e Google. Todos têm layout completo (top 10 repositórios) e compacto.
+- **12 temas**: Matrix BK, Neon Sunset, Fantasy RPG, Arcade, Tactical Ops, War Cards, Anime Hero, Football Card, Candy Pink, Fluent, Material e Minimal. Vão do terminal Matrix e do fliperama 8-bit à carta de jogador de futebol, janela de RPG clássico, carta holográfica, janela de status de caçador de anime, um painel fofo em rosa pastel, um card minimalista para recrutadores e painéis no estilo Microsoft 365 e Google. Todos têm layout completo (top 10 repositórios) e compacto, e **versão clara e escura** (`mode=light` ou `mode=dark`).
+- **Tudo animado ao carregar**: os números sobem contando do zero até o valor real, e as barras e os gráficos crescem. Quem tem a opção de reduzir animações no sistema vê o card já pronto, sem movimento.
 - **Minijogo de contribuições** por tema: cobrinha, corrida noturna, caça ao tesouro, defesa espacial, jogo da memória, drible, campo minado e quebra-blocos, montados sobre o seu calendário.
 - **Contatos e redes** como badges clicáveis no estilo do tema (LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail, Telegram).
 - **Notícias de IA ao vivo**: as manchetes mais importantes do momento, vindas de [brunokobi.tech/news](https://brunokobi.tech/news), no estilo do tema.
@@ -60,52 +61,58 @@ Feito com FastAPI (Python) no servidor e React + Vite + Tailwind no estúdio, nu
 
 ## Galeria de temas
 
-Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 10 repositórios e estatísticas extras). Quem quiser um card menor usa `layout=compact`. O nome em código é o valor do parâmetro `theme=`.
+Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 10 repositórios e estatísticas extras). Quem quiser um card menor usa `layout=compact`. Em negrito, o nome do tema; em código, o valor do parâmetro `theme=`.
 
-| `matrix_8bit` | `neon_sunset` |
+| **Matrix BK** · `matrix_8bit` | **Neon Sunset** · `neon_sunset` |
 |:---:|:---:|
 | <img src="docs/themes/matrix_8bit.png" alt="matrix_8bit" width="400" /> | <img src="docs/themes/neon_sunset.png" alt="neon_sunset" width="400" /> |
 | Terminal CRT no espaço: céu estrelado atrás da chuva de 0/1, disco voador em pixel art com o selo no feixe, telemetria de boot, top 10 em `ls -lS`, mapa de atividade e cron por dia da semana | HUD neon com uma palmeira na borda direita: procurado, saldo, arsenal, top 10 de missões "most wanted" e ficha criminal |
 
-| `rpg` | `arcade` |
+| **Fantasy RPG** · `rpg` | **Arcade** · `arcade` |
 |:---:|:---:|
 | <img src="docs/themes/rpg.png" alt="rpg" width="400" /> | <img src="docs/themes/arcade.png" alt="arcade" width="400" /> |
 | Janela de RPG clássico: avatar em pixel art, HP/MP, atributos, grimório, crônica e inventário de itens lendários (top 10) | Fliperama 8-bit: high score top 10, rank S–D, 8 conquistas e fase com canos e moedas |
 
-| `scifi_hud` | `tcg_card` |
+| **Tactical Ops** · `scifi_hud` | **War Cards** · `tcg_card` |
 |:---:|:---:|
 | <img src="docs/themes/scifi_hud.png" alt="scifi_hud" width="400" /> | <img src="docs/themes/tcg_card.png" alt="tcg_card" width="400" /> |
 | Console de operações táticas: placa de metal rebitada, mostradores analógicos em âmbar, telemetria numa folha presa por clipe, alvos com faders (top 10) e tubos nixie | Carta holográfica: moldura em arco-íris com brilho e faíscas, habilidades, atributos coloridos e deck list com raridade (top 10) |
 
-| `football_manager` | `arcade · layout=compact` |
+| **Football Card** · `football_manager` | **Arcade** · `arcade · layout=compact` |
 |:---:|:---:|
 | <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | <img src="docs/themes/arcade_compact.png" alt="arcade · layout=compact" width="400" /> |
 | Carta de jogador com cristais e brasão (bronze, prata, ouro ou especial), moldura quadriculada, estilos de entrosamento em ícones, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
 
-| `anime` | `anime · layout=compact` |
+| **Anime Hero** · `anime` | **Anime Hero** · `anime · layout=compact` |
 |:---:|:---:|
 | <img src="docs/themes/anime.png" alt="anime" width="400" /> | <img src="docs/themes/anime_compact.png" alt="anime · layout=compact" width="400" /> |
-| Carta de herói de anime: retrato com sombras escuras saindo da moldura sobre um halo violeta, selo de rank de caçador (E a S), moldura neon ciano, brasas, etiquetas em katakana, golpes com nível, atributos de batalha e deck top 10. Sem avatar, aparece um herói encapuzado original de olhos brilhantes | O mesmo herói no layout compacto: golpes principais, frase e relíquias |
+| Janela de status de caçador: barras neon violeta em cima e embaixo com um brilho correndo, foto oval com sombras saindo da moldura, selo de rank (E a S), nível, HP/MP, fadiga, atributos com ícones, habilidades com nível, missão diária e portais top 10 com rank. Sem avatar, aparece um herói encapuzado original de olhos brilhantes | O mesmo caçador no layout compacto: jogador e status lado a lado |
 
-| `kawaii_pink` · `mode=light` | `kawaii_pink` · `mode=dark` |
+| **Candy Pink** · `kawaii_pink` · `mode=light` | **Candy Pink** · `kawaii_pink` · `mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/kawaii_pink_light.png" alt="kawaii_pink · mode=light" width="400" /> | <img src="docs/themes/kawaii_pink_dark.png" alt="kawaii_pink · mode=dark" width="400" /> |
 | Painel fofo em rosa pastel: moldura de pérolas, nome em letra cursiva com brilho, KPIs com adesivos, top 10 com barras de bala, cupcakes nas linguagens, heatmap de corações e dias da semana em sorvetes | Versão "rosé night": fundo ameixa com os mesmos enfeites em rosa e dourado. No estúdio, o tema abre no modo claro |
 
-| `fluent · mode=light` | `fluent · mode=dark` |
+| **Fluent** · `fluent · mode=light` | **Fluent** · `fluent · mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/fluent_light.png" alt="fluent · mode=light" width="400" /> | <img src="docs/themes/fluent_dark.png" alt="fluent · mode=dark" width="400" /> |
 | Estilo de app web corporativo (Microsoft 365): barra de suíte azul, ribbon, KPIs e data grid top 10 |  |
 
-| `material · mode=light` | `material · mode=dark` |
+| **Material** · `material · mode=light` | **Material** · `material · mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/material_light.png" alt="material · mode=light" width="400" /> | <img src="docs/themes/material_dark.png" alt="material · mode=dark" width="400" /> |
 | Estilo de app web do Google (Material 3): barra de pesquisa, scorecards nas 4 cores e tabela top 10 |  |
 
-| `minimal · mode=light` | `minimal · mode=dark` |
+| **Minimal** · `minimal · mode=light` | **Minimal** · `minimal · mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/minimal_light.png" alt="minimal · mode=light" width="400" /> | <img src="docs/themes/minimal_dark.png" alt="minimal · mode=dark" width="400" /> |
 | Minimalista, pensado para recrutadores: linguagens com porcentagem, métricas principais, atividade de 12 semanas e top 10 projetos, sem metáforas de jogo. No estúdio, abre no modo claro |  |
+
+### Modo claro em todos os temas
+
+Todo tema tem versão clara e escura. Candy Pink, Fluent, Material e Minimal foram desenhados nos dois modos; nos outros oito, a versão clara é gerada a partir da escura (o fundo fica claro, o texto escuro e as cores de destaque mais fortes para continuar legíveis), com ajustes feitos à mão onde precisou. Basta `mode=light` na URL ou o botão **Claro** no estúdio.
+
+<img src="docs/themes/light_mode.png" alt="Modo claro dos temas Matrix BK, Neon Sunset, Fantasy RPG, Arcade, Tactical Ops, War Cards, Anime Hero e Football Card" width="820" />
 
 ### Níveis que mudam o visual
 
@@ -139,7 +146,7 @@ Um SVG separado, para usar junto com o card: um joguinho animado em cima do seu 
 | `rpg` | **Caça ao Tesouro** (Treasure Hunt): um herói explora a masmorra coletando moedas e gemas |
 | `scifi_hud` | **Protocolo de Desarme** (Defuse Protocol): um scanner varre as colunas e desarma cada dia ativo enquanto a barra de progresso enche |
 | `tcg_card` | **Duelo da Memória** (Memory Duel): cartas viradas para baixo revelam o ano em onda |
-| `anime` | **Explosão de Aura** (Aura Burst): numa moldura tech recortada, cartas violeta despertam em onda e revelam o ano |
+| `anime` | **Invasão de Portal** (Gate Raid): numa janela do sistema, os portais do calendário são limpos em onda |
 | `football_manager` | **Desafio de Drible** (Dribble Challenge): a bola dribla por todos os dias ativos num campo riscado a giz até o GOL! |
 | `kawaii_pink` | **Caça aos Laços** (Bow Hunt): uma varinha abre o papel de presente e revela laços, corações e estrelas; embaixo, sorvetes por dia da semana |
 | `fluent` | **Campo Minado** (Minesweeper): um clique abre o tabuleiro em cascata |
@@ -165,7 +172,7 @@ LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail e Telegr
 
 ### Notícias de IA (opcional)
 
-Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, alertas do mercado da bola no `football_manager`, monitor CRT com carimbos no `scifi_hud`, arco de notícias com moldura neon e faixas em katakana no `anime`, caixa de entrada no `fluent`, pergaminho com corações e laços no `kawaii_pink`, lista limpa no `minimal`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
+Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, alertas do mercado da bola no `football_manager`, monitor CRT com carimbos no `scifi_hud`, notificações do sistema numa janela de status no `anime`, caixa de entrada no `fluent`, pergaminho com corações e laços no `kawaii_pink`, lista limpa no `minimal`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
 
 ```markdown
 [![Top notícias de IA](https://readme.brunokobi.tech/api/news?theme=arcade&limit=5)](https://brunokobi.tech/news)
@@ -219,7 +226,7 @@ Centralizado, com HTML:
 |---|---|---|
 | `user` | seu login do GitHub (**obrigatório**) | |
 | `theme` | `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `anime`, `football_manager`, `kawaii_pink`, `fluent`, `material`, `minimal` | `matrix_8bit` |
-| `mode` | `dark` ou `light` (só `kawaii_pink`, `fluent`, `material` e `minimal` mudam) | `dark` |
+| `mode` | `dark` ou `light`, em todos os temas | `dark` (`kawaii_pink` e `minimal` abrem no claro no estúdio) |
 | `hide` | métricas a ocultar, separadas por vírgula: `commits`, `prs`, `issues`, `stars`, `forks`, `repos`, `followers`, `streak`, `age`, `languages`, `top_repos`, `avatar`, `activity` | |
 | `custom_title` | título ou assinatura curta (até 24 caracteres) | depende do tema |
 | `layout` | `full` (card completo: top 10 e mais estatísticas) ou `compact` (card menor) | `full` |

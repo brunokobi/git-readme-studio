@@ -1,6 +1,7 @@
 from .arcade import ArcadeTheme
 from ..i18n import normalize_lang
 from .base import HIDEABLE, RenderOptions, Theme
+from .effects import auto_light
 from .fluent import FluentTheme
 from .football_manager import FootballManagerTheme
 from .kawaii_pink import KawaiiPinkTheme
@@ -47,3 +48,11 @@ def build_options(
 
 
 __all__ = ["ALIASES", "HIDEABLE", "THEMES", "RenderOptions", "Theme", "build_options", "get_theme"]
+
+
+def finish(svg: str, theme_id: str, mode: str) -> str:
+    """Last step of every image: themes drawn only for dark get their automatic light version."""
+    theme = THEMES.get(theme_id)
+    if mode == "light" and theme is not None and "light" not in theme.modes:
+        return auto_light(svg, getattr(theme, "light_overrides", None))
+    return svg

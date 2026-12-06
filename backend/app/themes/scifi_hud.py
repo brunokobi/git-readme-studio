@@ -332,7 +332,7 @@ def _paper(x: float, y: float, w: float, h: float, title: str, lang: str) -> str
 
 class SciFiHudTheme(Theme):
     id = "scifi_hud"
-    name = "Tactical Ops Console"
+    name = "Tactical Ops"
     group = "games"
     description = ("Console de operações táticas: placa de metal rebitada, mostradores analógicos em âmbar, "
                    "telemetria numa folha presa por clipe e alvos prioritários. "

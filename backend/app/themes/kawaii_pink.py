@@ -1,4 +1,4 @@
-"""Kawaii Pink theme: a pastel "sweet dev diary" dashboard (pearl-bead frame, glossy cards,
+"""Candy Pink theme: a pastel "sweet dev diary" dashboard (pearl-bead frame, glossy cards,
 glitter script name, bows, hearts, sparkles, sakura petals, cupcakes and candy-stripe bars).
 
 Only generic decorative elements are drawn: no brands, mascots, characters, people or animals.
@@ -427,7 +427,7 @@ def pearl_frame(x: float, y: float, w: float, h: float, r: float, size: float = 
 
 class KawaiiPinkTheme(Theme):
     id = "kawaii_pink"
-    name = "Kawaii Pink"
+    name = "Candy Pink"
     group = "cute"
     description = ("Painel fofo em tons pastel: moldura de pérolas, cards brilhantes, nome em letra cursiva com glitter, "
                    "laços, corações, estrelinhas e pétalas. layout=full traz top 10 com barras de bala, linguagens em "

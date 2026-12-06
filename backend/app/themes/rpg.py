@@ -489,7 +489,9 @@ def _portrait(stats: UserStats, x: float, y: float, size: float) -> str:
 
 class RpgTheme(Theme):
     id = "rpg"
-    name = "Fantasy RPG Sheet"
+    name = "Fantasy RPG"
+    # light mode: the blue window becomes a pale periwinkle sheet (the automatic flip would keep it mid-blue)
+    light_overrides = {"#2D4DA6": "#F1F4FF", "#1B3283": "#E3E9FF", "#0E1B55": "#CBD5FB"}
     group = "games"
     description = ("Ficha de personagem em janela de menu de RPG clássico: classe pela linguagem dominante, nível, "
                    "HP/MP, atributos, grimório e itens lendários. layout=full mostra o inventário com o top 10, "

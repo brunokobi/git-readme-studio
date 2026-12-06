@@ -401,7 +401,7 @@ GRADE_COLORS = {"S": YELLOW, "A": RED, "B": CYAN, "C": "#9FB4FF", "D": DIM}
 
 class ArcadeTheme(Theme):
     id = "arcade"
-    name = "Arcade High Score"
+    name = "Arcade"
     group = "games"
     description = "Tela de fliperama: retrato pixelado, high score, combo pelo streak e ranking dos repositórios. layout=full mostra o top 10."
     layouts = ("compact", "full")
