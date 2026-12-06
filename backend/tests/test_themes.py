@@ -255,3 +255,101 @@ def test_api_badge():
     r = client.get("/api/badge?kind=whatsapp&value=%2B55%2027%2099999-0000&theme=arcade")
     assert r.status_code == 200 and "image/svg+xml" in r.headers["content-type"]
     assert client.get("/api/badge?kind=myspace").status_code == 422
+
+
+# --------------------------------------------------------------------------- news
+
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+from app import news_service  # noqa: E402
+from app.news_service import NewsFeed, NewsItem, NewsUnavailable, _parse, sample_news  # noqa: E402
+from app.themes.news import _ago, render_news, render_news_error  # noqa: E402
+
+
+@pytest.mark.parametrize(("theme_id", "mode"), theme_modes())
+def test_render_news_every_theme(theme_id, mode):
+    svg = render_news(sample_news(), theme_id, build_options(mode), 10)
+    root = assert_safe_svg(svg)
+    assert int(root.get("height")) > 500
+    assert "Laboratório lança" in svg
+    assert_safe_svg(render_news_error(theme_id, build_options(mode)))
+
+
+def test_render_news_escapes_and_truncates_hostile_titles():
+    item = NewsItem(title='<script>alert(1)</script> "x" & ' + "y" * 250, link="https://e.com/a",
+                    source="<b>Fonte</b>", level="URGENTE")
+    svg = render_news(NewsFeed(items=[item]), "fluent", build_options("light"))
+    assert_safe_svg(svg)
+    assert "<script" not in svg and "&lt;script&gt;" in svg
+    assert "y" * 120 not in svg
+
+
+def test_parse_skips_bad_items_and_reads_category_title():
+    feed = _parse({"generatedAt": "2026-12-05T10:00:00Z", "items": [
+        {"title": "ok", "link": "https://a.com", "source": "A", "score": 70, "level": "URGENTE",
+         "category": {"id": "p", "title": "Pesquisa"}, "date": "2026-12-05T09:00:00Z"},
+        {"title": "bad link", "link": "javascript:alert(1)", "source": "B"},
+        {"link": "https://c.com"},
+    ]})
+    assert [i.title for i in feed.items] == ["ok"]
+    assert feed.items[0].category == "Pesquisa"
+    with pytest.raises(NewsUnavailable):
+        _parse({"items": [{"title": "x"}]})
+    with pytest.raises(NewsUnavailable):
+        _parse(["not", "a", "dict"])
+
+
+def test_ago():
+    now = datetime(2026, 12, 5, 12, tzinfo=timezone.utc)
+    assert _ago(None, now) == ""
+    assert _ago(now - timedelta(seconds=30), now) == "agora"
+    assert _ago(now - timedelta(minutes=12), now) == "há 12 min"
+    assert _ago(now - timedelta(hours=5), now) == "há 5 h"
+    assert _ago(now - timedelta(days=3), now) == "há 3 d"
+
+
+def test_api_news_demo_live_and_fallback(monkeypatch):
+    resp = client.get("/api/demo/news", params={"theme": "rpg", "limit": 3})
+    assert resp.status_code == 200 and "image/svg+xml" in resp.headers["content-type"]
+    assert resp.text.count('class="row"') == 3
+    assert client.get("/api/news", params={"limit": 11}).status_code == 422
+
+    async def ok():
+        return sample_news()
+
+    monkeypatch.setattr("app.main.get_news", ok)
+    resp = client.get("/api/news", params={"theme": "arcade", "limit": 4})
+    assert resp.status_code == 200 and "max-age=1800" in resp.headers["cache-control"]
+    assert resp.text.count('class="row"') == 4
+
+    async def down():
+        raise NewsUnavailable("offline")
+
+    monkeypatch.setattr("app.main.get_news", down)
+    resp = client.get("/api/news", params={"theme": "scifi_hud"})
+    assert resp.status_code == 200 and "Notícias indisponíveis" in resp.text
+
+
+@pytest.mark.anyio
+async def test_get_news_serves_stale_copy_when_endpoint_fails(monkeypatch):
+    import httpx
+
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(200, json={"items": [{"title": "t", "link": "https://a.com", "source": "A"}]})
+        return httpx.Response(500)
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(news_service.httpx, "AsyncClient",
+                        lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw))
+    news_service.reset_cache()
+    first = await news_service.get_news()
+    monkeypatch.setattr(news_service.settings, "news_cache_seconds", 0)
+    second = await news_service.get_news()
+    assert first.items[0].title == second.items[0].title == "t" and calls["n"] == 2
+    news_service.reset_cache()
+    with pytest.raises(NewsUnavailable):
+        await news_service.get_news()

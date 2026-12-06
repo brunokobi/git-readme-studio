@@ -91,6 +91,17 @@ export function demoSnakeUrl(opts: Omit<CardOptions, "user">, theme: ThemeInfo |
   return `/api/demo/snake?${snakeParams(opts, theme)}`;
 }
 
+/** Page the news card links to (the card itself is one image, so it links as a whole). */
+export const NEWS_PAGE = "https://brunokobi.tech/news";
+export const NEWS_LIMITS = [3, 5, 10];
+
+export function newsUrl(opts: Pick<CardOptions, "theme" | "mode" | "newsLimit">, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
+  const params = new URLSearchParams({ theme: opts.theme });
+  if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
+  if (opts.newsLimit !== 5) params.set("limit", String(opts.newsLimit));
+  return `${base}/api/news?${params}`;
+}
+
 export function visitorUrl(themeId: string, mode: string): string {
   return `/api/visitor.svg?${new URLSearchParams({ theme: themeId, mode })}`;
 }
@@ -166,6 +177,7 @@ export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined)
   const card = `[![GitHub stats de @${opts.user}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
   const parts = [card];
   if (opts.snake) parts.push(`![Minijogo de contribuições de @${opts.user}](${snakeUrl(opts, theme)})`);
+  if (opts.news) parts.push(`[![Top notícias de IA](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
   const badges = contactBadges(opts, theme);
   if (badges.length) parts.push(badges.map((b) => `[![${b.label}](${b.src})](${b.href})`).join(" "));
   return parts.join("\n\n");
@@ -179,6 +191,9 @@ export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined): st
     "  </a>",
     ...(opts.snake
       ? ["  <br />", `  <img src="${snakeUrl(opts, theme).replace(/&/g, "&amp;")}" alt="Minijogo de contribuições de @${opts.user}" width="800" />`]
+      : []),
+    ...(opts.news
+      ? ["  <br />", `  <a href="${NEWS_PAGE}"><img src="${newsUrl(opts, theme).replace(/&/g, "&amp;")}" alt="Top notícias de IA" width="800" /></a>`]
       : []),
     "</p>",
     ...(contactBadges(opts, theme).length
@@ -207,7 +222,8 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined):
   if (opts.snake) inputs.push("          snake_out: snake.svg");
   const readme = opts.snake ? "![GitHub stats](./stats.svg)  e  ![Minijogo](./snake.svg)" : "![GitHub stats](./stats.svg)";
   const badgeLines = contactBadges(opts, theme).map((b) => `# [![${b.label}](${b.src})](${b.href})`);
-  const badgeNote = badgeLines.length ? `\n# Contatos (cole também no README.md):\n${badgeLines.join("\n")}` : "";
+  if (opts.news) badgeLines.unshift(`# [![Top notícias de IA](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
+  const badgeNote = badgeLines.length ? `\n# Imagens ao vivo (cole também no README.md):\n${badgeLines.join("\n")}` : "";
   const addFiles = opts.snake ? "stats.svg snake.svg" : "stats.svg";
   return `# .github/workflows/update-readme-stats.yml no repositório ${opts.user}/${opts.user}
 # Não precisa de nenhum segredo: usa o token automático do GitHub.
@@ -252,6 +268,9 @@ export function readUrlState(): Partial<CardOptions> {
   if (q.get("custom_title")) state.customTitle = q.get("custom_title")!;
   if (q.get("layout") === "compact") state.layout = "compact";
   if (q.get("snake") === "0") state.snake = false;
+  if (q.get("news") === "1") state.news = true;
+  const limit = Number(q.get("news_limit"));
+  if (NEWS_LIMITS.includes(limit)) state.newsLimit = limit;
   const contacts: Contacts = {};
   for (const { kind } of CONTACTS) {
     const v = q.get(`c_${kind}`);
@@ -270,6 +289,8 @@ export function writeUrlState(opts: CardOptions): void {
   if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
   if (opts.layout === "compact") params.set("layout", "compact");
   if (!opts.snake) params.set("snake", "0");
+  if (opts.news) params.set("news", "1");
+  if (opts.news && opts.newsLimit !== 5) params.set("news_limit", String(opts.newsLimit));
   for (const { kind } of CONTACTS) if (opts.contacts[kind]?.trim()) params.set(`c_${kind}`, opts.contacts[kind]!.trim());
   window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
 }

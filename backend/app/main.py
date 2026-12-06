@@ -19,10 +19,12 @@ from .models import UserStats
 from .themes import ALIASES, HIDEABLE, THEMES, build_options, get_theme
 from .themes.contacts import KINDS, render_badge
 from .themes.games import game_name, render_game
+from .themes.news import render_news, render_news_error
+from .news_service import NewsUnavailable, get_news, sample_news
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-app = FastAPI(title="Git README Studio", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="Git README Studio BK", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
@@ -182,6 +184,34 @@ async def badge(
     opts = build_options(mode)
     shown = " ".join((value or "").split())
     return _svg(render_badge(kind, shown, chosen.id, opts.mode), max_age=86400)
+
+
+@app.api_route("/api/news", methods=["GET", "HEAD"])
+async def news(
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    limit: int = Query(5, ge=1, le=10),
+    custom_title: str | None = Query(None, max_length=40),
+) -> Response:
+    """Top AI headlines from brunokobi.tech/news in the style of the theme (no GitHub user needed)."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode, None, custom_title)
+    try:
+        feed = await get_news()
+    except NewsUnavailable:
+        return _svg(render_news_error(chosen.id, opts), max_age=settings.error_max_age)
+    return _svg(render_news(feed, chosen.id, opts, limit), max_age=settings.news_cache_seconds)
+
+
+@app.api_route("/api/demo/news", methods=["GET", "HEAD"])
+async def demo_news(
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    limit: int = Query(5, ge=1, le=10),
+    custom_title: str | None = Query(None, max_length=40),
+) -> Response:
+    chosen = get_theme(theme, settings.default_theme)
+    return _svg(render_news(sample_news(), chosen.id, build_options(mode, None, custom_title), limit), max_age=3600)
 
 
 @app.api_route("/api/visitor.svg", methods=["GET", "HEAD"])

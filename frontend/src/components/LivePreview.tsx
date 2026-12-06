@@ -4,11 +4,11 @@ interface Props {
   src: string;
   isSample: boolean;
   username: string;
-  kind?: "card" | "snake";
+  kind?: "card" | "snake" | "news";
 }
 
 export default function LivePreview({ src, isSample, username, kind = "card" }: Props) {
-  const what = kind === "snake" ? "Minijogo" : "Card";
+  const what = kind === "snake" ? "Minijogo" : kind === "news" ? "Notícias de IA" : "Card";
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
@@ -20,7 +20,7 @@ export default function LivePreview({ src, isSample, username, kind = "card" }: 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[repeating-conic-gradient(#0f172a_0%_25%,#111b31_0%_50%)] bg-[length:24px_24px] p-3 sm:p-5">
       <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
-        <span>{isSample ? `${what} com um perfil de exemplo` : `${what} de @${username}`}</span>
+        <span>{kind === "news" ? `${what}, ao vivo` : isSample ? `${what} com um perfil de exemplo` : `${what} de @${username}`}</span>
         {loading && !failed && <span className="animate-pulse text-emerald-300">gerando…</span>}
       </div>
       {failed ? (

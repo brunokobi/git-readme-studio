@@ -1,4 +1,4 @@
-name: Git README Studio
+name: Git README Studio BK
 description: Generate a themed GitHub stats card (and an optional contribution mini-game) as SVG, without any server.
 branding:
   icon: bar-chart-2

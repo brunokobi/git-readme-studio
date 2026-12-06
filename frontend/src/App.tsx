@@ -11,6 +11,8 @@ import {
   cardUrl,
   contactBadges,
   demoSnakeUrl,
+  newsUrl,
+  NEWS_LIMITS,
   demoUrl,
   htmlSnippet,
   isValidUsername,
@@ -47,6 +49,8 @@ export default function App() {
   const [customTitle, setCustomTitle] = useState(initial.customTitle ?? "");
   const [layout, setLayout] = useState<Layout>(initial.layout ?? "full");
   const [snake, setSnake] = useState(initial.snake ?? true);
+  const [news, setNews] = useState(initial.news ?? false);
+  const [newsLimit, setNewsLimit] = useState(initial.newsLimit ?? 5);
   const [contactInput, setContactInput] = useState<Contacts>(initial.contacts ?? {});
 
   useEffect(() => {
@@ -59,15 +63,16 @@ export default function App() {
   const themeInfo = catalog.themes.find((t) => t.id === (catalog.aliases[theme] ?? theme)) ?? catalog.themes[0];
   const title = useDebounced(customTitle, 450);
   const contacts = useDebounced(contactInput, 500);
-  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, contacts };
+  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, contacts };
 
   useEffect(() => {
     writeUrlState(options);
-  }, [user, themeInfo.id, mode, hide, title, layout, snake, contacts]);
+  }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, contacts]);
 
   const previewSrc = user ? cardUrl(options, themeInfo, "") : demoUrl(options, themeInfo);
   const badges = contactBadges(options, themeInfo, "");
   const setContact = (kind: ContactKind, value: string) => setContactInput((c) => ({ ...c, [kind]: value }));
+  const newsSrc = newsUrl(options, themeInfo, "");
   const snakeSrc = user ? snakeUrl(options, themeInfo, "") : demoSnakeUrl(options, themeInfo);
   const snippets: Record<ExportFormat, string> = useMemo(
     () => ({
@@ -75,7 +80,7 @@ export default function App() {
       html: user ? htmlSnippet(options, themeInfo) : "",
       actions: user ? actionsSnippet(options, themeInfo) : "",
     }),
-    [user, themeInfo, mode, hide, title, layout, snake, contacts],
+    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, contacts],
   );
 
   const onLoadProfile = (event: FormEvent) => {
@@ -104,7 +109,7 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
           <img src="/favicon.svg" alt="" className="h-8 w-8" />
           <div>
-            <h1 className="text-lg font-semibold text-white">Git README Studio</h1>
+            <h1 className="text-lg font-semibold text-white">Git README Studio BK</h1>
             <p className="text-xs text-slate-400">Cards SVG com temas para o seu perfil do GitHub · grátis, sem login</p>
           </div>
         </div>
@@ -207,6 +212,37 @@ export default function App() {
                   </span>
                 </span>
               </label>
+              <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-slate-500">
+                <input
+                  type="checkbox"
+                  checked={news}
+                  onChange={(e) => setNews(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-emerald-500"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm text-white">Incluir notícias de IA</span>
+                  <span className="block text-xs text-slate-400">
+                    As notícias de IA mais importantes do momento, no estilo do tema. Vêm de brunokobi.tech/news e se atualizam sozinhas a cada 30 min.
+                  </span>
+                  {news && (
+                    <span className="mt-2 flex gap-1">
+                      {NEWS_LIMITS.map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setNewsLimit(n);
+                          }}
+                          className={`rounded-md border px-2 py-0.5 text-xs ${newsLimit === n ? "border-emerald-400 bg-emerald-500/15 text-emerald-200" : "border-slate-600 text-slate-300 hover:border-slate-400"}`}
+                        >
+                          Top {n}
+                        </button>
+                      ))}
+                    </span>
+                  )}
+                </span>
+              </label>
             </div>
 
             <details className="group rounded-lg border border-slate-700 p-3" open={Object.values(contactInput).some(Boolean)}>
@@ -277,6 +313,7 @@ export default function App() {
         <section className="min-w-0 space-y-6">
           <LivePreview src={previewSrc} isSample={!user} username={user} />
           {snake && <LivePreview src={snakeSrc} isSample={!user} username={user} kind="snake" />}
+          {news && <LivePreview src={newsSrc} isSample={false} username={user} kind="news" />}
           {badges.length > 0 && (
             <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
               <p className="mb-3 text-xs text-slate-400">Contatos</p>

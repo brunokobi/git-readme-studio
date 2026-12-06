@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     geo_timeout: float = 3.0
     geo_cache_seconds: int = 600
 
+    # Top AI news (GET → {generatedAt, items:[...]}), served by the portfolio's Netlify function.
+    news_api_url: str = "https://brunokobi.tech/.netlify/functions/news-top"
+    news_cache_seconds: int = 1800
+    news_link: str = "https://brunokobi.tech/news"
+
     default_theme: str = "matrix_8bit"
     # Built studio (frontend/dist). Served at "/" when the folder exists.
     frontend_dist: str = "static"

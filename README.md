@@ -1,8 +1,10 @@
 <div align="center">
 
-# Git README Studio
+# Git README Studio BK
 
 **Cards SVG com temas para o README do seu perfil do GitHub. Grátis, sem login, sem token.**
+
+**[🎨 Abrir o estúdio](https://readme.brunokobi.tech)** · **[📦 Repositório](https://github.com/brunokobi/git-readme-studio)** · **[📰 Notícias de IA](https://brunokobi.tech/news)** · **[♥ Apoiar](https://github.com/sponsors/brunokobi)**
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brunokobi)
 [![Temas](https://img.shields.io/badge/temas-9-00FF41)](#galeria-de-temas)
@@ -25,8 +27,23 @@
 
 ---
 
+## Sobre o projeto
+
+O **Git README Studio BK** transforma o seu perfil do GitHub em cards animados para o README, com a cara de um jogo ou de uma ferramenta corporativa. Você digita o usuário no estúdio, escolhe o tema, ajusta o que quiser e copia uma linha de Markdown: o card passa a se atualizar sozinho.
+
+- **9 temas**, de terminal Matrix e fliperama 8-bit a carta de jogador de futebol, ficha de RPG e painéis no estilo Microsoft 365 e Google. Todos têm layout completo (top 10 repositórios) e compacto.
+- **Minijogo de contribuições** por tema: cobrinha, corrida noturna, caça ao tesouro, defesa espacial, jogo da memória, drible, campo minado e quebra-blocos, montados sobre o seu calendário.
+- **Contatos e redes** como badges clicáveis no estilo do tema (LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail, Telegram).
+- **Notícias de IA ao vivo**: as manchetes mais importantes do momento, vindas de [brunokobi.tech/news](https://brunokobi.tech/news), no estilo do tema.
+- **Público e sem cadastro**: ninguém precisa de token nem de login. Quem preferir não depender do servidor usa a GitHub Action, que gera os SVGs dentro do próprio repositório.
+
+Feito com FastAPI (Python) no servidor e React + Vite + Tailwind no estúdio, num único container Docker. Os SVGs não têm script nem fonte externa, então passam pelo proxy de imagens do GitHub.
+
+---
+
 ## Sumário
 
+- [Sobre o projeto](#sobre-o-projeto)
 - [Galeria de temas](#galeria-de-temas)
 - [Como colocar no seu perfil](#como-colocar-no-seu-perfil)
   - [Opção A: pelo estúdio (mais fácil)](#opção-a-pelo-estúdio-mais-fácil)
@@ -110,6 +127,18 @@ LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail e Telegr
 
 <img src="docs/themes/contacts.png" alt="Badges de contato em cada tema" width="820" />
 
+### Notícias de IA (opcional)
+
+Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, "breaking news" no `football_manager`, caixa de entrada no `fluent`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
+
+```markdown
+[![Top notícias de IA](https://readme.brunokobi.tech/api/news?theme=arcade&limit=5)](https://brunokobi.tech/news)
+```
+
+As manchetes vêm do painel [brunokobi.tech/news](https://brunokobi.tech/news), que lê 54 feeds (laboratórios de IA, imprensa de tecnologia, pesquisa e Brasil), tira spam e notícia velha e dá uma nota a cada uma. A lista atualiza a cada 30 minutos, no idioma original de cada fonte. A imagem inteira leva para o painel; as notícias em si não são clicáveis, porque dentro do README cada imagem aceita um link só.
+
+<img src="docs/themes/news.png" alt="Card de notícias de IA em cada tema" width="820" />
+
 Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
 
 ---
@@ -124,13 +153,13 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 
 1. Abra o estúdio: **<https://readme.brunokobi.tech>**.
 2. Digite o seu usuário do GitHub e clique em **Carregar perfil**.
-3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e marque **Incluir minijogo**.
+3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e marque **Incluir minijogo** (já vem marcado) e, se quiser, **Incluir notícias de IA** e os seus contatos.
 4. Na aba **Markdown**, clique em **Copiar**.
 5. No GitHub, abra `seu-usuario/seu-usuario` → `README.md` → ícone de lápis (**Edit**), cole a linha onde quiser o card e clique em **Commit changes**.
 
 Pronto: o card aparece no seu perfil e se atualiza sozinho (os dados ficam em cache por algumas horas).
 
-<img src="docs/studio.png" alt="Estúdio do Git README Studio" width="820" />
+<img src="docs/studio.png" alt="Estúdio do Git README Studio BK" width="820" />
 
 ### Opção B: montando o link na mão
 
@@ -279,6 +308,8 @@ docker compose up -d --build  # estúdio em http://localhost:8000
 | `CACHE_TTL_SECONDS` | `10800` | Quanto tempo os dados de um usuário ficam em cache (3 h). |
 | `LOOKUP_LIMIT_PER_MINUTE` | `20` | Consultas **novas** ao GitHub por IP e por minuto. O proxy de imagens do GitHub é isento. |
 | `VISITOR_LIMIT_PER_MINUTE` | `30` | Limite do radar de visitante por IP. |
+| `NEWS_API_URL` | `https://brunokobi.tech/.netlify/functions/news-top` | De onde vêm as notícias de IA (JSON `{generatedAt, items}`). |
+| `NEWS_CACHE_SECONDS` | `1800` | Quanto tempo a lista de notícias fica em cache (30 min). |
 | `DEFAULT_THEME` | `matrix_8bit` | Tema usado quando `theme` não é informado ou não existe. |
 | `CORS_ORIGINS` | `*` | Origens que podem chamar a API pelo navegador. |
 
@@ -296,6 +327,8 @@ Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 6
 | `GET /api/demo?theme=` | Card com um perfil de exemplo, sem chamar o GitHub. |
 | `GET /api/demo/game?theme=` | Minijogo com o perfil de exemplo. |
 | `GET /api/badge?kind=&value=&theme=` | Badge de contato (LinkedIn, WhatsApp, e-mail...) no estilo do tema. |
+| `GET /api/news?theme=&mode=&limit=` | Top notícias de IA (1 a 10, padrão 5) no estilo do tema. Se o feed cair, mostra a última lista boa ou um aviso no tema. |
+| `GET /api/demo/news?theme=` | Card de notícias com manchetes de exemplo, sem rede. |
 | `GET /api/visitor.svg?theme=` | Badge com a cidade aproximada de quem abre a página. |
 | `GET /api/themes` | Lista de temas, modos e métricas ocultáveis. |
 | `GET /api/health` | Status e quantidade de tokens configurados. |
@@ -308,6 +341,7 @@ Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 6
 - **Dados:** API GraphQL v4 do GitHub (commits de todos os anos, streak, linguagens por bytes, top repositórios), com fallback para a REST v3. O avatar vai embutido no SVG em base64.
 - **Cache:** 3 h por usuário no servidor, mais `Cache-Control` de 2 h no card, que o proxy de imagens do GitHub (camo) respeita. Requisições simultâneas para o mesmo usuário fazem uma consulta só.
 - **SVG seguro para o GitHub:** sem `<script>`, `<foreignObject>` ou fontes externas. Todo texto dinâmico passa por escape de XML. Os testes conferem isso em todos os temas.
+- **Notícias de IA:** o servidor busca uma vez a cada 30 min a lista já pontuada pela function `news-top` do portfólio, valida item a item (só links http/https) e guarda a última lista boa para quando o feed falhar.
 - **Radar de visitante:** funciona em páginas web, **não dentro de um README**. O GitHub busca as imagens pelo proxy dele, então o servidor veria o IP do GitHub, nunca o de quem visita o perfil. O IP é consultado num serviço de geolocalização e não é guardado.
 
 ---
@@ -347,8 +381,9 @@ backend/app/
 ├── models.py          # UserStats, LanguageStat, RepoHighlight
 ├── github_service.py  # GraphQL v4 + fallback REST v3, cache, rodízio de tokens
 ├── geo_service.py     # localização aproximada do visitante (sem guardar IP)
+├── news_service.py    # notícias de IA do portfólio: validação, cache e última lista boa
 ├── sample.py          # perfil de exemplo
-└── themes/            # um módulo por tema + base.py com helpers SVG
+└── themes/            # um módulo por tema + base.py; games.py/snake.py (minijogos), contacts.py (badges), news.py (notícias)
 ```
 
 Para criar um tema novo: crie `backend/app/themes/<id>.py` com uma classe que herda `Theme` e implementa `render`, `render_error` e `render_visitor`, e registre a classe em `themes/__init__.py`. Os testes passam a cobrir o tema novo automaticamente.
@@ -357,7 +392,7 @@ Para criar um tema novo: crie `backend/app/themes/<id>.py` com uma classe que he
 
 ## Apoie o projeto
 
-Se o Git README Studio deixou o seu perfil mais bonito, considere apoiar:
+Se o Git README Studio BK deixou o seu perfil mais bonito, considere apoiar:
 
 [![Sponsor no GitHub](https://img.shields.io/badge/Sponsor%20no%20GitHub-%E2%9D%A4-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brunokobi)
 

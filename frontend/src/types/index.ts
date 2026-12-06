@@ -31,6 +31,8 @@ export interface CardOptions {
   customTitle: string;
   layout: Layout;
   snake: boolean;
+  news: boolean;
+  newsLimit: number;
   contacts: Contacts;
 }
 

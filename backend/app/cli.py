@@ -36,7 +36,7 @@ async def _main(args: argparse.Namespace) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Git README Studio card generator")
+    parser = argparse.ArgumentParser(description="Git README Studio BK card generator")
     parser.add_argument("--user", help="GitHub username")
     parser.add_argument("--theme", default="matrix_8bit", choices=sorted(THEMES))
     parser.add_argument("--mode", default="dark", choices=["dark", "light"])
