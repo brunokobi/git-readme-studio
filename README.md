@@ -37,7 +37,7 @@ O **Git README Studio BK** transforma o seu perfil do GitHub em cards animados p
 - **Notícias de IA ao vivo**: as manchetes mais importantes do momento, vindas de [brunokobi.tech/news](https://brunokobi.tech/news), no estilo do tema.
 - **Público e sem cadastro**: ninguém precisa de token nem de login. Quem preferir não depender do servidor usa a GitHub Action, que gera os SVGs dentro do próprio repositório.
 
-Feito com FastAPI (Python) no servidor e React + Vite + Tailwind no estúdio, num único container Docker. Os SVGs não têm script nem fonte externa, então passam pelo proxy de imagens do GitHub.
+Feito com FastAPI (Python) no servidor e React + Vite + Tailwind no estúdio, num único container Docker. O estúdio usa a mesma identidade visual do [portfólio brunokobi.tech](https://brunokobi.tech): fundo preto, verde `#42c920` com brilho, Poppins e o 🛸. Os SVGs não têm script nem fonte externa, então passam pelo proxy de imagens do GitHub.
 
 ---
 
