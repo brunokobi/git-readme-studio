@@ -256,8 +256,8 @@ STYLE = (
 PANEL = NAVY
 HEAT = ("#1A2658", "#5C4A1E", "#8F7226", "#C29B33", "#F2CC55")  # gold heatmap on navy
 NUMERALS = ("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X")
-# (min stars, rarity index in TEXT["rarities"], color): item rarity of a repository, by stars.
-RARITIES = ((500, 0, "#F5A524"), (100, 1, "#C77DFF"), (25, 2, "#5AA9FF"), (5, 3, "#3DDC84"), (0, 4, "#E6E9F5"))
+# (min stars, rarity index in TEXT["rarities"], color): item rarity of a repository by stars: legendary, epic or rare.
+RARITIES = ((100, 0, "#F5A524"), (25, 1, "#C77DFF"), (0, 2, "#5AA9FF"))
 NO_SPACING = ("hi", "zh", "ja")  # letter-spacing breaks Devanagari conjuncts and looks wrong in CJK
 
 

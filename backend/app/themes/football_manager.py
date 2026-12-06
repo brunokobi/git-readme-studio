@@ -1,6 +1,6 @@
 """Football player card: the GitHub profile as a collectible soccer card.
 
-Card tier follows the overall rating (bronze, silver, gold, special), the six classic football
+Card design follows the overall rating (black, blue or white, all framed in gold), the six classic football
 attributes are mapped to developer metrics, and the right side shows the season stats, the
 language "chemistry" and the top repositories as the squad.
 
@@ -33,11 +33,12 @@ POSITIONS = {
 }
 
 # (name, gradient stops top->bottom, text, accent, shine opacity)
+# three card designs, all with a gold frame: black (standout), deep blue (team of the year), white (legend)
+# (label, (gradient top, middle, bottom), ink, frame accent, sheen strength, shard colour)
 TIERS = {
-    "bronze": ("BRONZE", ("#F0C29A", "#C98A55", "#7A4A24"), "#2B1709", "#5C3416", 0.25),
-    "silver": ("SILVER", ("#F4F6F8", "#BCC3CC", "#6B7480"), "#141A22", "#3B4450", 0.30),
-    "gold": ("GOLD", ("#FFF1A8", "#E2B84A", "#8C6A17"), "#2A1F04", "#5E460B", 0.35),
-    "special": ("TEAM OF THE YEAR", ("#2B4FD8", "#14247A", "#070D33"), "#F8E7A6", "#E8C25A", 0.45),
+    "standout": ("STANDOUT", ("#2E2616", "#100D07", "#000000"), "#EBC66A", "#D4A73A", 0.30, "#E2B84A"),
+    "year": ("TEAM OF THE YEAR", ("#2B4FD8", "#14247A", "#070D33"), "#F8E7A6", "#E8C25A", 0.45, "#F2D27A"),
+    "legend": ("LEGEND", ("#FFFFFF", "#F1EFEA", "#CFCBC2"), "#3B2C0A", "#C9A227", 0.55, "#D9AE3C"),
 }
 
 # --------------------------------------------------------------------------- texts
@@ -84,7 +85,7 @@ TEXT = {
         "money_m": "€{v}M", "money_b": "€{v}B",
         "attrs": {"PAC": "PAC", "SHO": "SHO", "PAS": "PAS", "DRI": "DRI", "DEF": "DEF", "PHY": "PHY"},
         "pos": {"CAM": "CAM", "LW": "LW", "CB": "CB", "CDM": "CDM", "CM": "CM", "GK": "GK", "RW": "RW", "ST": "ST"},
-        "tiers": {"bronze": "BRONZE", "silver": "SILVER", "gold": "GOLD", "special": "TEAM OF THE YEAR"},
+        "tiers": {"standout": "STANDOUT", "year": "TEAM OF THE YEAR", "legend": "LEGEND"},
         "results": {"W": "W", "D": "D", "L": "L"},
         "stats": {"goals": "GOALS", "assists": "ASSISTS", "fans": "FANS", "caps": "CAPS", "win_streak": "WIN STREAK",
                   "tackles": "TACKLES", "transfers": "TRANSFERS", "supporters": "SUPPORTERS", "matches": "MATCHES",
@@ -131,7 +132,7 @@ TEXT = {
         "money_m": "€ {v} mi", "money_b": "€ {v} bi",
         "attrs": {"PAC": "RIT", "SHO": "FIN", "PAS": "PAS", "DRI": "DRI", "DEF": "DEF", "PHY": "FÍS"},
         "pos": {"CAM": "MEI", "LW": "PE", "CB": "ZAG", "CDM": "VOL", "CM": "MC", "GK": "GOL", "RW": "PD", "ST": "ATA"},
-        "tiers": {"bronze": "BRONZE", "silver": "PRATA", "gold": "OURO", "special": "SELEÇÃO DO ANO"},
+        "tiers": {"standout": "DESTAQUE", "year": "SELEÇÃO DO ANO", "legend": "LENDA"},
         "results": {"W": "V", "D": "E", "L": "D"},
         "stats": {"goals": "GOLS", "assists": "ASSIST.", "fans": "FÃS", "caps": "JOGOS", "win_streak": "SEQUÊNCIA",
                   "tackles": "DESARMES", "transfers": "EMPRÉSTIMOS", "supporters": "TORCEDORES", "matches": "PARTIDAS",
@@ -178,7 +179,7 @@ TEXT = {
         "money_m": "{v} Mio. €", "money_b": "{v} Mrd. €",
         "attrs": {"PAC": "TEM", "SHO": "SCH", "PAS": "PAS", "DRI": "DRI", "DEF": "DEF", "PHY": "PHY"},
         "pos": {"CAM": "ZOM", "LW": "LF", "CB": "IV", "CDM": "ZDM", "CM": "ZM", "GK": "TW", "RW": "RF", "ST": "ST"},
-        "tiers": {"bronze": "BRONZE", "silver": "SILBER", "gold": "GOLD", "special": "MANNSCHAFT DES JAHRES"},
+        "tiers": {"standout": "SPITZENFORM", "year": "MANNSCHAFT DES JAHRES", "legend": "LEGENDE"},
         "results": {"W": "S", "D": "U", "L": "N"},
         "stats": {"goals": "TORE", "assists": "VORLAGEN", "fans": "FANS", "caps": "EINSÄTZE", "win_streak": "SIEGESSERIE",
                   "tackles": "ZWEIKÄMPFE", "transfers": "TRANSFERS", "supporters": "ANHÄNGER", "matches": "SPIELE",
@@ -226,7 +227,7 @@ TEXT = {
         "attrs": {"PAC": "गति", "SHO": "शॉट", "PAS": "पास", "DRI": "ड्रिबल", "DEF": "रक्षा", "PHY": "ताक़त"},
         # Indian football broadcasts and games keep the English position codes.
         "pos": {"CAM": "CAM", "LW": "LW", "CB": "CB", "CDM": "CDM", "CM": "CM", "GK": "GK", "RW": "RW", "ST": "ST"},
-        "tiers": {"bronze": "कांस्य", "silver": "रजत", "gold": "स्वर्ण", "special": "साल की टीम"},
+        "tiers": {"standout": "सितारा", "year": "साल की टीम", "legend": "दिग्गज"},
         "results": {"W": "ज", "D": "ड्र", "L": "हा"},
         "stats": {"goals": "गोल", "assists": "असिस्ट", "fans": "फ़ैन", "caps": "कैप्स", "win_streak": "लगातार जीत",
                   "tackles": "टैकल", "transfers": "ट्रांसफ़र", "supporters": "समर्थक", "matches": "मैच",
@@ -273,7 +274,7 @@ TEXT = {
         "money_m": "{v}万欧元", "money_b": "{v}亿欧元",
         "attrs": {"PAC": "速度", "SHO": "射门", "PAS": "传球", "DRI": "盘带", "DEF": "防守", "PHY": "身体"},
         "pos": {"CAM": "前腰", "LW": "左锋", "CB": "中卫", "CDM": "后腰", "CM": "中场", "GK": "门将", "RW": "右锋", "ST": "中锋"},
-        "tiers": {"bronze": "铜卡", "silver": "银卡", "gold": "金卡", "special": "年度最佳阵容"},
+        "tiers": {"standout": "高光球星", "year": "年度最佳阵容", "legend": "传奇"},
         "results": {"W": "胜", "D": "平", "L": "负"},
         "stats": {"goals": "进球", "assists": "助攻", "fans": "粉丝", "caps": "出场", "win_streak": "连胜",
                   "tackles": "抢断", "transfers": "转会", "supporters": "球迷", "matches": "比赛",
@@ -321,7 +322,7 @@ TEXT = {
         "attrs": {"PAC": "速度", "SHO": "決定力", "PAS": "パス", "DRI": "ドリブル", "DEF": "守備", "PHY": "体力"},
         # The usual Japanese football-game abbreviations (OMF, DMF, CF...).
         "pos": {"CAM": "OMF", "LW": "LWG", "CB": "CB", "CDM": "DMF", "CM": "CMF", "GK": "GK", "RW": "RWG", "ST": "CF"},
-        "tiers": {"bronze": "ブロンズ", "silver": "シルバー", "gold": "ゴールド", "special": "年間ベストイレブン"},
+        "tiers": {"standout": "ハイライト", "year": "年間ベストイレブン", "legend": "レジェンド"},
         "results": {"W": "勝", "D": "分", "L": "敗"},
         "stats": {"goals": "ゴール", "assists": "アシスト", "fans": "ファン", "caps": "出場", "win_streak": "連勝",
                   "tackles": "タックル", "transfers": "移籍", "supporters": "サポーター", "matches": "試合",
@@ -385,12 +386,10 @@ def overall(attrs: list[tuple[str, float]]) -> int:
 
 def tier_of(ovr: int) -> str:
     if ovr >= 85:
-        return "special"
+        return "legend"
     if ovr >= 75:
-        return "gold"
-    if ovr >= 65:
-        return "silver"
-    return "bronze"
+        return "year"
+    return "standout"
 
 
 def _millions(stats: UserStats) -> float:
@@ -477,6 +476,12 @@ SHARDS = (
     (0.56, 0.80, 1.0, 0.66, 0.84, 1.0, -0.12), (0.40, 0.42, 0.66, 0.50, 0.50, 0.66, 0.05),
     (0.70, 0.20, 0.92, 0.04, 0.88, 0.30, 0.14),
 )
+# Gold streaks: quads in card units, from the top-right corner towards the middle-left.
+BEAMS = (
+    (0.86, 0.0, 0.96, 0.0, 0.40, 0.50, 0.33, 0.50),
+    (1.0, 0.10, 1.0, 0.16, 0.52, 0.56, 0.47, 0.55),
+    (1.0, 0.34, 1.0, 0.38, 0.70, 0.60, 0.66, 0.60),
+)
 # Shirt numbers handed out to the squad list, in rank order.
 SHIRTS = (10, 9, 7, 11, 8, 4, 6, 5, 3, 1)
 HEAT = ("#13241A", "#14532D", "#15803D", "#22C55E", "#86EFAC")
@@ -485,8 +490,7 @@ POS_GROUP = {  # position -> badge colour (goalkeeper / defence / midfield / att
     "GK": "#CA8A04", "CB": "#2563EB", "CDM": "#16A34A", "CM": "#16A34A", "CAM": "#16A34A",
     "LW": "#DC2626", "RW": "#DC2626", "ST": "#DC2626",
 }
-TIER_BADGE = {"bronze": ("#C98A55", "#2B1709"), "silver": ("#BCC3CC", "#141A22"),
-              "gold": ("#E2B84A", "#2A1F04"), "special": ("#2B4FD8", "#F8E7A6")}
+TIER_BADGE = {"standout": ("#14110A", "#EBC66A"), "year": ("#2B4FD8", "#F8E7A6"), "legend": ("#F4F1EA", "#3B2C0A")}
 
 # Chemistry style glyphs (24x24 box), handed to the languages in order.
 CHEM_ICONS = (
@@ -584,7 +588,7 @@ class FootballManagerTheme(Theme):
     id = "football_manager"
     name = "Football Card"
     group = "games"
-    description = "Carta de jogador colecionável: nota geral, posição, 6 atributos e tier bronze, prata, ouro ou especial."
+    description = "Carta de jogador colecionável: nota geral, posição, 6 atributos e carta preta, azul ou branca, todas com moldura dourada."
 
     width = 800
     height = 440
@@ -605,7 +609,7 @@ class FootballManagerTheme(Theme):
         lang = opts.lang
         x, y, w, h = 34, 26, 262, 392
         tier = tier_of(ovr)
-        _, (c1, c2, c3), ink, accent, shine = TIERS[tier]
+        _, (c1, c2, c3), ink, accent, shine, shard = TIERS[tier]
         tier_name = tx["tiers"][tier]
         path = _card_path(x, y, w, h)
         out = [
@@ -625,7 +629,15 @@ class FootballManagerTheme(Theme):
         # crystal shards: fixed triangles in card units (0..1), lighter and darker than the base
         for (ax, ay, bx2, by2, cx2, cy2, op) in SHARDS:
             out.append(f'<polygon points="{x + ax * w:.1f},{y + ay * h:.1f} {x + bx2 * w:.1f},{y + by2 * h:.1f} '
-                       f'{x + cx2 * w:.1f},{y + cy2 * h:.1f}" fill="{"#fff" if op > 0 else "#000"}" opacity="{abs(op)}"/>')
+                       f'{x + cx2 * w:.1f},{y + cy2 * h:.1f}" fill="{shard if op > 0 else "#000"}" opacity="{min(.6, abs(op) * 1.8) if op > 0 else abs(op)}"/>')
+        # gold light streaks cutting across the card, as on the special editions
+        out.append(
+            '<linearGradient id="beam" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6D0" stop-opacity=".95"/>'
+            f'<stop offset=".45" stop-color="{shard}" stop-opacity=".8"/><stop offset="1" stop-color="{shard}" stop-opacity="0"/></linearGradient>'
+        )
+        for (ax, ay, bx2, by2, cx2, cy2, dx2, dy2) in BEAMS:
+            out.append(f'<polygon points="{x + ax * w:.1f},{y + ay * h:.1f} {x + bx2 * w:.1f},{y + by2 * h:.1f} '
+                       f'{x + cx2 * w:.1f},{y + cy2 * h:.1f} {x + dx2 * w:.1f},{y + dy2 * h:.1f}" fill="url(#beam)"/>')
         out.append(f'<rect class="shine" x="{x - 40}" y="{y}" width="120" height="{h}" fill="url(#sheen)" transform="skewX(-12)"/>')
         out.append("</g>")
         out.append(f'<path d="{path}" fill="none" stroke="{accent}" stroke-width="4" stroke-opacity=".95"/>'

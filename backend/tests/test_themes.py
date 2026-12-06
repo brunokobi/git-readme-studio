@@ -198,22 +198,22 @@ def test_api_snake_and_demo():
 
 def test_arcade_grade_and_achievements():
     stats = sample_stats()
-    assert grade(stats) in "SABCD"
+    assert grade(stats) in "SAB"
     empty = stats.model_copy(update=dict(total_commits=0, total_stars=0, total_prs=0, followers=0,
                                          contributions_last_year=0, longest_streak_days=0, languages=[],
                                          account_age_years=0, weekday_totals=[0] * 7))
-    assert grade(empty) == "D"
+    assert grade(empty) == "B"
     assert not any(ok for _, _, ok in achievements(empty))
     assert len(achievements(stats)) == 8
 
 
 def test_player_card_tiers():
     stats = sample_stats()
-    assert tier_of(overall(attributes(stats))) == "special"
+    assert tier_of(overall(attributes(stats))) == "legend"
     low = stats.model_copy(update=dict(total_commits=10, total_prs=0, total_issues=0, contributions_last_year=5,
                                        total_stars=0, followers=0, longest_streak_days=1, account_age_years=0))
-    assert tier_of(overall(attributes(low))) == "bronze"
-    assert [tier_of(v) for v in (60, 70, 80, 90)] == ["bronze", "silver", "gold", "special"]
+    assert tier_of(overall(attributes(low))) == "standout"
+    assert [tier_of(v) for v in (60, 74, 75, 84, 85, 99)] == ["standout", "standout", "year", "year", "legend", "legend"]
 
 
 from app.themes.games import GAMES, game_name, render_game  # noqa: E402

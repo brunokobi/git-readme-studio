@@ -71,7 +71,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | **Fantasy RPG** · `rpg` | **Arcade** · `arcade` |
 |:---:|:---:|
 | <img src="docs/themes/rpg.png" alt="rpg" width="400" /> | <img src="docs/themes/arcade.png" alt="arcade" width="400" /> |
-| Janela de RPG clássico: avatar em pixel art, HP/MP, atributos, grimório, crônica e inventário de itens lendários (top 10) | Fliperama 8-bit: high score top 10, rank S–D, 8 conquistas e fase com canos e moedas |
+| Janela de RPG clássico: avatar em pixel art, HP/MP, atributos, grimório, crônica e inventário de itens lendários (top 10) | Fliperama 8-bit: high score top 10, nota S, A ou B, 8 conquistas e fase com canos e moedas |
 
 | **Tactical Ops** · `scifi_hud` | **War Cards** · `tcg_card` |
 |:---:|:---:|
@@ -81,7 +81,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | **Football Card** · `football_manager` | **Arcade** · `arcade · layout=compact` |
 |:---:|:---:|
 | <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | <img src="docs/themes/arcade_compact.png" alt="arcade · layout=compact" width="400" /> |
-| Carta de jogador com cristais e brasão (bronze, prata, ouro ou especial), moldura quadriculada, estilos de entrosamento em ícones, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
+| Carta de jogador em três modelos com moldura dourada (preta, azul ou branca, pelo geral), moldura quadriculada, estilos de entrosamento em ícones, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
 
 | **Anime Hero** · `anime` | **Anime Hero** · `anime · layout=compact` |
 |:---:|:---:|
@@ -121,11 +121,11 @@ Em seis temas a aparência muda de acordo com o perfil: os números são recalcu
 | Tema | O que muda | Como é calculado | Níveis |
 |---|---|---|---|
 | `anime` | Letra e cor do selo de **rank de caçador** | Média de commits (máx. em 2.000), contribuições no ano (1.000), estrelas (500), seguidores (200), PRs (200) e anos de conta (10) | **S** ≥ 70% · **A** ≥ 58% · **B** ≥ 46% · **C** ≥ 34% · **D** ≥ 22% · **E** abaixo |
-| `football_manager` | Cor e acabamento da **carta** | Geral 40–99: média ponderada de ritmo (contribuições), finalização (commits), passe (PRs), drible (linguagens e volume de código), defesa (issues) e físico (tempo de conta e maior sequência) | **Seleção do ano** ≥ 85 · **Ouro** 75–84 · **Prata** 65–74 · **Bronze** < 65 |
+| `football_manager` | Cor e acabamento da **carta** | Geral 40–99: média ponderada de ritmo (contribuições), finalização (commits), passe (PRs), drible (linguagens e volume de código), defesa (issues) e físico (tempo de conta e maior sequência) | **Lenda** (branca e dourada) ≥ 85 · **Seleção do ano** (azul e dourada) 75–84 · **Destaque** (preta e dourada) < 75 |
 | `tcg_card` | **Raridade** e força do brilho holográfico | Poder = estrelas + 2 × seguidores + commits ÷ 20. No deck, cada repositório tem a raridade das próprias estrelas (25 / 100 / 500) | **Lendária** ≥ 2000 · **Épica** ≥ 500 · **Rara** ≥ 100 · **Comum** abaixo |
-| `arcade` | Letra e cor da **nota** | Pontuação ponderada de commits, estrelas, PRs, seguidores, contribuições no ano e maior sequência | **S** ≥ 85% · **A** ≥ 70% · **B** ≥ 55% · **C** ≥ 40% · **D** abaixo |
-| `neon_sunset` | Estrelas acesas no **nível de procurado** | Contribuições no último ano | ★5 ≥ 2000 · ★4 ≥ 1000 · ★3 ≥ 500 · ★2 ≥ 150 · ★1 abaixo |
-| `rpg` | **Nível do herói** e cor dos itens do inventário | Nível 1–99 pelo XP = commits + 3 × PRs + 2 × issues + 5 × estrelas; cada item (repositório) pela quantidade de estrelas | **Lendário** ≥ 500 · **Épico** ≥ 100 · **Raro** ≥ 25 · **Incomum** ≥ 5 · **Comum** abaixo |
+| `arcade` | Letra e cor da **nota** | Pontuação ponderada de commits, estrelas, PRs, seguidores, contribuições no ano e maior sequência | **S** ≥ 85% · **A** 70–84% · **B** abaixo de 70% |
+| `neon_sunset` | Estrelas acesas no **nível de procurado** | Contribuições no último ano | ★5 ≥ 2000 · ★4 de 1000 a 1999 · ★3 abaixo de 1000 |
+| `rpg` | **Nível do herói** e cor dos itens do inventário | Nível 1–99 pelo XP = commits + 3 × PRs + 2 × issues + 5 × estrelas; cada item (repositório) pela quantidade de estrelas | **Lendário** ≥ 100 · **Épico** 25–99 · **Raro** abaixo de 25 |
 
 Os outros temas (`matrix_8bit`, `scifi_hud`, `kawaii_pink`, `minimal`, `fluent`, `material`) mostram os números sem faixas de nível.
 

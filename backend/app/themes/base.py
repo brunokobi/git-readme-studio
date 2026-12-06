@@ -187,9 +187,9 @@ def metric_items(stats: UserStats, opts: RenderOptions) -> list[tuple[str, str, 
 
 
 def wanted_level(stats: UserStats) -> int:
-    """1-5 based on contributions in the last year."""
+    """Three classes of wanted level by contributions in the last year: 3, 4 or 5 stars."""
     activity = stats.contributions_last_year
-    return 1 + sum(activity >= limit for limit in (150, 500, 1000, 2000))
+    return 3 + sum(activity >= limit for limit in (1000, 2000))
 
 
 def segments(percentage: float, count: int) -> int:

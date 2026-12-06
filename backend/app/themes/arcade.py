@@ -390,13 +390,14 @@ def grade(stats: UserStats) -> str:
         + 0.10 * log_score(stats.contributions_last_year, 1500)
         + 0.10 * log_score(stats.longest_streak_days, 100)
     )
-    for letter, floor in (("S", 0.85), ("A", 0.70), ("B", 0.55), ("C", 0.40)):
+    # three grades only: S, A and B
+    for letter, floor in (("S", 0.85), ("A", 0.70)):
         if score >= floor:
             return letter
-    return "D"
+    return "B"
 
 
-GRADE_COLORS = {"S": YELLOW, "A": RED, "B": CYAN, "C": "#9FB4FF", "D": DIM}
+GRADE_COLORS = {"S": YELLOW, "A": RED, "B": CYAN}
 
 
 class ArcadeTheme(Theme):
