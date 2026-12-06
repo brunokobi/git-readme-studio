@@ -36,6 +36,10 @@ STYLE = (
     "@keyframes flick{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.08) skewX(-4deg)}}"
     ".glow{animation:glow 2.6s ease-in-out infinite alternate both}@keyframes glow{from{opacity:1}to{opacity:.55}}"
     ".rise{animation:rise 4s ease-in-out infinite alternate both}@keyframes rise{to{transform:translateY(-5px);opacity:.8}}"
+    ".flow{animation:flow 2.4s linear infinite}@keyframes flow{to{stroke-dashoffset:-240}}"
+    ".flowr{animation:flowr 3.2s linear infinite}@keyframes flowr{to{stroke-dashoffset:240}}"
+    ".zap{animation:zap 1.1s steps(2) infinite}@keyframes zap{50%{opacity:.1}}"
+    ".shine{animation:shine 2.8s linear infinite}@keyframes shine{from{transform:translateX(0)}to{transform:translateX(560px)}}"
     ".spin{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}"
     "@keyframes spin{to{transform:rotate(360deg)}}"
 )
@@ -44,7 +48,7 @@ TEXT = {
     "en": {
         "title": "Status window of @{user}",
         "desc": "Hunter rank {rank}, level {level}: {commits} commits, {stars} stars and {followers} followers.",
-        "player": "PLAYER", "status": "STATUS", "level": "LEVEL", "name": "NAME", "job": "JOB", "title_l": "TITLE",
+        "fatigue": "FATIGUE", "player": "PLAYER", "status": "STATUS", "level": "LEVEL", "name": "NAME", "job": "JOB", "title_l": "TITLE",
         "title_fmt": "{lang} Specialist", "no_title": "Awakened Developer",
         "stats": {"str": "STRENGTH", "agi": "AGILITY", "per": "PERCEPTION", "vit": "VITALITY", "int": "INTELLIGENCE", "pts": "POINTS"},
         "hints": {"str": "stars", "agi": "pull requests", "per": "issues", "vit": "best streak", "int": "repositories", "pts": "followers"},
@@ -58,7 +62,7 @@ TEXT = {
     "pt": {
         "title": "Janela de status de @{user}",
         "desc": "Rank de caçador {rank}, nível {level}: {commits} commits, {stars} estrelas e {followers} seguidores.",
-        "player": "JOGADOR", "status": "STATUS", "level": "NÍVEL", "name": "NOME", "job": "CLASSE", "title_l": "TÍTULO",
+        "fatigue": "FADIGA", "player": "JOGADOR", "status": "STATUS", "level": "NÍVEL", "name": "NOME", "job": "CLASSE", "title_l": "TÍTULO",
         "title_fmt": "Especialista em {lang}", "no_title": "Dev Desperto",
         "stats": {"str": "FORÇA", "agi": "AGILIDADE", "per": "PERCEPÇÃO", "vit": "VITALIDADE", "int": "INTELIGÊNCIA", "pts": "PONTOS"},
         "hints": {"str": "estrelas", "agi": "pull requests", "per": "issues", "vit": "maior sequência", "int": "repositórios", "pts": "seguidores"},
@@ -72,7 +76,7 @@ TEXT = {
     "de": {
         "title": "Statusfenster von @{user}",
         "desc": "Jäger-Rang {rank}, Stufe {level}: {commits} Commits, {stars} Sterne und {followers} Follower.",
-        "player": "SPIELER", "status": "STATUS", "level": "STUFE", "name": "NAME", "job": "KLASSE", "title_l": "TITEL",
+        "fatigue": "MÜDIGKEIT", "player": "SPIELER", "status": "STATUS", "level": "STUFE", "name": "NAME", "job": "KLASSE", "title_l": "TITEL",
         "title_fmt": "{lang}-Spezialist", "no_title": "Erwachter Entwickler",
         "stats": {"str": "STÄRKE", "agi": "AGILITÄT", "per": "WAHRNEHMUNG", "vit": "VITALITÄT", "int": "INTELLIGENZ", "pts": "PUNKTE"},
         "hints": {"str": "Sterne", "agi": "Pull Requests", "per": "Issues", "vit": "längste Serie", "int": "Repositorys", "pts": "Follower"},
@@ -86,7 +90,7 @@ TEXT = {
     "hi": {
         "title": "@{user} की स्टेटस विंडो",
         "desc": "हंटर रैंक {rank}, लेवल {level}: {commits} कमिट, {stars} स्टार और {followers} फ़ॉलोअर।",
-        "player": "खिलाड़ी", "status": "स्टेटस", "level": "लेवल", "name": "नाम", "job": "वर्ग", "title_l": "उपाधि",
+        "fatigue": "थकान", "player": "खिलाड़ी", "status": "स्टेटस", "level": "लेवल", "name": "नाम", "job": "वर्ग", "title_l": "उपाधि",
         "title_fmt": "{lang} विशेषज्ञ", "no_title": "जागृत डेवलपर",
         "stats": {"str": "ताक़त", "agi": "फुर्ती", "per": "बोध", "vit": "जीवनशक्ति", "int": "बुद्धि", "pts": "अंक"},
         "hints": {"str": "स्टार", "agi": "पुल रिक्वेस्ट", "per": "इश्यू", "vit": "सबसे लंबी स्ट्रीक", "int": "रिपॉज़िटरी", "pts": "फ़ॉलोअर"},
@@ -100,7 +104,7 @@ TEXT = {
     "zh": {
         "title": "@{user} 的状态窗口",
         "desc": "猎人阶级 {rank}，等级 {level}：{commits} 次提交、{stars} 个星标、{followers} 位关注者。",
-        "player": "玩家", "status": "状态", "level": "等级", "name": "姓名", "job": "职业", "title_l": "称号",
+        "fatigue": "疲劳", "player": "玩家", "status": "状态", "level": "等级", "name": "姓名", "job": "职业", "title_l": "称号",
         "title_fmt": "{lang} 专家", "no_title": "觉醒的开发者",
         "stats": {"str": "力量", "agi": "敏捷", "per": "感知", "vit": "体力", "int": "智力", "pts": "点数"},
         "hints": {"str": "星标", "agi": "拉取请求", "per": "议题", "vit": "最长连续", "int": "仓库", "pts": "关注者"},
@@ -114,7 +118,7 @@ TEXT = {
     "ja": {
         "title": "@{user} のステータスウィンドウ",
         "desc": "ハンターランク {rank}、レベル {level}：コミット {commits}、スター {stars}、フォロワー {followers}。",
-        "player": "プレイヤー", "status": "ステータス", "level": "レベル", "name": "名前", "job": "職業", "title_l": "称号",
+        "fatigue": "疲労", "player": "プレイヤー", "status": "ステータス", "level": "レベル", "name": "名前", "job": "職業", "title_l": "称号",
         "title_fmt": "{lang}の専門家", "no_title": "覚醒した開発者",
         "stats": {"str": "筋力", "agi": "敏捷", "per": "感覚", "vit": "体力", "int": "知力", "pts": "ポイント"},
         "hints": {"str": "スター", "agi": "プルリクエスト", "per": "Issue", "vit": "最長連続", "int": "リポジトリ", "pts": "フォロワー"},
@@ -142,6 +146,8 @@ GATE_RANKS = ((500, "S"), (100, "A"), (50, "B"), (25, "C"), (5, "D"), (0, "E"))
 def _defs() -> str:
     return (
         "<defs>"
+        '<linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+        '<stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
         '<linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/>'
         '<stop offset=".55" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient>'
         '<radialGradient id="aura" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7C3AED" stop-opacity=".55"/>'
@@ -172,60 +178,129 @@ def _flame(x: float, y: float, s: float, flip: bool = False, delay: float = 0) -
     return f'<path class="flick" style="animation-delay:{delay:.1f}s" d="{d}" fill="url(#flame)" opacity=".75"/>'
 
 
-def _backdrop(w: int, h: int) -> str:
-    """Dark void with a dimensional gate glowing at the top right, rising motes and shadow fog at the bottom."""
-    gx, gy = w - 150, 150
-    rings = "".join(
-        f'<ellipse class="spin" cx="{gx}" cy="{gy}" rx="{150 - i * 22}" ry="{186 - i * 27}" fill="none" '
-        f'stroke="{("#38BDF8", "#6366F1", "#A855F7")[i % 3]}" stroke-opacity="{.3 + i * .08:.2f}" stroke-width="{6 - i}" '
-        f'stroke-dasharray="{40 + i * 9} {18 + i * 5}" style="animation-duration:{30 + i * 8}s"/>' for i in range(5)
-    )
-    motes = "".join(
-        f'<rect class="float" style="animation-delay:{(i * .9) % 6:.1f}s" x="{(i * 113) % (w - 40) + 20}" '
-        f'y="{h - 40 - (i * 71) % (h - 120)}" width="{2 + i % 2}" height="{2 + i % 2}" fill="{SYS_LT}"/>' for i in range(18)
+def _neon_bar(w: int, y: float, flip: bool = False) -> str:
+    """Thick violet neon bar with notched tech ends; energy runs along it and sparks crackle on top."""
+    k = -1 if flip else 1
+    x0, x1 = 26, w - 26
+    t = 12  # bar thickness
+    yb = y + k * t
+    body = (f"M{x0 + 30},{y} H{w / 2 - 150} l14,{-k * 6} H{w / 2 + 136} l14,{k * 6} H{x1 - 30} L{x1},{y + k * 8} "
+            f"L{x1 - 18},{yb + k * 4} H{x0 + 18} L{x0},{y + k * 8} Z")
+    outline = (f"M{x0 - 8},{y + k * 22} V{y - k * 4} H{x0 + 60} l10,{-k * 8} H{w / 2 - 170} "
+               f"M{w / 2 + 170},{y - k * 12} H{x1 - 70} l10,{k * 8} H{x1 + 8} V{y + k * 22}")
+    sparks = "".join(
+        f'<path class="zap" style="animation-delay:{d:.2f}s" d="M{sx},{y + k * 2} l6,{-k * 9} l5,{k * 6} l7,{-k * 12} l6,{k * 10} l8,{-k * 7}" '
+        'fill="none" stroke="#F5D0FE" stroke-width="1.4" filter="url(#vglow)"/>'
+        for sx, d in ((w * .2, 0), (w * .46, .4), (w * .63, .7), (w * .84, .2))
     )
     return (
-        '<defs><radialGradient id="gate" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E0F2FE" stop-opacity=".8"/>'
-        '<stop offset=".35" stop-color="#3B82F6" stop-opacity=".35"/><stop offset=".7" stop-color="#6D28D9" stop-opacity=".18"/>'
+        f'<path d="{body}" fill="url(#vbar)" filter="url(#vglow)"/>'
+        f'<path d="{outline}" fill="none" stroke="#A855F7" stroke-width="2" stroke-opacity=".8" filter="url(#vglow)"/>'
+        f'<line class="{"flowr" if flip else "flow"}" x1="{x0 + 24}" y1="{y + k * t / 2}" x2="{x1 - 24}" y2="{y + k * t / 2}" '
+        'stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="70 50 18 42" filter="url(#vglow)"/>'
+        f'<line class="{"flow" if flip else "flowr"}" x1="{x0 + 24}" y1="{y + k * (t / 2 + 3)}" x2="{x1 - 24}" y2="{y + k * (t / 2 + 3)}" '
+        'stroke="#F0ABFC" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="24 56" stroke-opacity=".9"/>'
+        + sparks
+    )
+
+
+def _backdrop(w: int, h: int) -> str:
+    """Dark screen framed by violet neon bars (top and bottom) and blue tech pillars, with faint violet scratches
+    and a dimensional gate glowing behind the windows."""
+    gx, gy = w - 150, 170
+    rings = "".join(
+        f'<ellipse class="spin" cx="{gx}" cy="{gy}" rx="{150 - i * 22}" ry="{186 - i * 27}" fill="none" '
+        f'stroke="{("#38BDF8", "#6366F1", "#A855F7")[i % 3]}" stroke-opacity="{.2 + i * .06:.2f}" stroke-width="{5 - i * .8:.1f}" '
+        f'stroke-dasharray="{40 + i * 9} {18 + i * 5}" style="animation-duration:{30 + i * 8}s"/>' for i in range(5)
+    )
+    scratches = "".join(
+        f'<line x1="{(i * 157) % w}" y1="{(i * 89) % h}" x2="{(i * 157) % w + 120 - (i % 5) * 50}" y2="{(i * 89) % h + 40 + (i % 3) * 30}" '
+        f'stroke="#A855F7" stroke-opacity="{.06 + (i % 4) * .025:.3f}" stroke-width="{.6 + (i % 3) * .4:.1f}"/>' for i in range(46)
+    )
+    motes = "".join(
+        f'<rect class="float" style="animation-delay:{(i * .9) % 6:.1f}s" x="{(i * 113) % (w - 80) + 40}" '
+        f'y="{h - 60 - (i * 71) % (h - 140)}" width="{2 + i % 2}" height="{2 + i % 2}" fill="{SYS_LT}"/>' for i in range(14)
+    )
+    pillars = "".join(
+        f'<path d="M{x},{56} h{d * 10} l{d * 8},12 V{h - 68} l{-d * 8},12 h{-d * 10} Z" fill="#0C1030" stroke="#3B82F6" '
+        f'stroke-opacity=".55"/>'
+        f'<line class="flow" x1="{x + d * 7}" y1="76" x2="{x + d * 7}" y2="{h - 76}" stroke="#60A5FA" stroke-opacity=".7" '
+        'stroke-width="1.5" stroke-dasharray="18 30"/>'
+        for x, d in ((10, 1), (w - 10, -1))
+    )
+    return (
+        '<defs><radialGradient id="gate" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E0F2FE" stop-opacity=".5"/>'
+        '<stop offset=".35" stop-color="#3B82F6" stop-opacity=".25"/><stop offset=".7" stop-color="#6D28D9" stop-opacity=".14"/>'
         '<stop offset="1" stop-color="#6D28D9" stop-opacity="0"/></radialGradient>'
-        '<linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E0B3A" stop-opacity="0"/>'
-        '<stop offset="1" stop-color="#1E0B3A" stop-opacity=".9"/></linearGradient></defs>'
-        f'<rect width="{w}" height="{h}" rx="14" fill="{NIGHT}"/>'
-        f'<clipPath id="bd"><rect width="{w}" height="{h}" rx="14"/></clipPath><g clip-path="url(#bd)">'
-        f'<ellipse cx="{gx}" cy="{gy}" rx="220" ry="260" fill="url(#gate)"/>{rings}'
-        f'<rect y="{h - 140}" width="{w}" height="140" fill="url(#fog)"/>{motes}</g>'
-        f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="none" stroke="{SYS}" stroke-opacity=".3"/>'
+        '<radialGradient id="haze2" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#4C1D95" stop-opacity=".35"/>'
+        '<stop offset="1" stop-color="#4C1D95" stop-opacity="0"/></radialGradient>'
+        '<linearGradient id="vbar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6D28D9"/>'
+        '<stop offset=".5" stop-color="#C026D3"/><stop offset="1" stop-color="#7C3AED"/></linearGradient>'
+        '<filter id="vglow" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="3.5" result="b"/>'
+        '<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+        f'<rect width="{w}" height="{h}" rx="12" fill="{NIGHT}"/>'
+        f'<clipPath id="bd"><rect width="{w}" height="{h}" rx="12"/></clipPath><g clip-path="url(#bd)">'
+        f'<rect x="30" y="40" width="{w - 60}" height="{h - 80}" fill="url(#haze2)"/>{scratches}'
+        f'<ellipse cx="{gx}" cy="{gy}" rx="220" ry="260" fill="url(#gate)"/>{rings}{motes}</g>'
+        + pillars + _neon_bar(w, 26) + _neon_bar(w, h - 26, flip=True)
     )
 
 
 def _window(x: float, y: float, w: float, h: float, title: str, lang: str, notice: bool = False) -> str:
-    """Holographic system window: translucent blue panel, glowing edge, corner ticks and a centred title
-    between two rules, with a [!] mark on the notice windows."""
-    t = 9
-    ticks = "".join(
-        f'<path d="M{cx},{cy + dy * t} V{cy} H{cx + dx * t}" fill="none" stroke="{SYS_LT}" stroke-width="2"/>'
-        for cx, cy, dx, dy in ((x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1))
-    )
-    title = _fit(title, w - 120, 12)
-    tw = _text_px(title, 12) * (1 if lang in NO_SPACING else 1.18) + (34 if notice else 0)
+    """System window: dark translucent glass with a thin bright edge; the title sits in its own box at the top
+    centre (with a [!] mark on notice windows)."""
+    title = _fit(title, w - 80, 13)
+    tw = _text_px(title, 13) * (1 if lang in NO_SPACING else 1.2) + (54 if notice else 34)
     cx = x + w / 2
-    mark = ""
-    tx = cx
+    bx = cx - tw / 2
+    mark, tx = "", cx
     if notice:
-        mx = cx - tw / 2 + 9
-        mark = (f'<circle cx="{mx:.1f}" cy="{y + 21}" r="8.5" fill="none" stroke="{SYS_LT}" stroke-width="1.6"/>'
-                f'<text x="{mx:.1f}" y="{y + 25.5}" text-anchor="middle" class="s" font-size="12" font-weight="900" fill="{SYS_LT}">!</text>')
-        tx = cx + 13
+        mx = bx + 17
+        mark = (f'<circle cx="{mx:.1f}" cy="{y + 25}" r="8" fill="none" stroke="{SYS_LT}" stroke-width="1.5"/>'
+                f'<text x="{mx:.1f}" y="{y + 29.5}" text-anchor="middle" class="s" font-size="11.5" font-weight="900" fill="{SYS_LT}">!</text>')
+        tx = cx + 10
     return (
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{WIN}" fill-opacity=".78" stroke="{SYS}" '
-        'stroke-opacity=".85" stroke-width="1.4" filter="url(#nglow)"/>'
-        f'<rect x="{x + 4}" y="{y + 4}" width="{w - 8}" height="{h - 8}" rx="2" fill="none" stroke="{SYS}" stroke-opacity=".18"/>'
-        + ticks + mark
-        + f'<line x1="{x + 18}" y1="{y + 21}" x2="{cx - tw / 2 - 10:.1f}" y2="{y + 21}" stroke="{SYS}" stroke-opacity=".5"/>'
-        f'<line x1="{cx + tw / 2 + 10:.1f}" y1="{y + 21}" x2="{x + w - 18}" y2="{y + 21}" stroke="{SYS}" stroke-opacity=".5"/>'
-        f'<text x="{tx:.1f}" y="{y + 25.5}" text-anchor="middle" class="s ink" font-size="12" font-weight="800"'
-        f'{_ls(lang, 2.4)} filter="url(#nglow)">{esc(title)}</text>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#050A1C" fill-opacity=".82" stroke="#DBEAFE" '
+        'stroke-width="1.3" filter="url(#nglow)"/>'
+        f'<rect x="{bx:.1f}" y="{y + 12}" width="{tw:.1f}" height="26" fill="#0A1430" stroke="#DBEAFE" stroke-width="1.2" '
+        'filter="url(#nglow)"/>' + mark
+        + f'<text x="{tx:.1f}" y="{y + 30}" text-anchor="middle" class="s ink" font-size="13" font-weight="800"'
+        f'{_ls(lang, 2.6)}>{esc(title)}</text>'
     )
+
+
+def _frame_box(x: float, y: float, w: float, h: float) -> str:
+    return (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="#0A1430" fill-opacity=".55" '
+            'stroke="#BFDBFE" stroke-opacity=".7" stroke-width="1.1"/>')
+
+
+ICONS = {
+    # 16x16 glyphs drawn from the top-left corner
+    "str": "M1,6h3v4H1zM12,6h3v4h-3zM4,4h2v8H4zM10,4h2v8h-2zM6,7h4v2H6z",
+    "agi": "M1,8l4,-4v3h6V4l4,4l-4,4V9H5v3z",
+    "per": "M1,8c3,-5 11,-5 14,0c-3,5 -11,5 -14,0zM8,5.5a2.5,2.5 0 1,0 .01,0z",
+    "vit": "M8,14l-6,-6a3.4,3.4 0 0,1 6,-4a3.4,3.4 0 0,1 6,4z",
+    "int": "M8,1a5,5 0 0,1 3,9v2H5v-2a5,5 0 0,1 3,-9zM5.5,13h5v2h-5z",
+    "pts": "M8,1l2,5h5l-4,3.5l1.5,5.5l-4.5,-3.2l-4.5,3.2l1.5,-5.5l-4,-3.5h5z",
+    "hp": "M6,1h4v5h5v4h-5v5H6v-5H1V6h5z",
+    "mp": "M8,1c3,5 5,7 5,10a5,5 0 0,1 -10,0c0,-3 2,-5 5,-10z",
+}
+
+
+def _icon(key: str, x: float, y: float, color: str = "#E0F2FE", size: float = 16) -> str:
+    k = size / 16
+    return (f'<path transform="translate({x:.1f},{y:.1f}) scale({k:g})" d="{ICONS[key]}" fill="{color}" '
+            'filter="url(#nglow)"/>')
+
+
+def _fatigue(stats: UserStats) -> int:
+    """Days since the last contribution in the recent activity window."""
+    days = 0
+    for count in reversed(stats.recent_activity):
+        if count:
+            break
+        days += 1
+    return days
 
 
 def _hero(x: float, y: float, size: float) -> str:
@@ -354,11 +429,24 @@ def _gate_rank(stars: int) -> str:
     return next(letter for floor, letter in GATE_RANKS if stars >= floor)
 
 
-def _bar(x: float, y: float, w: float, frac: float, color: str, delay: float = 0) -> str:
-    return (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="7" rx="1.5" fill="#fff" fill-opacity=".08" '
-            f'stroke="{SYS}" stroke-opacity=".35" stroke-width=".8"/>'
-            f'<rect class="grow" style="animation-delay:{delay:.2f}s" x="{x:.1f}" y="{y:.1f}" '
-            f'width="{max(2.0, w * frac):.1f}" height="7" rx="1.5" fill="{color}"/>')
+_tube_id = [0]
+
+
+def _bar(x: float, y: float, w: float, frac: float, color: str, delay: float = 0, h: float = 9) -> str:
+    """Neon tube: a glowing pill outline, a coloured core and a light sweep running along it."""
+    _tube_id[0] += 1
+    cid = f"tb{_tube_id[0]}"
+    fw = max(h, w * frac)
+    return (
+        f'<clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{fw:.1f}" height="{h}" rx="{h / 2}"/></clipPath>'
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="{h / 2}" fill="#fff" fill-opacity=".06" '
+        'stroke="#E0F2FE" stroke-opacity=".85" stroke-width="1.2" filter="url(#nglow)"/>'
+        f'<g clip-path="url(#{cid})"><rect class="grow" style="animation-delay:{delay:.2f}s" x="{x:.1f}" y="{y:.1f}" '
+        f'width="{fw:.1f}" height="{h}" fill="{color}" fill-opacity=".9"/>'
+        f'<rect x="{x:.1f}" y="{y + 1.5:.1f}" width="{fw:.1f}" height="{h / 3:.1f}" fill="#fff" fill-opacity=".35"/>'
+        f'<rect class="shine" style="animation-delay:{delay:.2f}s" x="{x - 70:.1f}" y="{y:.1f}" width="50" height="{h}" '
+        'fill="url(#sweep)"/></g>'
+    )
 
 
 class AnimeTheme(TcgCardTheme):
@@ -371,18 +459,18 @@ class AnimeTheme(TcgCardTheme):
     layouts = ("compact", "full")
     width = 800
     height = 440
-    full_height = 830
+    full_height = 884
 
     # ------------------------------------------------------------------ pieces
 
     def _player(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float) -> str:
         lang = opts.lang
         out = [_window(x, y, w, h, tx["player"], lang)]
-        cx, cy, rx, ry = x + w / 2, y + 150, 92, 108
+        cx, cy, rx, ry = x + w / 2, y + 152, 88, 104
         ax, ay, asz = cx - 108, cy - ry, 216
         out.append(_shadow_defs()
                    + f'<clipPath id="av"><ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/></clipPath>'
-                   + f'<clipPath id="pw"><rect x="{x + 2}" y="{y + 36}" width="{w - 4}" height="{h - 38}"/></clipPath>'
+                   + f'<clipPath id="pw"><rect x="{x + 2}" y="{y + 42}" width="{w - 4}" height="{h - 44}"/></clipPath>'
                    + '<g clip-path="url(#pw)" opacity=".85">' + _shadows(ax, ay, asz, "back") + "</g>"
                    + f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#05020C"/>')
         if opts.show("avatar") and stats.avatar_b64:
@@ -397,7 +485,7 @@ class AnimeTheme(TcgCardTheme):
             f'<ellipse cx="{cx}" cy="{cy}" rx="{rx + 6}" ry="{ry + 6}" fill="none" stroke="{VIOLET}" stroke-opacity=".55" '
             'stroke-dasharray="3 6"/>'
             + '<g clip-path="url(#pw)">' + _shadows(ax, ay, asz, "front") + "</g>"
-            + _rank_badge(stats, lang, x + 40, y + 66)
+            + _rank_badge(stats, lang, x + 38, y + 76)
         )
         handle = f"@{stats.username}"
         out.append(f'<text x="{cx}" y="{y + h - 40}" text-anchor="middle" class="s ink" font-size="15" font-weight="800">'
@@ -411,51 +499,65 @@ class AnimeTheme(TcgCardTheme):
     def _status(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float,
                  skills_line: bool) -> str:
         lang = opts.lang
-        x0, x1 = x + 22, x + w - 22
-        out = [_window(x, y, w, h, tx["status"], lang, notice=True)]
+        x0, x1 = x + 18, x + w - 18
+        out = [_window(x, y, w, h, tx["status"], lang)]
         level = level_info(stats)[0]
-        # level block
-        out.append(f'<text x="{x0 + 46}" y="{y + 60}" text-anchor="middle" class="s dim" font-size="10.5" font-weight="800"'
-                   f'{_ls(lang, 1.5)}>{esc(_fit(tx["level"], 90, 10.5))}</text>'
-                   f'<text x="{x0 + 46}" y="{y + 112}" text-anchor="middle" class="s ink" font-size="54" font-weight="800" '
-                   f'filter="url(#nglow)">{level}</text>')
+        # level block: big number with the label under it, job and title beside it
+        out.append(f'<text x="{x0 + 58}" y="{y + 94}" text-anchor="middle" class="s ink" font-size="50" font-weight="800" '
+                   f'filter="url(#nglow)">{level}</text>'
+                   f'<text x="{x0 + 58}" y="{y + 112}" text-anchor="middle" class="s ink" font-size="11" font-weight="800"'
+                   f'{_ls(lang, 2)}>{esc(_fit(tx["level"], 100, 11))}</text>')
         job = pick(TCG_TEXT, lang)["types"][archetype(stats)]
         title = opts.custom_title or (tx["title_fmt"].format(lang=stats.languages[0].name) if stats.languages else tx["no_title"])
-        lx = x0 + 112
+        lx = x0 + 128
         for i, (label, value) in enumerate(((tx["name"], stats.display_name), (tx["job"], job), (tx["title_l"], title))):
-            ry = y + 64 + i * 24
-            out.append(f'<text x="{lx}" y="{ry}" class="s dim" font-size="11" font-weight="800"{_ls(lang, 1)}>'
-                       f'{esc(_fit(label, 80, 11))}:</text>'
-                       f'<text x="{lx + 88}" y="{ry}" class="s ink" font-size="13.5" font-weight="700">'
-                       f'{esc(_fit(value, x1 - lx - 92, 13.5))}</text>')
-        out.append(f'<line x1="{x0}" y1="{y + 132}" x2="{x1}" y2="{y + 132}" stroke="{SYS}" stroke-opacity=".35"/>')
-        # HP / MP
-        half = (x1 - x0 - 24) / 2
-        for i, (label, key, value, ref, color) in enumerate((("HP", "commits", stats.total_commits, 5000, "#F87171"),
-                                                              ("MP", "activity", stats.contributions_last_year, 1500, SYS))):
-            bx = x0 + i * (half + 24)
-            if not opts.show(key):
+            ry = y + 66 + i * 21
+            out.append(f'<text x="{lx}" y="{ry}" class="s dim" font-size="9.5" font-weight="800"{_ls(lang, 1)}>'
+                       f'{esc(_fit(label, 70, 9.5))}</text>'
+                       f'<text x="{lx + 70}" y="{ry}" class="s ink" font-size="13" font-weight="700" filter="url(#nglow)">'
+                       f'{esc(_fit(value, x1 - lx - 74, 13))}</text>')
+        # HP / MP tubes and fatigue, in their own box
+        by = y + 126
+        out.append(_frame_box(x0, by, x1 - x0, 44))
+        seg = (x1 - x0 - 120) / 2
+        for i, (key, label, value, ref, color, opt) in enumerate((("hp", "HP", stats.total_commits, 5000, "#F87171", "commits"),
+                                                                  ("mp", "MP", stats.contributions_last_year, 1500, SYS, "activity"))):
+            sx = x0 + 10 + i * (seg + 6)
+            if not opts.show(opt):
                 continue
-            out.append(f'<text x="{bx}" y="{y + 160}" class="s" font-size="13" font-weight="900" fill="{color}">{label}</text>'
-                       f'<text x="{bx + half}" y="{y + 160}" text-anchor="end" class="s ink" font-size="13" font-weight="700">'
-                       f'{fmt_int(value)}</text>'
-                       + _bar(bx, y + 168, half, log_score(value, ref), color, 0.2 * i))
-        out.append(f'<line x1="{x0}" y1="{y + 192}" x2="{x1}" y2="{y + 192}" stroke="{SYS}" stroke-opacity=".35"/>')
-        # attributes, two columns
+            out.append(_icon(key, sx, by + 9, size=13)
+                       + f'<text x="{sx + 6.5:.1f}" y="{by + 36}" text-anchor="middle" class="s ink" font-size="8.5" font-weight="800">{label}</text>'
+                       + _bar(sx + 20, by + 13, seg - 30, log_score(value, ref), color, 0.2 * i)
+                       + f'<text x="{sx + seg - 10:.1f}" y="{by + 36}" text-anchor="end" class="s dim" font-size="9">'
+                       f'{fmt_int(value)}/{fmt_int(ref)}</text>')
+        if opts.show("activity"):
+            fat = _fatigue(stats)
+            out.append(f'<circle cx="{x1 - 102:.1f}" cy="{by + 22}" r="6" fill="none" stroke="#E0F2FE" stroke-width="1.6" '
+                       'stroke-dasharray="2 2"/>'
+                       f'<text x="{x1 - 90:.1f}" y="{by + 26}" class="s ink" font-size="9" font-weight="800"{_ls(lang, .8)}>'
+                       f'{esc(_fit(tx["fatigue"], 62, 9))}:</text>'
+                       f'<text x="{x1 - 10:.1f}" y="{by + 27}" text-anchor="end" class="s ink" font-size="15" font-weight="800">{fat}</text>')
+        # attributes box
         items = [(k, get(stats)) for k, get, opt in STATS if opts.show(opt)]
-        colw = (x1 - x0) / 2
+        top = by + 54
+        bottom = y + h - (44 if skills_line else 16)
+        out.append(_frame_box(x0, top, x1 - x0, bottom - top))
+        rows = max(1, (len(items) + 1) // 2)
+        step = (bottom - top - 16) / 3
+        colw = (x1 - x0 - 20) / 2
         for i, (key, value) in enumerate(items):
             col, row = i % 2, i // 2
-            sx, sy = x0 + col * colw, y + 218 + row * 34
-            label = _fit(tx["stats"][key], colw - 70, 12.5)
+            sx, sy = x0 + 14 + col * colw, top + 14 + row * step + step / 2
+            label = _fit(tx["stats"][key], colw - 90, 12)
+            vx = sx + 24 + _text_px(label, 12) * (1 if lang in NO_SPACING else 1.1) + 10
             out.append(f'<g class="pop" style="animation-delay:{0.05 * i:.2f}s">'
-                       f'<text x="{sx}" y="{sy}" class="s ink" font-size="12.5" font-weight="800"{_ls(lang, 1)}>{esc(label)}:</text>'
-                       f'<text x="{sx + colw - 18}" y="{sy}" text-anchor="end" class="s" font-size="15" font-weight="800" '
-                       f'fill="{SYS_LT}">{esc(fmt_compact(value))}</text>'
-                       f'<text x="{sx}" y="{sy + 13}" class="s dim" font-size="9.5">{esc(_fit(tx["hints"][key], colw - 30, 9.5))}</text></g>')
+                       + _icon(key, sx, sy - 12, size=15)
+                       + f'<text x="{sx + 24}" y="{sy}" class="s ink" font-size="12" font-weight="800"{_ls(lang, 1)}>{esc(label)}:</text>'
+                       f'<text x="{vx:.1f}" y="{sy + 1}" class="s ink" font-size="17" font-weight="800" filter="url(#nglow)">'
+                       f'{esc(fmt_compact(value))}</text>'
+                       f'<text x="{sx + 24}" y="{sy + 13}" class="s dim" font-size="9">{esc(_fit(tx["hints"][key], colw - 40, 9))}</text></g>')
         if skills_line:
-            sy = y + h - 30
-            out.append(f'<line x1="{x0}" y1="{sy - 22}" x2="{x1}" y2="{sy - 22}" stroke="{SYS}" stroke-opacity=".35"/>')
+            sy = y + h - 18
             if opts.show("languages") and stats.languages:
                 label = _fit(tx["skills"], 120, 11)
                 out.append(f'<text x="{x0}" y="{sy}" class="s sys" font-size="11" font-weight="800"{_ls(lang, 1.2)}>{esc(label)}</text>')
@@ -465,8 +567,8 @@ class AnimeTheme(TcgCardTheme):
                     cw = _text_px(chip, 11.5) + 18
                     if cx + cw > x1:
                         break
-                    out.append(f'<rect x="{cx:.1f}" y="{sy - 14}" width="{cw:.1f}" height="20" rx="2" fill="{SYS}" fill-opacity=".1" '
-                               f'stroke="{SYS}" stroke-opacity=".6"/>'
+                    out.append(f'<rect x="{cx:.1f}" y="{sy - 14}" width="{cw:.1f}" height="20" fill="#0A1430" '
+                               'stroke="#BFDBFE" stroke-opacity=".7"/>'
                                f'<text x="{cx + 9:.1f}" y="{sy + 1}" class="s ink" font-size="11.5" font-weight="700">{esc(chip)}</text>')
                     cx += cw + 8
         return "".join(out)
@@ -481,7 +583,7 @@ class AnimeTheme(TcgCardTheme):
                        f'font-style="italic">{esc(msg)}</text>')
             return "".join(out)
         for i, lng in enumerate(stats.languages[:5]):
-            ry = y + 58 + i * 31
+            ry = y + 62 + i * 30
             kind = tx["active"] if lng.percentage >= 25 else tx["passive"]
             kw = _text_px(kind, 9) + 14
             out.append(f'<rect x="{x0}" y="{ry - 12}" width="{kw:.1f}" height="16" rx="2" fill="none" stroke="{VIOLET if lng.percentage >= 25 else SYS}" '
@@ -492,19 +594,19 @@ class AnimeTheme(TcgCardTheme):
                        f'{esc(_fit(lng.name, x1 - x0 - kw - 80, 13.5))}</text>'
                        f'<text x="{x1}" y="{ry + 1}" text-anchor="end" class="s" font-size="13" font-weight="800" fill="{SYS_LT}">'
                        f'Lv.{max(1, round(lng.percentage))}</text>'
-                       + _bar(x0, ry + 7, x1 - x0, lng.percentage / 100, esc(lng.color), 0.1 * i).replace('height="7"', 'height="4"'))
+                       + _bar(x0, ry + 7, x1 - x0, lng.percentage / 100, esc(lng.color), 0.1 * i, h=6))
         return "".join(out)
 
     def _quest(self, stats: UserStats, opts: RenderOptions, tx: dict, x: float, y: float, w: float, h: float) -> str:
         lang = opts.lang
         out = [_window(x, y, w, h, tx["quest"], lang, notice=True)]
         x0, x1 = x + 20, x + w - 20
-        out.append(f'<text x="{x + w / 2}" y="{y + 52}" text-anchor="middle" class="s" font-size="12" font-style="italic" '
+        out.append(f'<text x="{x + w / 2}" y="{y + 58}" text-anchor="middle" class="s" font-size="12" font-style="italic" '
                    f'fill="{SYS_LT}">{esc(_fit(tx["quest_sub"], w - 40, 12))}</text>')
         shown = [(label, get(stats), target) for label, (get, target, opt) in zip(tx["goals"], GOALS) if opts.show(opt)]
         done_all = bool(shown)
         for i, (label, value, target) in enumerate(shown):
-            ry = y + 82 + i * 26
+            ry = y + 86 + i * 25
             done = value >= target
             done_all &= done
             mark = (f'<rect x="{x0}" y="{ry - 11}" width="13" height="13" rx="2" fill="{SYS if done else "none"}" '
@@ -538,7 +640,7 @@ class AnimeTheme(TcgCardTheme):
         cw = (w - 40 - gap) / 2
         for i, repo in enumerate(repos):
             col, row = i // 5, i % 5
-            gx, gy = x + 20 + col * (cw + gap), y + 40 + row * 30
+            gx, gy = x + 20 + col * (cw + gap), y + 50 + row * 29
             letter = _gate_rank(repo.stars)
             light, glow = RANK_COLORS[letter]
             out.append(
@@ -565,20 +667,21 @@ class AnimeTheme(TcgCardTheme):
 
     def _render_compact(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         w, h = self.width, self.height
-        body = (_defs() + _backdrop(w, h) + self._player(stats, opts, tx, 24, 24, 236, h - 48)
-                + self._status(stats, opts, tx, 276, 24, w - 300, h - 48, skills_line=True))
+        body = (_defs() + _backdrop(w, h) + self._player(stats, opts, tx, 38, 52, 222, h - 104)
+                + self._status(stats, opts, tx, 272, 52, w - 310, h - 104, skills_line=True))
         return self._doc(stats, tx, w, h, body)
 
     def _render_full(self, stats: UserStats, opts: RenderOptions, tx: dict) -> str:
         w, h = self.width, self.full_height
-        body = (_defs() + _backdrop(w, h) + self._player(stats, opts, tx, 24, 24, 236, 352)
-                + self._status(stats, opts, tx, 276, 24, w - 300, 352, skills_line=False)
-                + self._skills(stats, opts, tx, 24, 392, 368, 206)
-                + self._quest(stats, opts, tx, 408, 392, w - 432, 206)
-                + self._gates(stats, opts, tx, 24, 614, w - 48, 192))
+        body = (_defs() + _backdrop(w, h) + self._player(stats, opts, tx, 38, 52, 222, 336)
+                + self._status(stats, opts, tx, 272, 52, w - 310, 336, skills_line=False)
+                + self._skills(stats, opts, tx, 38, 402, 356, 210)
+                + self._quest(stats, opts, tx, 406, 402, w - 444, 210)
+                + self._gates(stats, opts, tx, 38, 626, w - 76, 206))
         return self._doc(stats, tx, w, h, body)
 
     def render(self, stats: UserStats, opts: RenderOptions) -> str:
+        _tube_id[0] = 0  # clip ids restart per document, so the same input always gives the same SVG
         tx = pick(TEXT, opts.lang)
         if opts.layout == "full":
             return self._render_full(stats, opts, tx)
