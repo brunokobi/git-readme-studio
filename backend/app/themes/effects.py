@@ -109,3 +109,24 @@ def auto_light(svg: str, overrides: dict[str, str] | None = None) -> str:
         return overrides.get(full) or light_color(raw)
 
     return _HEX.sub(swap, svg)
+
+
+# --------------------------------------------------------------------------- signature
+
+SIGNATURE = "readme.brunokobi.tech"
+_SIZE = re.compile(r'<svg[^>]*?\bwidth="(?P<w>[\d.]+)"[^>]*?\bheight="(?P<h>[\d.]+)"')
+
+
+def sign(svg: str, color: str = "#8B949E", place: tuple[str, float] = ("center", 5.0), opacity: float = 0.7) -> str:
+    """Write the studio's address in small type on the image: ("center" | "left" | "right", distance of the
+    baseline from the bottom edge). Images are shown as <img> on GitHub, so this is a signature, not a link."""
+    m = _SIZE.search(svg)
+    if not m or "</svg>" not in svg:
+        return svg
+    w, h = float(m["w"]), float(m["h"])
+    where, lift = place
+    x, anchor = {"center": (w / 2, "middle"), "left": (16, "start"), "right": (w - 16, "end")}[where]
+    text = (f'<text x="{x:g}" y="{h - lift:g}" text-anchor="{anchor}" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif" '
+            f'font-size="8.5" letter-spacing=".4" fill="{color}" fill-opacity="{opacity}" aria-hidden="true">{SIGNATURE}</text>')
+    i = svg.rindex("</svg>")
+    return svg[:i] + text + svg[i:]

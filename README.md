@@ -197,11 +197,13 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 
 1. Abra o estúdio: **<https://readme.brunokobi.tech>**.
 2. Digite o seu usuário do GitHub e clique em **Carregar perfil**.
-3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e marque **Incluir minijogo** (já vem marcado) e, se quiser, **Incluir notícias de IA** e os seus contatos.
+3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e mantenha **Incluir minijogo** e **Incluir notícias de IA** (os dois já vêm marcados) e, se quiser, adicione os seus contatos.
 4. Na aba **Markdown**, clique em **Copiar**.
 5. No GitHub, abra `seu-usuario/seu-usuario` → `README.md` → ícone de lápis (**Edit**), cole a linha onde quiser o card e clique em **Commit changes**.
 
 Pronto: o card aparece no seu perfil e se atualiza sozinho (os dados ficam em cache por algumas horas).
+
+O código copiado termina com um selo **feito com Git README Studio BK**, que leva quem visita o seu perfil até o estúdio, e cada card traz o endereço `readme.brunokobi.tech` em letra pequena no rodapé. Se não quiser o selo, é só apagar a última linha.
 
 <img src="docs/studio.png" alt="Estúdio do Git README Studio BK" width="820" />
 
@@ -442,7 +444,11 @@ Para criar um tema novo: crie `backend/app/themes/<id>.py` com uma classe que he
 
 Se o Git README Studio BK deixou o seu perfil mais bonito, considere apoiar:
 
-[![Sponsor no GitHub](https://img.shields.io/badge/Sponsor%20no%20GitHub-%E2%9D%A4-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brunokobi)
+**Pix (celular): `(27) 99945-2979`**, de qualquer valor.
+
+[![Sponsor no GitHub](https://img.shields.io/badge/Sponsor%20no%20GitHub-%E2%9D%A4-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brunokobi) [![SPONSORS.md](https://img.shields.io/badge/n%C3%ADveis%20de%20apoio-SPONSORS.md-24292e?style=for-the-badge&logo=markdown&logoColor=white)](SPONSORS.md)
+
+Doação é apoio voluntário: o estúdio continua gratuito para todos.
 
 Também ajuda deixar uma ⭐ no repositório.
 
@@ -450,6 +456,7 @@ Também ajuda deixar uma ⭐ no repositório.
 
 <p align="center">
   <a href="https://github.com/sponsors/brunokobi">♥ GitHub Sponsors</a> ·
+  <a href="SPONSORS.md">Níveis de apoio</a> ·
   <a href="https://github.com/brunokobi/git-readme-studio">Repositório</a> ·
   <a href="https://readme.brunokobi.tech">Estúdio</a>
   <br />

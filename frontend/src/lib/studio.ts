@@ -193,6 +193,18 @@ export function contactBadges(opts: CardOptions, theme: ThemeInfo | undefined, b
   });
 }
 
+export const STUDIO_URL = "https://readme.brunokobi.tech";
+
+/** Small "made with" badge that links back to the studio, appended to every snippet. */
+export function madeWithBadge(s: SnippetText = PT.snippet): { src: string; href: string; alt: string } {
+  const part = (text: string) => encodeURIComponent(text.replace(/-/g, "--").replace(/_/g, "__"));
+  return {
+    src: `https://img.shields.io/badge/${part(s.madeWith)}-${part("Git README Studio BK")}-42c920?style=flat-square`,
+    href: STUDIO_URL,
+    alt: `${s.madeWith} Git README Studio BK`,
+  };
+}
+
 export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText = PT.snippet, labels: ContactText = PT.contactText): string {
   const card = `[![${s.statsAlt(opts.user)}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
   const parts = [card];
@@ -200,6 +212,8 @@ export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined,
   if (opts.news) parts.push(`[![${s.newsAlt}](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
   const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
   if (badges.length) parts.push(badges.map((b) => `[![${b.label}](${b.src})](${b.href})`).join(" "));
+  const made = madeWithBadge(s);
+  parts.push(`[![${made.alt}](${made.src})](${made.href})`);
   return parts.join("\n\n");
 }
 
@@ -226,6 +240,9 @@ export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: 
           "</p>",
         ]
       : []),
+    '<p align="center">',
+    `  <a href="${STUDIO_URL}"><img src="${madeWithBadge(s).src}" alt="${madeWithBadge(s).alt}" /></a>`,
+    "</p>",
   ].join("\n");
 }
 
@@ -245,6 +262,8 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined, 
   const readme = opts.snake ? "![GitHub stats](./stats.svg)  +  ![Mini-game](./snake.svg)" : "![GitHub stats](./stats.svg)";
   const badgeLines = contactBadges(opts, theme, PUBLIC_BASE, labels).map((b) => `# [![${b.label}](${b.src})](${b.href})`);
   if (opts.news) badgeLines.unshift(`# [![${s.newsAlt}](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
+  const made = madeWithBadge(s);
+  badgeLines.push(`# [![${made.alt}](${made.src})](${made.href})`);
   const badgeNote = badgeLines.length ? `\n# ${s.liveImages}\n${badgeLines.join("\n")}` : "";
   const addFiles = opts.snake ? "stats.svg snake.svg" : "stats.svg";
   return `# .github/workflows/update-readme-stats.yml no repositório ${opts.user}/${opts.user}

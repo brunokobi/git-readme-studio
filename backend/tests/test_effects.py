@@ -38,3 +38,23 @@ def test_every_theme_offers_light_and_dark():
         assert theme.info()["modes"] == ["dark", "light"]
         svg = theme.render(sample_stats(), build_options("light"))
         assert finish(svg, theme.id, "light").startswith("<svg")
+
+
+def test_sign_adds_studio_address_before_closing_tag():
+    from app.themes.effects import SIGNATURE, sign
+
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect/></svg>'
+    out = sign(svg)
+    assert SIGNATURE in out
+    assert out.endswith("</svg>")
+    assert 'x="200' in out and 'text-anchor="middle"' in out
+
+
+def test_finish_signs_only_when_asked():
+    from app.themes import finish
+    from app.themes.effects import SIGNATURE
+
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200"><rect/></svg>'
+    assert SIGNATURE not in finish(svg, "minimal", "light")
+    assert SIGNATURE in finish(svg, "minimal", "light", signed="card")
+    assert SIGNATURE in finish(svg, "rpg", "dark", signed="news")

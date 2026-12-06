@@ -1,7 +1,7 @@
 from .arcade import ArcadeTheme
 from ..i18n import normalize_lang
 from .base import HIDEABLE, RenderOptions, Theme
-from .effects import auto_light
+from .effects import auto_light, sign
 from .fluent import FluentTheme
 from .football_manager import FootballManagerTheme
 from .kawaii_pink import KawaiiPinkTheme
@@ -50,9 +50,31 @@ def build_options(
 __all__ = ["ALIASES", "HIDEABLE", "THEMES", "RenderOptions", "Theme", "build_options", "get_theme"]
 
 
-def finish(svg: str, theme_id: str, mode: str) -> str:
-    """Last step of every image: themes drawn only for dark get their automatic light version."""
+# Where each theme's cards carry the studio's address: (colour, (position, baseline lift from the bottom edge)).
+# Mini-games and news use the same colour at the bottom centre, unless SIGNATURE_PLACES_WIDE says otherwise.
+SIGNATURE_PLACES: dict[str, tuple[str, tuple[str, float]]] = {
+    "matrix_8bit": ("#00C832", ("center", 19.0)),
+    "neon_sunset": ("#E9D5FF", ("center", 5.0)),
+    "rpg": ("#C9D3F5", ("center", 20.0)),
+    "arcade": ("#FFF1C1", ("center", 14.0)),
+    "scifi_hud": ("#A9BAB3", ("center", 5.0)),
+    "tcg_card": ("#2A1546", ("center", 4.5)),
+    "anime": ("#7FA6C9", ("center", 5.0)),
+    "football_manager": ("#86EFAC", ("right", 5.0)),
+    "kawaii_pink": ("#C2185B", ("center", 17.0)),
+}
+SIGNATURE_PLACES_WIDE: dict[str, tuple[str, float]] = {"rpg": ("center", 10.0)}
+
+
+def finish(svg: str, theme_id: str, mode: str, signed: str = "") -> str:
+    """Last step of every image: the studio's address when `signed` is "card", "game" or "news", then the
+    automatic light version for themes drawn only for dark."""
     theme = THEMES.get(theme_id)
+    if signed:
+        color, place = SIGNATURE_PLACES.get(theme_id, ("#8B949E", ("center", 5.0)))
+        if signed != "card":
+            place = SIGNATURE_PLACES_WIDE.get(theme_id, ("center", 5.0))
+        svg = sign(svg, color, place)
     if mode == "light" and theme is not None and "light" not in theme.modes:
         return auto_light(svg, getattr(theme, "light_overrides", None))
     return svg

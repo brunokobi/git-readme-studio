@@ -130,7 +130,7 @@ async def card(
     stats = await _lookup(request, user, chosen, opts)
     if isinstance(stats, Response):
         return stats
-    return _svg(finish(chosen.render(stats, opts), chosen.id, opts.mode), max_age=settings.card_max_age)
+    return _svg(finish(chosen.render(stats, opts), chosen.id, opts.mode, signed="card"), max_age=settings.card_max_age)
 
 
 @app.api_route("/api/game", methods=["GET", "HEAD"])
@@ -149,7 +149,7 @@ async def snake(
     stats = await _lookup(request, user, chosen, opts)
     if isinstance(stats, Response):
         return stats
-    return _svg(finish(render_game(stats, chosen.id, opts), chosen.id, opts.mode), max_age=settings.card_max_age)
+    return _svg(finish(render_game(stats, chosen.id, opts), chosen.id, opts.mode, signed="game"), max_age=settings.card_max_age)
 
 
 @app.api_route("/api/demo/game", methods=["GET", "HEAD"])
@@ -162,7 +162,7 @@ async def demo_snake(
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, None, custom_title, None, lang)
-    return _svg(finish(render_game(sample_stats(), chosen.id, opts), chosen.id, opts.mode), max_age=3600)
+    return _svg(finish(render_game(sample_stats(), chosen.id, opts), chosen.id, opts.mode, signed="game"), max_age=3600)
 
 
 @app.api_route("/api/demo", methods=["GET", "HEAD"])
@@ -177,7 +177,7 @@ async def demo(
     """Card with a fixed sample profile: used by the studio gallery, never calls GitHub."""
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, hide, custom_title, layout, lang)
-    return _svg(finish(chosen.render(sample_stats(), opts), chosen.id, opts.mode), max_age=3600)
+    return _svg(finish(chosen.render(sample_stats(), opts), chosen.id, opts.mode, signed="card"), max_age=3600)
 
 
 @app.api_route("/api/badge", methods=["GET", "HEAD"])
@@ -210,7 +210,7 @@ async def news(
         feed = await get_news()
     except NewsUnavailable:
         return _svg(finish(render_news_error(chosen.id, opts), chosen.id, opts.mode), max_age=settings.error_max_age)
-    return _svg(finish(render_news(feed, chosen.id, opts, limit), chosen.id, opts.mode), max_age=settings.news_cache_seconds)
+    return _svg(finish(render_news(feed, chosen.id, opts, limit), chosen.id, opts.mode, signed="news"), max_age=settings.news_cache_seconds)
 
 
 @app.api_route("/api/demo/news", methods=["GET", "HEAD"])
@@ -223,7 +223,7 @@ async def demo_news(
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, None, custom_title, None, lang)
-    return _svg(finish(render_news(sample_news(), chosen.id, opts, limit), chosen.id, opts.mode), max_age=3600)
+    return _svg(finish(render_news(sample_news(), chosen.id, opts, limit), chosen.id, opts.mode, signed="news"), max_age=3600)
 
 
 @app.api_route("/api/visitor.svg", methods=["GET", "HEAD"])

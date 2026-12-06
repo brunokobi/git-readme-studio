@@ -68,6 +68,8 @@ export interface Messages {
     noSecret: string;
     useInReadme: string;
     liveImages: string;
+    /** text of the "made with" badge appended to the snippets (left part of the badge) */
+    madeWith: string;
   };
 }
 
@@ -158,6 +160,7 @@ const pt: Messages = {
     noSecret: "Não precisa de nenhum segredo: usa o token automático do GitHub.",
     useInReadme: "No README.md use:",
     liveImages: "Imagens ao vivo (cole também no README.md):",
+    madeWith: "feito com",
   },
 };
 
@@ -248,6 +251,7 @@ const en: Messages = {
     noSecret: "No secret needed: it uses GitHub's automatic token.",
     useInReadme: "In README.md use:",
     liveImages: "Live images (paste them into README.md too):",
+    madeWith: "made with",
   },
 };
 
@@ -338,6 +342,7 @@ const hi: Messages = {
     noSecret: "किसी सीक्रेट की ज़रूरत नहीं: यह GitHub का ऑटोमैटिक टोकन इस्तेमाल करता है।",
     useInReadme: "README.md में लिखें:",
     liveImages: "लाइव इमेज (इन्हें भी README.md में पेस्ट करें):",
+    madeWith: "इससे बनाया गया",
   },
 };
 
@@ -428,6 +433,7 @@ const zh: Messages = {
     noSecret: "无需任何密钥：使用 GitHub 的自动令牌。",
     useInReadme: "在 README.md 中使用：",
     liveImages: "实时图片（也粘贴到 README.md 中）：",
+    madeWith: "制作工具",
   },
 };
 
@@ -518,6 +524,7 @@ const ja: Messages = {
     noSecret: "シークレットは不要: GitHub の自動トークンを使います。",
     useInReadme: "README.md ではこう書きます:",
     liveImages: "ライブ画像（これも README.md に貼り付け）:",
+    madeWith: "作成ツール",
   },
 };
 
@@ -608,6 +615,7 @@ const de: Messages = {
     noSecret: "Kein Secret nötig: Es nutzt das automatische Token von GitHub.",
     useInReadme: "In der README.md verwenden:",
     liveImages: "Live-Bilder (ebenfalls in die README.md einfügen):",
+    madeWith: "erstellt mit",
   },
 };
 
