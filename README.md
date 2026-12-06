@@ -88,7 +88,7 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 
 ### Opção A: pelo estúdio (mais fácil)
 
-1. Abra o estúdio: **<https://readme.brunokobi.tech>** _(instância pública, em implantação)_.
+1. Abra o estúdio: **<https://readme.brunokobi.tech>**.
 2. Digite o seu usuário do GitHub e clique em **Carregar perfil**.
 3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`) e oculte métricas.
 4. Na aba **Markdown**, clique em **Copiar**.

@@ -67,7 +67,8 @@ async def visitor_label(request: Request) -> str:
             resp = await client.get(settings.geo_api_url.format(ip=ip), headers={"User-Agent": "git-readme-studio"})
             if resp.status_code == 200:
                 data = resp.json()
-                if data.get("success", True) is not False:
+                # ipapi.co signals failures with "error": true; ipwho.is with "success": false
+                if not data.get("error") and data.get("success", True) is not False:
                     label = _label(data)
     except (httpx.HTTPError, ValueError) as exc:
         log.info("geo lookup failed: %s", exc)

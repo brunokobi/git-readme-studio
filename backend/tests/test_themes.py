@@ -130,3 +130,11 @@ def test_client_ip_headers(monkeypatch):
     monkeypatch.setattr(geo_service.settings, "behind_cloudflare", True)
     assert geo_service.client_ip(make({"CF-Connecting-IP": "3.3.3.3", "X-Real-Ip": "4.4.4.4"})) == "3.3.3.3"
     assert geo_service.client_ip(make({})) == "10.0.0.1"
+
+
+def test_geo_label_formats():
+    from app.geo_service import _label
+
+    assert _label({"city": "Vitória", "region_code": "ES", "country_code": "BR"}) == "VITÓRIA, ES - BR"
+    assert _label({"country_code": "BR"}) == "BR"
+    assert _label({"error": True, "reason": "RateLimited"}) is None

@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     error_max_age: int = 300
 
     # Geolocation for /api/visitor.svg. "{ip}" is replaced by the visitor IP.
-    geo_api_url: str = "https://ipwho.is/{ip}"
+    geo_api_url: str = "https://ipapi.co/{ip}/json/"
     geo_timeout: float = 3.0
     geo_cache_seconds: int = 600
 
