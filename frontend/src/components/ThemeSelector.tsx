@@ -1,5 +1,6 @@
 import type { Mode, ThemeGroup, ThemeInfo } from "../types";
 import { demoUrl, supportsLight } from "../lib/studio";
+import { useI18n } from "../i18n";
 
 interface Props {
   themes: ThemeInfo[];
@@ -8,20 +9,18 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
-const GROUPS: { id: ThemeGroup; label: string }[] = [
-  { id: "games", label: "Games & cultura geek" },
-  { id: "corporate", label: "Corporativo" },
-];
+const GROUPS: ThemeGroup[] = ["games", "corporate"];
 
 export default function ThemeSelector({ themes, selected, mode, onSelect }: Props) {
+  const { t } = useI18n();
   return (
     <div className="space-y-5">
       {GROUPS.map((group) => {
-        const items = themes.filter((t) => t.group === group.id);
+        const items = themes.filter((theme) => theme.group === group);
         if (!items.length) return null;
         return (
-          <section key={group.id}>
-            <h3 className="mb-2 hud-label text-xs font-semibold tracking-widest text-emerald-500">{group.label}</h3>
+          <section key={group}>
+            <h3 className="mb-2 hud-label text-xs font-semibold tracking-widest text-emerald-500">{t.groups[group]}</h3>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {items.map((theme) => {
                 const active = theme.id === selected;
@@ -40,7 +39,7 @@ export default function ThemeSelector({ themes, selected, mode, onSelect }: Prop
                     <div className="aspect-[800/440] overflow-hidden bg-slate-900">
                       <img
                         src={demoUrl({ theme: theme.id, mode: thumbMode, hide: [], customTitle: "", layout: "compact", snake: false, news: false, newsLimit: 5, contacts: {} }, theme)}
-                        alt={`Miniatura do tema ${theme.name}`}
+                        alt={t.thumbAlt(theme.name)}
                         loading="lazy"
                         className="h-full w-full object-cover object-top transition group-hover:scale-[1.03]"
                       />

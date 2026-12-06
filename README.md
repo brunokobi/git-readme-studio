@@ -35,6 +35,7 @@ O **Git README Studio BK** transforma o seu perfil do GitHub em cards animados p
 - **Minijogo de contribuições** por tema: cobrinha, corrida noturna, caça ao tesouro, defesa espacial, jogo da memória, drible, campo minado e quebra-blocos, montados sobre o seu calendário.
 - **Contatos e redes** como badges clicáveis no estilo do tema (LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail, Telegram).
 - **Notícias de IA ao vivo**: as manchetes mais importantes do momento, vindas de [brunokobi.tech/news](https://brunokobi.tech/news), no estilo do tema.
+- **Estúdio em 6 idiomas**: português (padrão), inglês, hindi, mandarim, japonês e alemão, no seletor 🌐 do cabeçalho (ou `?lang=en|hi|zh|ja|de` no link). Os códigos copiados saem no idioma escolhido.
 - **Público e sem cadastro**: ninguém precisa de token nem de login. Quem preferir não depender do servidor usa a GitHub Action, que gera os SVGs dentro do próprio repositório.
 
 Feito com FastAPI (Python) no servidor e React + Vite + Tailwind no estúdio, num único container Docker. O estúdio usa a mesma identidade visual do [portfólio brunokobi.tech](https://brunokobi.tech): fundo preto, verde `#42c920` com brilho, Poppins e o 🛸. Os SVGs não têm script nem fonte externa, então passam pelo proxy de imagens do GitHub.
@@ -372,6 +373,7 @@ examples/              # workflow pronto para copiar
 docs/                  # prints dos temas e do estúdio
 frontend/src/
 ├── App.tsx            # estúdio: usuário, temas, opções, preview, exportação
+├── i18n.tsx           # textos do estúdio em pt-BR, en, hi, zh, ja, de + seletor de idioma
 ├── components/        # ThemeSelector, LivePreview, CodeExporter, VisitorRadar
 └── lib/studio.ts      # URLs e geração dos códigos (Markdown, HTML, YAML)
 backend/app/

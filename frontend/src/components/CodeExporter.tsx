@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "../i18n";
 import type { ExportFormat } from "../types";
 
 interface Props {
@@ -6,14 +7,10 @@ interface Props {
   disabled: boolean;
 }
 
-const TABS: { id: ExportFormat; label: string; hint: string }[] = [
-  { id: "markdown", label: "Markdown", hint: "Cole no README.md do repositório do seu perfil (usuario/usuario). Atualiza sozinho." },
-  { id: "html", label: "HTML", hint: "Mesmo card, centralizado. Também vai no README.md." },
-  {
-    id: "actions",
-    label: "GitHub Actions",
-    hint: "Sem depender deste servidor: o GitHub gera o SVG uma vez por dia no seu repositório. Não precisa de token.",
-  },
+const TABS: { id: ExportFormat; label: string }[] = [
+  { id: "markdown", label: "Markdown" },
+  { id: "html", label: "HTML" },
+  { id: "actions", label: "GitHub Actions" },
 ];
 
 async function copyText(text: string): Promise<boolean> {
@@ -37,7 +34,7 @@ async function copyText(text: string): Promise<boolean> {
 export default function CodeExporter({ snippets, disabled }: Props) {
   const [tab, setTab] = useState<ExportFormat>("markdown");
   const [copied, setCopied] = useState<ExportFormat | null>(null);
-  const current = TABS.find((t) => t.id === tab)!;
+  const { t: m } = useI18n();
 
   const onCopy = async () => {
     if (disabled) return;
@@ -70,10 +67,10 @@ export default function CodeExporter({ snippets, disabled }: Props) {
           disabled={disabled}
           className="ml-auto rounded-lg bg-emerald-500 px-4 py-1.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400"
         >
-          {copied === tab ? "Copiado!" : "Copiar"}
+          {copied === tab ? m.exporter.copied : m.exporter.copy}
         </button>
       </div>
-      <p className="px-4 pt-3 text-xs text-slate-400">{disabled ? "Carregue um usuário do GitHub para gerar o código." : current.hint}</p>
+      <p className="px-4 pt-3 text-xs text-slate-400">{disabled ? m.exporter.needUser : m.exporter.hints[tab]}</p>
       <pre className="max-h-80 overflow-auto p-4 font-mono text-[12.5px] leading-relaxed text-slate-200 whitespace-pre-wrap break-all">
         {disabled ? "…" : snippets[tab]}
       </pre>

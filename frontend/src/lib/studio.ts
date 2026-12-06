@@ -1,4 +1,9 @@
+import { MESSAGES, type Lang, type Messages } from "../i18n";
 import type { CardOptions, ContactKind, Contacts, ThemeInfo, ThemesResponse } from "../types";
+
+type SnippetText = Messages["snippet"];
+type ContactText = Messages["contactText"];
+const PT = MESSAGES.pt;
 
 /** Base URL that goes into the copied snippets. Same origin by default (the backend serves the studio). */
 export const PUBLIC_BASE = (import.meta.env.VITE_PUBLIC_API_URL as string | undefined)?.replace(/\/$/, "") || window.location.origin;
@@ -166,40 +171,42 @@ export function badgeUrl(kind: ContactKind, shown: string, opts: Pick<CardOption
   return `${base}/api/badge?${params}`;
 }
 
-export function contactBadges(opts: CardOptions, theme: ThemeInfo | undefined, base = PUBLIC_BASE) {
-  return CONTACTS.flatMap(({ kind, label }) => {
+export function contactBadges(opts: CardOptions, theme: ThemeInfo | undefined, base = PUBLIC_BASE, labels: ContactText = PT.contactText) {
+  return CONTACTS.flatMap(({ kind }) => {
+    const label = labels[kind].label;
     const link = contactLink(kind, opts.contacts[kind] ?? "");
     return link ? [{ kind, label, href: link.href, src: badgeUrl(kind, link.shown, opts, theme, base) }] : [];
   });
 }
 
-export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
-  const card = `[![GitHub stats de @${opts.user}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
+export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText = PT.snippet, labels: ContactText = PT.contactText): string {
+  const card = `[![${s.statsAlt(opts.user)}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
   const parts = [card];
-  if (opts.snake) parts.push(`![Minijogo de contribuições de @${opts.user}](${snakeUrl(opts, theme)})`);
-  if (opts.news) parts.push(`[![Top notícias de IA](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
-  const badges = contactBadges(opts, theme);
+  if (opts.snake) parts.push(`![${s.gameAlt(opts.user)}](${snakeUrl(opts, theme)})`);
+  if (opts.news) parts.push(`[![${s.newsAlt}](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
+  const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
   if (badges.length) parts.push(badges.map((b) => `[![${b.label}](${b.src})](${b.href})`).join(" "));
   return parts.join("\n\n");
 }
 
-export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
+export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText = PT.snippet, labels: ContactText = PT.contactText): string {
+  const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
   return [
     '<p align="center">',
     `  <a href="https://github.com/${opts.user}">`,
-    `    <img src="${cardUrl(opts, theme).replace(/&/g, "&amp;")}" alt="GitHub stats de @${opts.user}" width="800" />`,
+    `    <img src="${cardUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.statsAlt(opts.user)}" width="800" />`,
     "  </a>",
     ...(opts.snake
-      ? ["  <br />", `  <img src="${snakeUrl(opts, theme).replace(/&/g, "&amp;")}" alt="Minijogo de contribuições de @${opts.user}" width="800" />`]
+      ? ["  <br />", `  <img src="${snakeUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.gameAlt(opts.user)}" width="800" />`]
       : []),
     ...(opts.news
-      ? ["  <br />", `  <a href="${NEWS_PAGE}"><img src="${newsUrl(opts, theme).replace(/&/g, "&amp;")}" alt="Top notícias de IA" width="800" /></a>`]
+      ? ["  <br />", `  <a href="${NEWS_PAGE}"><img src="${newsUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.newsAlt}" width="800" /></a>`]
       : []),
     "</p>",
-    ...(contactBadges(opts, theme).length
+    ...(badges.length
       ? [
           '<p align="center">',
-          ...contactBadges(opts, theme).map(
+          ...badges.map(
             (b) => `  <a href="${b.href.replace(/&/g, "&amp;")}"><img src="${b.src.replace(/&/g, "&amp;")}" alt="${b.label}" height="40" /></a>`,
           ),
           "</p>",
@@ -212,7 +219,7 @@ function yamlQuote(value: string): string {
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
-export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
+export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText = PT.snippet, labels: ContactText = PT.contactText): string {
   const inputs = [`          user: ${opts.user}`, `          theme: ${opts.theme}`];
   if (supportsLight(theme) && opts.mode === "light") inputs.push("          mode: light");
   if (opts.hide.length) inputs.push(`          hide: ${opts.hide.join(",")}`);
@@ -220,14 +227,14 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined):
   if (opts.layout === "compact") inputs.push("          layout: compact");
   inputs.push("          out: stats.svg");
   if (opts.snake) inputs.push("          snake_out: snake.svg");
-  const readme = opts.snake ? "![GitHub stats](./stats.svg)  e  ![Minijogo](./snake.svg)" : "![GitHub stats](./stats.svg)";
-  const badgeLines = contactBadges(opts, theme).map((b) => `# [![${b.label}](${b.src})](${b.href})`);
-  if (opts.news) badgeLines.unshift(`# [![Top notícias de IA](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
-  const badgeNote = badgeLines.length ? `\n# Imagens ao vivo (cole também no README.md):\n${badgeLines.join("\n")}` : "";
+  const readme = opts.snake ? "![GitHub stats](./stats.svg)  +  ![Mini-game](./snake.svg)" : "![GitHub stats](./stats.svg)";
+  const badgeLines = contactBadges(opts, theme, PUBLIC_BASE, labels).map((b) => `# [![${b.label}](${b.src})](${b.href})`);
+  if (opts.news) badgeLines.unshift(`# [![${s.newsAlt}](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
+  const badgeNote = badgeLines.length ? `\n# ${s.liveImages}\n${badgeLines.join("\n")}` : "";
   const addFiles = opts.snake ? "stats.svg snake.svg" : "stats.svg";
   return `# .github/workflows/update-readme-stats.yml no repositório ${opts.user}/${opts.user}
-# Não precisa de nenhum segredo: usa o token automático do GitHub.
-# No README.md use:  ${readme}${badgeNote}
+# ${s.noSecret}
+# ${s.useInReadme}  ${readme}${badgeNote}
 name: Update README stats
 
 on:
@@ -280,8 +287,9 @@ export function readUrlState(): Partial<CardOptions> {
   return state;
 }
 
-export function writeUrlState(opts: CardOptions): void {
+export function writeUrlState(opts: CardOptions, lang: Lang = "pt"): void {
   const params = new URLSearchParams();
+  if (lang !== "pt") params.set("lang", lang);
   if (opts.user) params.set("user", opts.user);
   params.set("theme", opts.theme);
   if (opts.mode === "light") params.set("mode", "light");

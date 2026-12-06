@@ -53,3 +53,11 @@ label.rounded-lg.border:hover {
   border-color: rgba(66, 201, 32, 0.6);
   box-shadow: 0 0 10px rgba(66, 201, 32, 0.25);
 }
+
+/* Letter-spacing breaks Devanagari conjuncts and looks off in CJK: use the normal font there. */
+:lang(hi) .hud-label,
+:lang(zh) .hud-label,
+:lang(ja) .hud-label {
+  font-family: var(--font-sans);
+  letter-spacing: 0 !important;
+}

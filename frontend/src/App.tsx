@@ -3,10 +3,10 @@ import CodeExporter from "./components/CodeExporter";
 import LivePreview from "./components/LivePreview";
 import ThemeSelector from "./components/ThemeSelector";
 import VisitorRadar from "./components/VisitorRadar";
+import { LANGS, isLang, useI18n } from "./i18n";
 import {
   CONTACTS,
   FALLBACK_THEMES,
-  HIDE_LABELS,
   actionsSnippet,
   cardUrl,
   contactBadges,
@@ -39,6 +39,7 @@ function useDebounced<T>(value: T, delay: number): T {
 }
 
 export default function App() {
+  const { t, lang, setLang } = useI18n();
   const [catalog, setCatalog] = useState<ThemesResponse>(FALLBACK_THEMES);
   const [input, setInput] = useState(initial.user ?? "");
   const [user, setUser] = useState(initial.user ?? "");
@@ -66,21 +67,21 @@ export default function App() {
   const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, contacts };
 
   useEffect(() => {
-    writeUrlState(options);
-  }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, contacts]);
+    writeUrlState(options, lang);
+  }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, contacts, lang]);
 
   const previewSrc = user ? cardUrl(options, themeInfo, "") : demoUrl(options, themeInfo);
-  const badges = contactBadges(options, themeInfo, "");
+  const badges = contactBadges(options, themeInfo, "", t.contactText);
   const setContact = (kind: ContactKind, value: string) => setContactInput((c) => ({ ...c, [kind]: value }));
   const newsSrc = newsUrl(options, themeInfo, "");
   const snakeSrc = user ? snakeUrl(options, themeInfo, "") : demoSnakeUrl(options, themeInfo);
   const snippets: Record<ExportFormat, string> = useMemo(
     () => ({
-      markdown: user ? markdownSnippet(options, themeInfo) : "",
-      html: user ? htmlSnippet(options, themeInfo) : "",
-      actions: user ? actionsSnippet(options, themeInfo) : "",
+      markdown: user ? markdownSnippet(options, themeInfo, t.snippet, t.contactText) : "",
+      html: user ? htmlSnippet(options, themeInfo, t.snippet, t.contactText) : "",
+      actions: user ? actionsSnippet(options, themeInfo, t.snippet, t.contactText) : "",
     }),
-    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, contacts],
+    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, contacts, t],
   );
 
   const onLoadProfile = (event: FormEvent) => {
@@ -92,7 +93,7 @@ export default function App() {
       return;
     }
     if (!isValidUsername(name)) {
-      setInputError("Use um usuário válido do GitHub, por exemplo octocat.");
+      setInputError(t.invalidUser);
       return;
     }
     setInputError("");
@@ -110,8 +111,24 @@ export default function App() {
           <span aria-hidden="true" className="text-3xl drop-shadow-[0_0_8px_#42c920]">🛸</span>
           <div className="min-w-0 flex-1">
             <h1 className="glow-brand text-xl font-bold">Git README Studio BK</h1>
-            <p className="text-xs text-slate-400">Cards SVG com temas para o seu perfil do GitHub · grátis, sem login</p>
+            <p className="text-xs text-slate-400">{t.tagline}</p>
           </div>
+          <label className="flex items-center gap-2">
+            <span className="sr-only">{t.language}</span>
+            <span aria-hidden="true" className="text-lg">🌐</span>
+            <select
+              value={lang}
+              onChange={(e) => isLang(e.target.value) && setLang(e.target.value)}
+              aria-label={t.language}
+              className="hud-label cursor-pointer rounded-full border border-slate-700 bg-black px-3 py-1 text-[11px] text-emerald-500 transition hover:border-emerald-500 focus:border-emerald-500 focus:outline-none"
+            >
+              {LANGS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <a
             href="https://brunokobi.tech"
             target="_blank"
@@ -127,7 +144,7 @@ export default function App() {
         <aside className="space-y-6">
           <form onSubmit={onLoadProfile} className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
             <label htmlFor="user" className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">
-              Usuário do GitHub
+              {t.userLabel}
             </label>
             <div className="flex gap-2">
               <div className="relative flex-1">
@@ -148,7 +165,7 @@ export default function App() {
                 type="submit"
                 className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
               >
-                Carregar perfil
+                {t.loadProfile}
               </button>
             </div>
             {inputError && (
@@ -164,7 +181,7 @@ export default function App() {
 
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
             <div>
-              <span className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">Modo</span>
+              <span className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">{t.mode}</span>
               <div className="inline-flex rounded-lg border border-slate-700 p-0.5">
                 {(["dark", "light"] as Mode[]).map((m) => (
                   <button
@@ -177,15 +194,15 @@ export default function App() {
                       mode === m && (m === "dark" || supportsLight(themeInfo)) ? "bg-slate-700 text-white" : "text-slate-400"
                     }`}
                   >
-                    {m === "dark" ? "Escuro" : "Claro"}
+                    {m === "dark" ? t.dark : t.light}
                   </button>
                 ))}
               </div>
-              {!supportsLight(themeInfo) && <p className="mt-1 text-xs text-slate-500">Este tema tem só a versão escura.</p>}
+              {!supportsLight(themeInfo) && <p className="mt-1 text-xs text-slate-500">{t.darkOnly}</p>}
             </div>
 
             <div>
-              <span className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">Layout</span>
+              <span className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">{t.layout}</span>
               <div className="inline-flex rounded-lg border border-slate-700 p-0.5">
                 {(["full", "compact"] as Layout[]).map((l) => (
                   <button
@@ -198,14 +215,14 @@ export default function App() {
                       layout === l && (l === "compact" || supportsFull(themeInfo)) ? "bg-slate-700 text-white" : "text-slate-400"
                     }`}
                   >
-                    {l === "compact" ? "Compacto" : "Completo (top 10)"}
+                    {l === "compact" ? t.compact : t.full}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <span className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">Extras</span>
+              <span className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">{t.extras}</span>
               <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-slate-500">
                 <input
                   type="checkbox"
@@ -214,10 +231,8 @@ export default function App() {
                   className="mt-0.5 h-4 w-4 accent-emerald-500"
                 />
                 <span>
-                  <span className="block text-sm text-white">Incluir minijogo{themeInfo.game ? `: ${themeInfo.game}` : ""}</span>
-                  <span className="block text-xs text-slate-400">
-                    Um joguinho animado em cima do seu calendário de contribuições. Cada tema tem o seu: cobrinha, corrida, quebra-blocos, campo minado…
-                  </span>
+                  <span className="block text-sm text-white">{t.gameLabel(themeInfo.game)}</span>
+                  <span className="block text-xs text-slate-400">{t.gameHint}</span>
                 </span>
               </label>
               <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-slate-500">
@@ -228,10 +243,8 @@ export default function App() {
                   className="mt-0.5 h-4 w-4 accent-emerald-500"
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-white">Incluir notícias de IA</span>
-                  <span className="block text-xs text-slate-400">
-                    As notícias de IA mais importantes do momento, no estilo do tema. Vêm de brunokobi.tech/news e se atualizam sozinhas a cada 30 min.
-                  </span>
+                  <span className="block text-sm text-white">{t.newsLabel}</span>
+                  <span className="block text-xs text-slate-400">{t.newsHint}</span>
                   {news && (
                     <span className="mt-2 flex gap-1">
                       {NEWS_LIMITS.map((n) => (
@@ -244,7 +257,7 @@ export default function App() {
                           }}
                           className={`rounded-md border px-2 py-0.5 text-xs ${newsLimit === n ? "border-emerald-400 bg-emerald-500/15 text-emerald-200" : "border-slate-600 text-slate-300 hover:border-slate-400"}`}
                         >
-                          Top {n}
+                          {t.top(n)}
                         </button>
                       ))}
                     </span>
@@ -255,47 +268,43 @@ export default function App() {
 
             <details className="group rounded-lg border border-slate-700 p-3" open={Object.values(contactInput).some(Boolean)}>
               <summary className="cursor-pointer select-none text-sm text-white">
-                Contatos e redes <span className="text-xs text-slate-400">(opcional, no estilo do tema)</span>
+                {t.contacts} <span className="text-xs text-slate-400">{t.contactsOptional}</span>
               </summary>
-              <p className="mt-2 text-xs text-slate-400">
-                Cada contato vira um badge clicável abaixo do card. Só aparece o que você preencher.
-              </p>
+              <p className="mt-2 text-xs text-slate-400">{t.contactsHint}</p>
               <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {CONTACTS.map(({ kind, label, placeholder }) => (
+                {CONTACTS.map(({ kind }) => (
                   <label key={kind} className="block">
-                    <span className="mb-1 block text-xs text-slate-400">{label}</span>
+                    <span className="mb-1 block text-xs text-slate-400">{t.contactText[kind].label}</span>
                     <input
                       value={contactInput[kind] ?? ""}
                       maxLength={80}
                       onChange={(e) => setContact(kind, e.target.value)}
-                      placeholder={placeholder}
+                      placeholder={t.contactText[kind].placeholder}
                       autoComplete="off"
                       className="w-full rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-sm text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none"
                     />
                   </label>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-slate-500">
-                No GitHub, o link de telefone (tel:) não fica clicável; o número aparece no badge. Prefira o WhatsApp.
-              </p>
+              <p className="mt-2 text-xs text-slate-500">{t.phoneNote}</p>
             </details>
 
             <div>
               <label htmlFor="title" className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">
-                Título ou assinatura
+                {t.titleLabel}
               </label>
               <input
                 id="title"
                 value={customTitle}
                 maxLength={24}
                 onChange={(e) => setCustomTitle(e.target.value)}
-                placeholder="ex.: BK"
+                placeholder={t.titlePlaceholder}
                 className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:border-emerald-400 focus:outline-none"
               />
             </div>
 
             <fieldset>
-              <legend className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">Ocultar</legend>
+              <legend className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">{t.hideLabel}</legend>
               <div className="flex flex-wrap gap-2">
                 {catalog.hideable.map((key) => {
                   const on = hide.includes(key);
@@ -309,7 +318,7 @@ export default function App() {
                         on ? "border-rose-400/60 bg-rose-500/10 text-rose-200 line-through" : "border-slate-700 text-slate-300 hover:border-slate-500"
                       }`}
                     >
-                      {HIDE_LABELS[key] ?? key}
+                      {t.hideLabels[key] ?? key}
                     </button>
                   );
                 })}
@@ -324,7 +333,7 @@ export default function App() {
           {news && <LivePreview src={newsSrc} isSample={false} username={user} kind="news" />}
           {badges.length > 0 && (
             <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-              <p className="mb-3 text-xs text-slate-400">Contatos</p>
+              <p className="mb-3 text-xs text-slate-400">{t.contactsHeading}</p>
               <div className="flex flex-wrap justify-center gap-2">
                 {badges.map((b) => (
                   <a key={b.kind} href={b.href} target="_blank" rel="noopener noreferrer">
@@ -340,7 +349,7 @@ export default function App() {
       </main>
 
       <footer className="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        <p>Só dados públicos do GitHub · cache de algumas horas · nenhum login, cookie ou rastreamento.</p>
+        <p>{t.footer.privacy}</p>
         <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <a
             href="https://github.com/sponsors/brunokobi"
@@ -348,7 +357,7 @@ export default function App() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full border border-pink-400/40 px-3 py-1 text-pink-200 transition hover:border-pink-300 hover:bg-pink-500/10"
           >
-            <span aria-hidden="true">♥</span> Apoie no GitHub Sponsors
+            <span aria-hidden="true">♥</span> {t.footer.sponsor}
           </a>
           <a
             href="https://github.com/brunokobi/git-readme-studio"
@@ -356,7 +365,7 @@ export default function App() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 px-3 py-1 text-slate-300 transition hover:border-slate-500 hover:text-white"
           >
-            <span aria-hidden="true">★</span> Código no GitHub
+            <span aria-hidden="true">★</span> {t.footer.code}
           </a>
           <a
             href="https://brunokobi.tech"
@@ -364,10 +373,10 @@ export default function App() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-emerald-500/10 px-3 py-1 text-emerald-500 transition hover:border-emerald-500 hover:shadow-glow"
           >
-            <span aria-hidden="true">👽</span> Portfólio brunokobi.tech
+            <span aria-hidden="true">👽</span> {t.footer.portfolio}
           </a>
         </p>
-        <p className="mt-3">© 2026 Bruno Kobi. Todos os direitos reservados.</p>
+        <p className="mt-3">{t.footer.rights}</p>
       </footer>
     </div>
   );
