@@ -1,3 +1,4 @@
+import math
 import unicodedata
 from datetime import date, timedelta
 
@@ -209,7 +210,7 @@ FULL_DEFS = (
 PANEL = 'fill="#0E051E" fill-opacity=".66" stroke="#00F5D4" stroke-opacity=".35" stroke-width="1.2" rx="14"'
 
 
-def _backdrop(width: int, height: int, mask: str = "sunmask") -> str:
+def _backdrop(width: int, height: int, mask: str = "sunmask", palms: bool = True) -> str:
     grid_top = height - 78
     vx = width / 2
     lines = [
@@ -224,7 +225,62 @@ def _backdrop(width: int, height: int, mask: str = "sunmask") -> str:
         f'<circle cx="{width - 160}" cy="{height - 110}" r="120" fill="url(#sun)" opacity=".38" mask="url(#{mask})"/>'
         f'<clipPath id="floor"><rect x="0" y="{grid_top}" width="{width}" height="{height - grid_top}" rx="18"/></clipPath>'
         f'<g clip-path="url(#floor)" stroke="{PINK}" stroke-opacity=".45" stroke-width="1">{"".join(lines)}</g>'
+        + (_palms(width, height, grid_top) if palms else "")
     )
+
+
+def _palm(bx: float, by: float, height: float, lean: float, size: float = 1.0) -> str:
+    """Synthwave palm silhouette: a curved, tapered trunk with rings and a crown of drooping fronds,
+    dark violet with a pink rim light. (bx, by) is the foot; lean pushes the crown sideways."""
+    tx, ty = bx + lean, by - height
+    cx, cy = bx + lean * 0.15, by - height * 0.55  # trunk control point: the bend near the foot
+    def at(t: float) -> tuple[float, float]:
+        u = 1 - t
+        return u * u * bx + 2 * u * t * cx + t * t * tx, u * u * by + 2 * u * t * cy + t * t * ty
+    left, right = [], []
+    steps = 14
+    for i in range(steps + 1):
+        t = i / steps
+        (x0, y0), (x1, y1) = at(max(0, t - 0.01)), at(min(1, t + 0.01))
+        dx, dy = x1 - x0, y1 - y0
+        n = math.hypot(dx, dy) or 1
+        half = (9 - 5 * t) * size / 2
+        px, py = -dy / n * half, dx / n * half
+        x, y = at(t)
+        left.append(f"{x + px:.1f},{y + py:.1f}")
+        right.append(f"{x - px:.1f},{y - py:.1f}")
+    trunk = f'<polygon points="{" ".join(left + right[::-1])}"/>'
+    rings = "".join(
+        f'<line x1="{at(t)[0] - 4 * size:.1f}" y1="{at(t)[1]:.1f}" x2="{at(t)[0] + 4 * size:.1f}" y2="{at(t)[1] + 1.5:.1f}"/>'
+        for t in (i / 12 for i in range(1, 12))
+    )
+    fronds = []
+    for angle, length in ((-170, 78), (-145, 70), (-118, 52), (-90, 40), (-62, 54), (-35, 72), (-8, 80), (150, 46), (30, 48)):
+        a = math.radians(angle)
+        L = length * size
+        ex, ey = tx + math.cos(a) * L, ty + math.sin(a) * L + L * 0.45  # tips droop under their own weight
+        mx, my = tx + math.cos(a) * L * 0.55, ty + math.sin(a) * L * 0.55 - L * 0.08
+        nx, ny = -math.sin(a) * 7 * size, math.cos(a) * 7 * size
+        fronds.append(f'<path d="M{tx:.1f},{ty:.1f} Q{mx + nx:.1f},{my + ny:.1f} {ex:.1f},{ey:.1f} '
+                      f'Q{mx - nx * 0.2:.1f},{my - ny * 0.2 + 6 * size:.1f} {tx:.1f},{ty:.1f}Z"/>')
+        # a row of leaflets hanging off each frond
+        for k in range(1, 5):
+            t = k / 5
+            fx = (1 - t) ** 2 * tx + 2 * (1 - t) * t * (mx + nx * .4) + t * t * ex
+            fy = (1 - t) ** 2 * ty + 2 * (1 - t) * t * (my + ny * .4) + t * t * ey
+            fronds.append(f'<path d="M{fx:.1f},{fy:.1f} l{-math.sin(a) * 3 * size:.1f},{9 * size * (1 - t * .4):.1f}" '
+                          f'stroke-width="{2.2 * size:.1f}" fill="none" stroke-linecap="round"/>')
+    return (
+        f'<g fill="#12061F" stroke="#12061F">{trunk}{"".join(fronds)}</g>'
+        f'<g stroke="#2A0F3D" stroke-width="1.2">{rings}</g>'
+        f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="{5 * size:.1f}" fill="#12061F"/>'
+    )
+
+
+def _palms(width: int, height: int, horizon: float) -> str:
+    """A single palm standing at the right edge of the card, leaning in."""
+    scale = min(1.0, height / 600)
+    return f'<g opacity=".92">{_palm(width - 26, horizon + 12, 230 * scale + 60, -40, scale + .05)}</g>'
 
 
 def _display_w(text: str, size: float) -> float:
