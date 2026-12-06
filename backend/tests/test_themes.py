@@ -355,7 +355,7 @@ async def test_get_news_serves_stale_copy_when_endpoint_fails(monkeypatch):
         await news_service.get_news()
 
 
-def test_anime_hunter_rank_scales_from_e_to_s():
+def test_anime_hunter_rank_is_s_a_or_b():
     from app.sample import sample_stats
     from app.themes.anime import hunter_rank
 
@@ -365,6 +365,6 @@ def test_anime_hunter_rank_scales_from_e_to_s():
         "total_commits": 0, "contributions_last_year": 0, "total_stars": 0, "followers": 0, "total_prs": 0,
         "account_age_years": 0,
     })
-    assert hunter_rank(empty) == "E"
+    assert hunter_rank(empty) == "B"
     svg = THEMES["anime"].render(strong, build_options(layout="full"))
     assert ">S</text>" in svg and "RANK" in svg

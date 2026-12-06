@@ -86,7 +86,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | **Anime Hero** · `anime` | **Anime Hero** · `anime · layout=compact` |
 |:---:|:---:|
 | <img src="docs/themes/anime.png" alt="anime" width="400" /> | <img src="docs/themes/anime_compact.png" alt="anime · layout=compact" width="400" /> |
-| Janela de status de caçador: barras neon violeta em cima e embaixo com um brilho correndo, foto oval com sombras saindo da moldura, selo de rank (E a S), nível, HP/MP, fadiga, atributos com ícones, habilidades com nível, missão diária e portais top 10 com rank. Sem avatar, aparece um herói encapuzado original de olhos brilhantes | O mesmo caçador no layout compacto: jogador e status lado a lado |
+| Janela de status de caçador: barras neon violeta em cima e embaixo com um brilho correndo, foto oval com sombras saindo da moldura, selo de rank (S, A ou B), nível, HP/MP, fadiga, atributos com ícones, habilidades com nível, missão diária e portais top 10 com rank. Sem avatar, aparece um herói encapuzado original de olhos brilhantes | O mesmo caçador no layout compacto: jogador e status lado a lado |
 
 | **Candy Pink** · `kawaii_pink` · `mode=light` | **Candy Pink** · `kawaii_pink` · `mode=dark` |
 |:---:|:---:|
@@ -120,7 +120,7 @@ Em sete temas a aparência muda de acordo com o perfil: os números são recalcu
 
 | Tema | O que muda | Como é calculado | Níveis |
 |---|---|---|---|
-| `anime` | Letra e cor do selo de **rank de caçador** | Média de commits (máx. em 2.000), contribuições no ano (1.000), estrelas (500), seguidores (200), PRs (200) e anos de conta (10) | **S** ≥ 70% · **A** ≥ 58% · **B** ≥ 46% · **C** ≥ 34% · **D** ≥ 22% · **E** abaixo |
+| `anime` | Letra e cor do selo de **rank de caçador** | Média de commits (máx. em 2.000), contribuições no ano (1.000), estrelas (500), seguidores (200), PRs (200) e anos de conta (10) | **S** ≥ 70% · **A** 58–69% · **B** abaixo de 58%. Os portais (repositórios) também têm rank pelas estrelas: **S** ≥ 100 · **A** 25–99 · **B** abaixo |
 | `football_manager` | Cor e acabamento da **carta** | Geral 40–99: média ponderada de ritmo (contribuições), finalização (commits), passe (PRs), drible (linguagens e volume de código), defesa (issues) e físico (tempo de conta e maior sequência) | **Lenda** (branca e dourada) ≥ 85 · **Seleção do ano** (azul e dourada) 75–84 · **Destaque** (preta e dourada) < 75 |
 | `scifi_hud` | **Patente** do agente, com emblema no cabeçalho | Pontuação ponderada de commits, contribuições no ano, PRs e estrelas | **Global** ≥ 85% · **Supremo** 70–84% · **Águia** abaixo de 70% |
 | `tcg_card` | **Raridade** e força do brilho holográfico | Poder = estrelas + 2 × seguidores + commits ÷ 20. No deck, cada repositório tem a raridade das próprias estrelas (épica a partir de 25, lendária a partir de 100). Todas as cartas têm moldura holográfica e um brilho que atravessa a carta | **Lendária** ≥ 2000 · **Épica** 500–1999 · **Rara** abaixo de 500 |

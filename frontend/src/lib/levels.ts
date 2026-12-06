@@ -24,11 +24,8 @@ const letters = (rules: [string, string, string][]): LevelTier[] =>
 
 const ANIME_TIERS = letters([
   ["S", "≥ 70%", "#FDE68A"],
-  ["A", "≥ 58%", "#C4B5FD"],
-  ["B", "≥ 46%", "#67E8F9"],
-  ["C", "≥ 34%", "#86EFAC"],
-  ["D", "≥ 22%", "#94A3B8"],
-  ["E", "< 22%", "#64748B"],
+  ["A", "58–69%", "#C4B5FD"],
+  ["B", "< 58%", "#67E8F9"],
 ]);
 
 const ARCADE_TIERS = letters([
@@ -56,12 +53,12 @@ const WANTED_TIERS = letters([
 
 export const LEVELS: Record<string, Localized> = {
   anime: {
-    pt: { title: "Rank de caçador (E a S)", how: "Média, em escala logarítmica, de commits, contribuições no ano, estrelas, seguidores, PRs e anos de conta. A letra e a cor do selo mudam.", tiers: ANIME_TIERS },
-    en: { title: "Hunter rank (E to S)", how: "Log-scaled average of commits, contributions this year, stars, followers, PRs and account age. The badge letter and colour change.", tiers: ANIME_TIERS },
-    hi: { title: "हंटर रैंक (E से S)", how: "कमिट, इस साल के योगदान, स्टार, फ़ॉलोअर, PR और खाते की उम्र का लॉग-स्केल औसत। बैज का अक्षर और रंग बदलता है।", tiers: ANIME_TIERS },
-    zh: { title: "猎人等级（E 到 S）", how: "提交、今年贡献、星标、关注者、PR 和账号年限的对数平均。徽章的字母和颜色会变化。", tiers: ANIME_TIERS },
-    ja: { title: "ハンターランク（E〜S）", how: "コミット・今年の貢献・スター・フォロワー・PR・アカウント年数の対数平均。バッジの文字と色が変わる。", tiers: ANIME_TIERS },
-    de: { title: "Jäger-Rang (E bis S)", how: "Logarithmischer Durchschnitt aus Commits, Beiträgen dieses Jahres, Sternen, Followern, PRs und Kontoalter. Buchstabe und Farbe des Abzeichens ändern sich.", tiers: ANIME_TIERS },
+    pt: { title: "Rank de caçador (S, A ou B)", how: "Média, em escala logarítmica, de commits, contribuições no ano, estrelas, seguidores, PRs e anos de conta. A letra e a cor do selo mudam.", tiers: ANIME_TIERS },
+    en: { title: "Hunter rank (S, A or B)", how: "Log-scaled average of commits, contributions this year, stars, followers, PRs and account age. The badge letter and colour change.", tiers: ANIME_TIERS },
+    hi: { title: "हंटर रैंक (S, A या B)", how: "कमिट, इस साल के योगदान, स्टार, फ़ॉलोअर, PR और खाते की उम्र का लॉग-स्केल औसत। बैज का अक्षर और रंग बदलता है।", tiers: ANIME_TIERS },
+    zh: { title: "猎人等级（S、A 或 B）", how: "提交、今年贡献、星标、关注者、PR 和账号年限的对数平均。徽章的字母和颜色会变化。", tiers: ANIME_TIERS },
+    ja: { title: "ハンターランク（S・A・B）", how: "コミット・今年の貢献・スター・フォロワー・PR・アカウント年数の対数平均。バッジの文字と色が変わる。", tiers: ANIME_TIERS },
+    de: { title: "Jäger-Rang (S, A oder B)", how: "Logarithmischer Durchschnitt aus Commits, Beiträgen dieses Jahres, Sternen, Followern, PRs und Kontoalter. Buchstabe und Farbe des Abzeichens ändern sich.", tiers: ANIME_TIERS },
   },
   football_manager: {
     pt: { title: "Cor da carta pelo geral", how: "O geral (40–99) é a média ponderada de ritmo, finalização, passe, drible, defesa e físico, que vêm de contribuições, commits, PRs, linguagens, issues e tempo de conta.", tiers: named(["Lenda (branca)", "Seleção do ano (azul)", "Destaque (preta)"], FOOTBALL_RULES, FOOTBALL_COLORS) },

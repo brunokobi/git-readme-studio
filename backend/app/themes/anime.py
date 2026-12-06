@@ -1,7 +1,7 @@
 """Anime Hero: the profile as a hunter's "System" status window, in the style of leveling anime.
 
 Holographic blue windows with a [!] notice header (status, skills, daily quest, gates), a dimensional gate
-glowing in the dark background, shadows pouring out of the portrait and a hunter rank from E to S.
+glowing in the dark background, shadows pouring out of the portrait and a hunter rank of S, A or B.
 Without an avatar, an original hooded silhouette with glowing eyes stands in. No titles or characters
 of any existing work are used.
 """
@@ -138,7 +138,7 @@ STATS = (
 # daily quest goals: (value getter, target, option that hides it)
 GOALS = ((lambda s: s.contributions_last_year, 1000, "activity"), (lambda s: s.total_prs, 100, "prs"),
          (lambda s: s.total_issues, 50, "issues"), (lambda s: s.streak_days, 30, "streak"))
-GATE_RANKS = ((500, "S"), (100, "A"), (50, "B"), (25, "C"), (5, "D"), (0, "E"))
+GATE_RANKS = ((100, "S"), (25, "A"), (0, "B"))  # portal rank of a repository, by stars
 
 
 def _defs() -> str:
@@ -326,10 +326,9 @@ def _hero(x: float, y: float, size: float) -> str:
     )
 
 
-# Hunter rank from E to S: a blend of log-scaled activity, so steady work counts as much as fame.
-RANKS = (("S", 0.70), ("A", 0.58), ("B", 0.46), ("C", 0.34), ("D", 0.22), ("E", 0.0))
-RANK_COLORS = {"S": ("#FDE68A", "#A855F7"), "A": ("#E9D5FF", "#8B5CF6"), "B": ("#A5F3FC", "#22D3EE"),
-               "C": ("#BBF7D0", "#22C55E"), "D": ("#CBD5E1", "#64748B"), "E": ("#E2E8F0", "#475569")}
+# Hunter rank S, A or B: a blend of log-scaled activity, so steady work counts as much as fame.
+RANKS = (("S", 0.70), ("A", 0.58), ("B", 0.0))
+RANK_COLORS = {"S": ("#FDE68A", "#A855F7"), "A": ("#E9D5FF", "#8B5CF6"), "B": ("#A5F3FC", "#22D3EE")}
 RANK_LABEL = {"pt": "RANK", "en": "RANK", "de": "RANG", "hi": "रैंक", "zh": "阶级", "ja": "ランク"}
 
 
@@ -444,7 +443,7 @@ class AnimeTheme(TcgCardTheme):
     name = "Anime Hero"
     group = "games"
     description = ("Janela de status de caçador, no estilo dos animes de subir de nível: janelas holográficas azuis, "
-                   "portal dimensional, sombras saindo da foto e rank de caçador de E a S. "
+                   "portal dimensional, sombras saindo da foto e rank de caçador S, A ou B. "
                    "layout=full traz habilidades, missão diária e portais (top 10).")
     layouts = ("compact", "full")
     width = 800

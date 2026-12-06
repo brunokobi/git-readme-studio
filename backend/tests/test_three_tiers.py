@@ -36,3 +36,10 @@ def test_tactical_ops_has_three_ranks():
     for field in ("total_commits", "contributions_last_year", "total_prs", "total_stars"):
         setattr(stats, field, 0)
     assert rank_of(stats) == "eagle"
+
+
+def test_anime_has_three_ranks():
+    from app.themes.anime import GATE_RANKS, RANK_COLORS, RANKS, _gate_rank
+    assert [r for r, _ in RANKS] == ["S", "A", "B"] and set(RANK_COLORS) == {"S", "A", "B"}
+    assert [l for _, l in GATE_RANKS] == ["S", "A", "B"]
+    assert [_gate_rank(s) for s in (0, 24, 25, 99, 100)] == ["B", "B", "A", "A", "S"]

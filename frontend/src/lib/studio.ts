@@ -45,7 +45,7 @@ export const FALLBACK_THEMES: ThemesResponse = {
     { id: "arcade", name: "Arcade", group: "games", description: "Tela de fliperama.", modes: ["dark", "light"], layouts: ["compact", "full"] },
     { id: "scifi_hud", name: "Tactical Ops", group: "games", description: "Console de operações táticas.", modes: ["dark", "light"], layouts: ["compact", "full"] },
     { id: "tcg_card", name: "War Cards", group: "games", description: "Carta colecionável holográfica.", modes: ["dark", "light"], layouts: ["compact", "full"] },
-    { id: "anime", name: "Anime Hero", group: "games", description: "Janela de status de caçador: portal, sombras e rank de E a S.", modes: ["dark", "light"], layouts: ["compact", "full"] },
+    { id: "anime", name: "Anime Hero", group: "games", description: "Janela de status de caçador: portal, sombras e rank S, A ou B.", modes: ["dark", "light"], layouts: ["compact", "full"] },
     { id: "football_manager", name: "Football Card", group: "games", description: "Carta de jogador colecionável.", modes: ["dark", "light"], layouts: ["compact", "full"] },
     { id: "kawaii_pink", name: "Candy Pink", group: "cute", description: "Painel fofo em rosa pastel.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },
     { id: "fluent", name: "Fluent", group: "corporate", description: "Estilo Microsoft 365.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },
