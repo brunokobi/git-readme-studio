@@ -96,6 +96,8 @@ STYLES: dict[tuple[str, str], BadgeStyle] = {
     ("material", "dark"): BadgeStyle("#303134", "#5F6368", "#E8EAED", "#9AA0A6", "#8AB4F8", GSANS, "pill", brand_icons=True),
     ("kawaii_pink", "light"): BadgeStyle("#FFF0F6", "#FF8FC2", "#7A2950", "#E0427F", "#FF4F98", CUTE, "pill"),
     ("kawaii_pink", "dark"): BadgeStyle("#2E1029", "#FF7DB8", "#FFE3F0", "#F3C567", "#FF7DB8", CUTE, "pill"),
+    ("minimal", "light"): BadgeStyle("#FFFFFF", "#E5E7EB", "#111827", "#6B7280", "#1E293B", SANS, "pill"),
+    ("minimal", "dark"): BadgeStyle("#0D1117", "#30363D", "#E6EDF3", "#8B949E", "#E6EDF3", SANS, "pill"),
 }
 
 

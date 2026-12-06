@@ -130,6 +130,10 @@ PALETTES: dict[tuple[str, str], SnakePalette] = {
                                            ("#FFC4DC", "#FF96C2", "#FF5FA2", "#E7337F"), "#FF4F98", "#A77BE0", CUTE),
     ("kawaii_pink", "dark"): SnakePalette("#2A0F26", "#80406F", "#FFE3F0", "#E3A8C8", "#41183A",
                                           ("#74305F", "#A93F84", "#E35A9F", "#FF8FC7"), "#FF7DB8", "#C9A2FF", CUTE),
+    ("minimal", "light"): SnakePalette("#FFFFFF", "#E5E7EB", "#111827", "#6B7280", "#EEF2F6",
+                                       ("#C7D2DE", "#8FA3B8", "#4B6584", "#1E293B"), "#1E293B", "#4B6584"),
+    ("minimal", "dark"): SnakePalette("#0D1117", "#30363D", "#E6EDF3", "#8B949E", "#161B22",
+                                      ("#21364D", "#2F5A85", "#4F86BF", "#9CC3EE"), "#E6EDF3", "#4F86BF"),
 }
 
 

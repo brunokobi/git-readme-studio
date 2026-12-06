@@ -10,6 +10,7 @@ Every game is pure SVG + CSS keyframes (safe inside a README image) and loops fo
 - football_manager     -> Dribble Challenge: a ball runs across a chalk pitch through every active day, then GOAL!
 - fluent               -> Minesweeper: a click reveals the board in a flood
 - material             -> Breakout: paddle and ball clear the board column by column
+- minimal              -> Timeline: the calendar is revealed column by column behind a progress line
 - kawaii_pink          -> Bow Hunt: a magic wand unwraps the board, revealing bows, hearts and stars
 
 With prefers-reduced-motion every game rests on a readable, fully revealed board.
@@ -47,6 +48,7 @@ TEXT: dict[str, dict[str, object]] = {
                              "empty": "Kick-off pending. Push some commits!"},
         "fluent": {"name": "Minesweeper", "right": None, "first": "{n} active days", "empty": "Nothing to sweep yet."},
         "material": {"name": "Breakout", "right": None, "first": "{n} bricks", "empty": "No bricks to break yet."},
+        "minimal": {"name": "Timeline", "right": None, "first": "{n} active days", "empty": "No contributions yet."},
         "kawaii_pink": {"name": "Bow Hunt", "right": None, "first": "{n} stickers found",
                         "empty": "No stickers yet. Push some commits!"},
         "goal": "GOAL!",
@@ -68,6 +70,7 @@ TEXT: dict[str, dict[str, object]] = {
                    "empty": "Nenhuma casa para abrir ainda."},
         "material": {"name": "Quebra-Blocos", "right": None, "first": "{n} blocos",
                      "empty": "Nenhum bloco para quebrar ainda."},
+        "minimal": {"name": "Linha do Tempo", "right": None, "first": "{n} dias ativos", "empty": "Nenhuma contribuição ainda."},
         "kawaii_pink": {"name": "Caça aos Laços", "right": None, "first": "{n} adesivos encontrados",
                         "empty": "Nenhum adesivo ainda. Manda uns commits!"},
         "goal": "GOL!",
@@ -88,6 +91,7 @@ TEXT: dict[str, dict[str, object]] = {
         "fluent": {"name": "Minesweeper", "right": None, "first": "{n} aktive Tage", "empty": "Noch nichts zu räumen."},
         "material": {"name": "Breakout", "right": None, "first": "{n} Steine",
                      "empty": "Noch keine Steine zum Zerschlagen."},
+        "minimal": {"name": "Zeitleiste", "right": None, "first": "{n} aktive Tage", "empty": "Noch keine Beiträge."},
         "kawaii_pink": {"name": "Schleifenjagd", "right": None, "first": "{n} Sticker gefunden",
                         "empty": "Noch keine Sticker. Pushe ein paar Commits!"},
         "goal": "TOR!",
@@ -109,6 +113,7 @@ TEXT: dict[str, dict[str, object]] = {
                    "empty": "अभी साफ़ करने को कुछ नहीं।"},
         "material": {"name": "ब्रेकआउट", "right": None, "first": "{n} ईंटें",
                      "empty": "अभी तोड़ने को कोई ईंट नहीं।"},
+        "minimal": {"name": "टाइमलाइन", "right": None, "first": "{n} सक्रिय दिन", "empty": "अभी कोई योगदान नहीं।"},
         "kawaii_pink": {"name": "रिबन की खोज", "right": None, "first": "{n} स्टिकर मिले",
                         "empty": "अभी कोई स्टिकर नहीं। कुछ कमिट पुश करें!"},
         "goal": "गोल!",
@@ -127,6 +132,7 @@ TEXT: dict[str, dict[str, object]] = {
                              "empty": "等待开球，快去推送提交吧！"},
         "fluent": {"name": "扫雷", "right": None, "first": "{n} 个活跃日", "empty": "还没有可扫的格子。"},
         "material": {"name": "打砖块", "right": None, "first": "{n} 块砖", "empty": "还没有可打的砖块。"},
+        "minimal": {"name": "时间线", "right": None, "first": "{n} 个活跃日", "empty": "还没有贡献。"},
         "kawaii_pink": {"name": "寻找蝴蝶结", "right": None, "first": "找到 {n} 张贴纸",
                         "empty": "还没有贴纸，快去推送提交吧！"},
         "goal": "进球！",
@@ -146,6 +152,7 @@ TEXT: dict[str, dict[str, object]] = {
                              "empty": "キックオフ待ち。コミットをプッシュしよう！"},
         "fluent": {"name": "マインスイーパ", "right": None, "first": "活動日 {n} 日", "empty": "まだ開けるマスがない。"},
         "material": {"name": "ブロック崩し", "right": None, "first": "ブロック {n} 個", "empty": "まだ崩すブロックがない。"},
+        "minimal": {"name": "タイムライン", "right": None, "first": "活動日 {n} 日", "empty": "まだコントリビューションがありません。"},
         "kawaii_pink": {"name": "リボンさがし", "right": None, "first": "シール {n} 枚ゲット",
                         "empty": "まだシールがないよ。コミットをプッシュしよう！"},
         "goal": "ゴール！",
@@ -846,6 +853,33 @@ def _bow_hunt(stats: UserStats, opts: RenderOptions) -> str:
     return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 
+# --------------------------------------------------------------------------- Timeline (minimal)
+
+
+def _timeline(stats: UserStats, opts: RenderOptions) -> str:
+    """Quiet reveal: plain covers lift column by column while a thin progress line runs under the board."""
+    b = _board(stats, "minimal", opts, lead_cells=0)
+    h = b.y0 + b.grid_h + 60
+    cp = _copy(stats, "minimal", opts, len(b.active), b.total, len(b.active))
+    parts = _frame(b, h, cp, opts.lang)
+    if not b.cells:
+        return _empty(b, h, parts, cp)
+    cols = max(1, b.columns)
+    duration = max(6.0, min(12.0, cols * 0.15 + 3))
+    times = {(c, r): 5 + c / cols * 70 for c, r, _ in b.cells}
+    cls_of, css = _appear(times, "v", duration)
+    parts.append(_cells(b))
+    parts.append("".join(f'<rect class="{cls_of[(c, r)]}" opacity="0" x="{b.x(c)}" y="{b.y(r)}" width="{b.cell}" '
+                         f'height="{b.cell}" rx="2" fill="{b.pal.bg}"/>' for c, r, _ in b.cells))
+    line_y = b.y0 + b.grid_h + 10
+    grid_w = cols * b.step - b.gap
+    css += (f"@keyframes prog{{0%,5%{{transform:scaleX(0)}}75%,100%{{transform:scaleX(1)}}}}"
+            f".prog{{transform-box:fill-box;transform-origin:left;animation:prog {duration:.2f}s ease-in-out infinite both}}")
+    parts.append(f'<rect x="{b.x0:g}" y="{line_y:g}" width="{grid_w:g}" height="2" rx="1" fill="{b.pal.empty}"/>'
+                 f'<rect class="prog" x="{b.x0:g}" y="{line_y:g}" width="{grid_w:g}" height="2" rx="1" fill="{b.pal.head}"/>')
+    return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
+
+
 # --------------------------------------------------------------------------- dispatch
 
 GAMES = {
@@ -857,6 +891,7 @@ GAMES = {
     "fluent": ("Minesweeper", _minesweeper),
     "material": ("Breakout", _breakout),
     "kawaii_pink": ("Bow Hunt", _bow_hunt),
+    "minimal": ("Timeline", _timeline),
 }
 
 

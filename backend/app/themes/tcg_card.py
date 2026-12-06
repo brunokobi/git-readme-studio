@@ -194,6 +194,17 @@ STYLE = (
     ".holo{animation:holo 4s linear infinite}@keyframes holo{from{transform:translateX(-800px)}to{transform:translateX(800px)}}"
     ".orb{transform-box:fill-box;transform-origin:center;animation:orb 2.4s ease-in-out infinite}"
     "@keyframes orb{50%{transform:scale(1.06)}}"
+    ".tw{transform-box:fill-box;transform-origin:center;animation:tw 2.6s ease-in-out infinite both}"
+    "@keyframes tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.55)}}"
+)
+
+# Foil strength per tier: how much rainbow shows over the metal frame.
+FOIL = {"COMMON": 0.18, "RARE": 0.3, "EPIC": 0.42, "LEGENDARY": 0.55}
+# Sparkles (x, y, radius, delay) in a 800-wide card; y < 0 counts from the bottom.
+SPARKLES = (
+    (14, 120, 7, 0.0), (10, 300, 4, 1.1), (18, 520, 6, 0.6), (12, -150, 5, 1.7), (786, 90, 6, 0.9), (790, 260, 4, 0.2),
+    (784, 470, 7, 1.4), (788, -110, 5, 0.5), (120, 10, 5, 1.2), (330, 12, 4, 0.3), (560, 9, 6, 1.9), (700, 13, 4, 0.8),
+    (90, -10, 6, 0.4), (300, -12, 4, 1.5), (520, -9, 5, 0.1), (690, -12, 6, 1.0),
 )
 
 
@@ -225,7 +236,43 @@ def _defs(tier: str) -> str:
         '<stop offset=".6" stop-color="#2563EB"/><stop offset="1" stop-color="#1E1B4B"/></radialGradient>'
         '<linearGradient id="art" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E293B"/>'
         f'<stop offset="1" stop-color="{dark}"/></linearGradient>'
+        '<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5F6D"/>'
+        '<stop offset=".18" stop-color="#FFC371"/><stop offset=".34" stop-color="#FFF6A5"/><stop offset=".5" stop-color="#7CF5C7"/>'
+        '<stop offset=".66" stop-color="#6EC8FF"/><stop offset=".82" stop-color="#B28CFF"/><stop offset="1" stop-color="#FF8AD8"/></linearGradient>'
+        '<linearGradient id="holoart" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A8A"/>'
+        '<stop offset=".25" stop-color="#FFD27A"/><stop offset=".5" stop-color="#9BF0D0"/><stop offset=".75" stop-color="#8FB8FF"/>'
+        '<stop offset="1" stop-color="#E29BFF"/></linearGradient>'
+        '<linearGradient id="deep" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141729"/>'
+        '<stop offset=".6" stop-color="#16122A"/><stop offset="1" stop-color="#22123A"/></linearGradient>'
+        '<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/>'
+        '<stop offset=".55" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/></linearGradient>'
         "</defs>"
+    )
+
+
+def _sparkle(cx: float, cy: float, r: float, delay: float, color: str = "#FFFBEA") -> str:
+    """Four-point star that twinkles."""
+    k = r * 0.22
+    return (f'<path class="tw" style="animation-delay:{delay:.1f}s" d="M{cx:.1f},{cy - r:.1f} L{cx + k:.1f},{cy - k:.1f} '
+            f'L{cx + r:.1f},{cy:.1f} L{cx + k:.1f},{cy + k:.1f} L{cx:.1f},{cy + r:.1f} L{cx - k:.1f},{cy + k:.1f} '
+            f'L{cx - r:.1f},{cy:.1f} L{cx - k:.1f},{cy - k:.1f} Z" fill="{color}"/>')
+
+
+def _foil_card(w: int, h: int, rx: float, tier: str) -> str:
+    """Metal frame with a rainbow holo foil, a moving shine and twinkling sparkles; dark purple panel inside."""
+    sparkles = "".join(_sparkle(x, y if y >= 0 else h + y, r, d) for x, y, r, d in SPARKLES)
+    dots = "".join(f'<circle cx="{40 + (i * 137) % (w - 80)}" cy="{40 + (i * 89) % (h - 80)}" r="{0.6 + (i % 3) * 0.3:.1f}" '
+                   f'fill="#fff" opacity="{0.08 + (i % 4) * 0.04:.2f}"/>' for i in range(46))
+    return (
+        f'<rect width="{w}" height="{h}" rx="{rx}" fill="url(#metal)"/>'
+        f'<rect width="{w}" height="{h}" rx="{rx}" fill="url(#foil)" opacity="{FOIL[tier]}"/>'
+        f'<clipPath id="card"><rect width="{w}" height="{h}" rx="{rx}"/></clipPath>'
+        f'<g clip-path="url(#card)"><g class="holo"><rect x="0" y="0" width="300" height="{h}" '
+        'fill="url(#shine)" transform="skewX(-20)"/></g></g>'
+        f'<rect x="16" y="16" width="{w - 32}" height="{h - 32}" rx="16" fill="url(#deep)"/>'
+        f'<g>{dots}</g>'
+        f'<rect x="16" y="16" width="{w - 32}" height="{h - 32}" rx="16" fill="none" stroke="#FDE68A" stroke-opacity=".5" stroke-width="1.5"/>'
+        + sparkles
     )
 
 
@@ -335,17 +382,14 @@ class TcgCardTheme(Theme):
         tier = rarity(stats)
         light, dark, accent = RARITIES[tier]
         parts = [_defs(tier)]
-        parts.append(f'<rect width="{w}" height="{h}" rx="24" fill="url(#metal)"/>')
-        if tier == "LEGENDARY":
-            parts.append('<clipPath id="card"><rect width="800" height="440" rx="24"/></clipPath>'
-                         '<g clip-path="url(#card)"><g class="holo"><rect x="0" y="0" width="260" height="440" '
-                         'fill="url(#shine)" transform="skewX(-20)"/></g></g>')
-        parts.append(f'<rect x="16" y="16" width="{w - 32}" height="{h - 32}" rx="16" fill="{PANEL}"/>')
+        parts.append(_foil_card(w, h, 24, tier))
 
         # Name plate + HP + mana --------------------------------------------------
         parts.append(
-            f'<rect x="30" y="28" width="{w - 60}" height="44" rx="10" fill="url(#metal)" fill-opacity=".22" stroke="{accent}" stroke-opacity=".7"/>'
-            f'<text x="46" y="58" class="r ink" font-size="23" font-weight="700">{esc(_fit(stats.display_name, 520, 23))}</text>'
+            f'<rect x="30" y="28" width="{w - 60}" height="44" rx="10" fill="#000" fill-opacity=".35" stroke="url(#gold)" stroke-width="2.5"/>'
+            f'<rect x="30" y="28" width="{w - 60}" height="44" rx="10" fill="url(#metal)" fill-opacity=".14"/>'
+            + _sparkle(w - 230, 40, 8, 0.3) + _sparkle(w - 262, 60, 5, 1.2) + _sparkle(w - 196, 66, 4, 0.7)
+            + f'<text x="46" y="58" class="r ink" font-size="23" font-weight="700">{esc(_fit(stats.display_name, 520, 23))}</text>'
         )
         if opts.show("commits"):
             parts.append(
@@ -360,7 +404,7 @@ class TcgCardTheme(Theme):
 
         # Art window -------------------------------------------------------------
         ax, ay, asz = 40, 88, 236
-        parts.append(f'<rect x="{ax - 4}" y="{ay - 4}" width="{asz + 8}" height="{asz + 8}" rx="10" fill="url(#metal)"/>'
+        parts.append(f'<rect x="{ax - 4}" y="{ay - 4}" width="{asz + 8}" height="{asz + 8}" rx="10" fill="url(#gold)"/>'
                      f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="7" fill="url(#art)"/>')
         if opts.show("avatar") and stats.avatar_b64:
             parts.append(
@@ -368,7 +412,9 @@ class TcgCardTheme(Theme):
                 f'<image href="{esc(stats.avatar_b64)}" x="{ax}" y="{ay}" width="{asz}" height="{asz}" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>'
             )
         else:
-            parts.append(_emblem(ax, ay, asz, accent))
+            parts.append(f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="7" fill="url(#holoart)" opacity=".9"/>'
+                         f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="7" fill="url(#shine)" opacity=".6"/>'
+                         + _emblem(ax, ay, asz, "#B7791F") + _sparkle(ax + 26, ay + 28, 11, 0.4) + _sparkle(ax + asz - 40, ay + asz - 36, 7, 1.3))
         type_line = tx["type_line"].format(type=tx["types"][archetype(stats)])
         parts.append(
             f'<rect x="{ax - 4}" y="{ay + asz + 12}" width="{asz + 8}" height="28" rx="8" fill="url(#metal)" fill-opacity=".22" stroke="{accent}" stroke-opacity=".6"/>'
@@ -421,8 +467,8 @@ class TcgCardTheme(Theme):
         if text:
             bw = _text_px(text, 15) + 28
             parts.append(
-                f'<rect x="{w - 44 - bw:.1f}" y="{h - 72}" width="{bw:.1f}" height="34" rx="10" fill="url(#metal)" stroke="{light}"/>'
-                f'<text x="{w - 44 - bw / 2:.1f}" y="{h - 49}" text-anchor="middle" class="s" font-size="16" font-weight="800" fill="{PANEL}">{esc(text)}</text>'
+                f'<rect x="{w - 44 - bw:.1f}" y="{h - 72}" width="{bw:.1f}" height="34" rx="17" fill="url(#gold)" stroke="#FEF3C7"/>'
+                f'<text x="{w - 44 - bw / 2:.1f}" y="{h - 49}" text-anchor="middle" class="s" font-size="16" font-weight="800" fill="#3B2203">{esc(text)}</text>'
             )
         if opts.show("prs") or opts.show("streak"):
             extra = []
@@ -446,18 +492,14 @@ class TcgCardTheme(Theme):
         tier = rarity(stats)
         light, dark, accent = RARITIES[tier]
         parts = [_defs(tier), _full_defs()]
-        parts.append(f'<rect width="{w}" height="{h}" rx="26" fill="url(#metal)"/>')
-        if tier == "LEGENDARY":
-            parts.append(f'<clipPath id="card"><rect width="{w}" height="{h}" rx="26"/></clipPath>'
-                         f'<g clip-path="url(#card)"><g class="holo"><rect x="0" y="0" width="300" height="{h}" '
-                         'fill="url(#shine)" transform="skewX(-20)"/></g></g>')
-        parts.append(f'<rect x="16" y="16" width="{w - 32}" height="{h - 32}" rx="16" fill="{PANEL}"/>'
-                     f'<rect x="22" y="22" width="{w - 44}" height="{h - 44}" rx="12" fill="none" stroke="{accent}" stroke-opacity=".18"/>')
+        parts.append(_foil_card(w, h, 26, tier))
 
         # Name plate ------------------------------------------------------------
         parts.append(
-            f'<rect x="30" y="28" width="{w - 60}" height="48" rx="10" fill="url(#metal)" fill-opacity=".22" stroke="{accent}" stroke-opacity=".7"/>'
-            f'<text x="46" y="60" class="r ink" font-size="24" font-weight="700">{esc(_fit(stats.display_name, 520, 24))}</text>'
+            f'<rect x="30" y="28" width="{w - 60}" height="48" rx="10" fill="#000" fill-opacity=".35" stroke="url(#gold)" stroke-width="2.5"/>'
+            f'<rect x="30" y="28" width="{w - 60}" height="48" rx="10" fill="url(#metal)" fill-opacity=".14"/>'
+            + _sparkle(w - 230, 40, 8, 0.3) + _sparkle(w - 262, 60, 5, 1.2) + _sparkle(w - 196, 66, 4, 0.7)
+            + f'<text x="46" y="60" class="r ink" font-size="24" font-weight="700">{esc(_fit(stats.display_name, 520, 24))}</text>'
         )
         if opts.show("commits"):
             parts.append(
@@ -472,7 +514,7 @@ class TcgCardTheme(Theme):
 
         # Art window + type line ------------------------------------------------
         ax, ay, asz = 40, 92, 236
-        parts.append(f'<rect x="{ax - 4}" y="{ay - 4}" width="{asz + 8}" height="{asz + 8}" rx="10" fill="url(#metal)"/>'
+        parts.append(f'<rect x="{ax - 4}" y="{ay - 4}" width="{asz + 8}" height="{asz + 8}" rx="10" fill="url(#gold)"/>'
                      f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="7" fill="url(#art)"/>')
         if opts.show("avatar") and stats.avatar_b64:
             parts.append(
@@ -480,7 +522,9 @@ class TcgCardTheme(Theme):
                 f'<image href="{esc(stats.avatar_b64)}" x="{ax}" y="{ay}" width="{asz}" height="{asz}" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>'
             )
         else:
-            parts.append(_emblem(ax, ay, asz, accent))
+            parts.append(f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="7" fill="url(#holoart)" opacity=".9"/>'
+                         f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="7" fill="url(#shine)" opacity=".6"/>'
+                         + _emblem(ax, ay, asz, "#B7791F") + _sparkle(ax + 26, ay + 28, 11, 0.4) + _sparkle(ax + asz - 40, ay + asz - 36, 7, 1.3))
         parts.append(_gem(ax + asz - 18, ay + 22, 12, accent, light))
         type_line = tx["type_line"].format(type=tx["types"][archetype(stats)])
         parts.append(
@@ -538,8 +582,8 @@ class TcgCardTheme(Theme):
         if text:
             bw = _text_px(text, 14) + 28
             parts.append(
-                f'<rect x="{w - 44 - bw:.1f}" y="{fy - 17}" width="{bw:.1f}" height="30" rx="10" fill="url(#metal)" stroke="{light}"/>'
-                f'<text x="{w - 44 - bw / 2:.1f}" y="{fy + 4}" text-anchor="middle" class="s" font-size="15" font-weight="800" fill="{PANEL}">{esc(text)}</text>'
+                f'<rect x="{w - 44 - bw:.1f}" y="{fy - 17}" width="{bw:.1f}" height="30" rx="15" fill="url(#gold)" stroke="#FEF3C7"/>'
+                f'<text x="{w - 44 - bw / 2:.1f}" y="{fy + 4}" text-anchor="middle" class="s" font-size="15" font-weight="800" fill="#3B2203">{esc(text)}</text>'
             )
         if opts.custom_title:
             parts.append(f'<text x="{w / 2}" y="{h - 4}" text-anchor="middle" class="s" font-size="9" fill="{PANEL}"'
@@ -579,7 +623,7 @@ class TcgCardTheme(Theme):
             label = _fit(labels[key], tw - 8, label_size + (0 if lang in NO_SPACING else 1))
             out.append(
                 f'<g class="deal" style="animation-delay:{0.04 * i:.2f}s">'
-                f'<rect x="{tx_:.1f}" y="{ty}" width="{tw:.1f}" height="50" rx="7" fill="#fff" fill-opacity=".04" stroke="{accent}" stroke-opacity=".35"/>'
+                f'<rect x="{tx_:.1f}" y="{ty}" width="{tw:.1f}" height="50" rx="7" fill="{color}" fill-opacity=".07" stroke="{color}" stroke-opacity=".75" stroke-width="1.3"/>'
                 f'<text x="{tx_ + 8:.1f}" y="{ty + 15}" class="s" font-size="9" font-weight="800" fill="{color}">{esc(codes[key])}</text>'
                 f'<text x="{tx_ + tw / 2:.1f}" y="{ty + 33}" text-anchor="middle" class="s ink" font-size="17" font-weight="800">{esc(fmt_compact(value))}</text>'
                 f'<text x="{tx_ + tw / 2:.1f}" y="{ty + 45}" text-anchor="middle" class="s dim" font-size="{label_size:g}" font-weight="700"'
@@ -685,7 +729,7 @@ class TcgCardTheme(Theme):
             meta = f"{_fit(repo.primary_language or tx['unknown'], cw - 210, 9)} · {tx['rarity'][r_tier]}"
             out.append(
                 f'<g class="deal" style="animation-delay:{0.25 + 0.05 * i:.2f}s">'
-                f'<rect x="{cx:.1f}" y="{cy}" width="{cw:.1f}" height="{rh}" rx="7" fill="url(#slot)" stroke="{r_accent}" stroke-opacity=".75"/>'
+                f'<rect x="{cx:.1f}" y="{cy}" width="{cw:.1f}" height="{rh}" rx="7" fill="url(#slot)" stroke="{r_accent}" stroke-width="1.5"/>'
                 f'<rect x="{cx + 3:.1f}" y="{cy + 3}" width="4" height="{rh - 6}" rx="2" fill="{esc(repo.language_color)}"/>'
                 f'<text x="{cx + 26:.1f}" y="{cy + 22}" text-anchor="middle" class="r" font-size="15" font-weight="700" fill="{r_light}">{i + 1}</text>'
                 + _gem(cx + 46, cy + rh / 2, 6, r_accent, r_light)
