@@ -14,11 +14,12 @@ import {
   markdownSnippet,
   normalizeUsername,
   readUrlState,
+  supportsFull,
   supportsLight,
   visitorUrl,
   writeUrlState,
 } from "./lib/studio";
-import type { CardOptions, ExportFormat, Mode, ThemesResponse } from "./types";
+import type { CardOptions, ExportFormat, Layout, Mode, ThemesResponse } from "./types";
 
 const initial = readUrlState();
 
@@ -40,6 +41,7 @@ export default function App() {
   const [mode, setMode] = useState<Mode>(initial.mode ?? "dark");
   const [hide, setHide] = useState<string[]>(initial.hide ?? []);
   const [customTitle, setCustomTitle] = useState(initial.customTitle ?? "");
+  const [layout, setLayout] = useState<Layout>(initial.layout ?? "compact");
 
   useEffect(() => {
     fetch("/api/themes")
@@ -50,11 +52,11 @@ export default function App() {
 
   const themeInfo = catalog.themes.find((t) => t.id === (catalog.aliases[theme] ?? theme)) ?? catalog.themes[0];
   const title = useDebounced(customTitle, 450);
-  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title };
+  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout };
 
   useEffect(() => {
     writeUrlState(options);
-  }, [user, themeInfo.id, mode, hide, title]);
+  }, [user, themeInfo.id, mode, hide, title, layout]);
 
   const previewSrc = user ? cardUrl(options, themeInfo, "") : demoUrl(options, themeInfo);
   const snippets: Record<ExportFormat, string> = useMemo(
@@ -63,7 +65,7 @@ export default function App() {
       html: user ? htmlSnippet(options, themeInfo) : "",
       actions: user ? actionsSnippet(options, themeInfo) : "",
     }),
-    [user, themeInfo, mode, hide, title],
+    [user, themeInfo, mode, hide, title, layout],
   );
 
   const onLoadProfile = (event: FormEvent) => {
@@ -157,6 +159,27 @@ export default function App() {
                 ))}
               </div>
               {!supportsLight(themeInfo) && <p className="mt-1 text-xs text-slate-500">Este tema tem só a versão escura.</p>}
+            </div>
+
+            <div>
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">Layout</span>
+              <div className="inline-flex rounded-lg border border-slate-700 p-0.5">
+                {(["compact", "full"] as Layout[]).map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    disabled={l === "full" && !supportsFull(themeInfo)}
+                    onClick={() => setLayout(l)}
+                    aria-pressed={layout === l}
+                    className={`rounded-md px-3 py-1 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                      layout === l && (l === "compact" || supportsFull(themeInfo)) ? "bg-slate-700 text-white" : "text-slate-400"
+                    }`}
+                  >
+                    {l === "compact" ? "Compacto" : "Completo (top 10)"}
+                  </button>
+                ))}
+              </div>
+              {!supportsFull(themeInfo) && <p className="mt-1 text-xs text-slate-500">Layout completo disponível por enquanto no tema Arcade.</p>}
             </div>
 
             <div>

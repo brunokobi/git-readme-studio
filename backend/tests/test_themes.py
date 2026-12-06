@@ -32,6 +32,24 @@ def test_render_sample(theme_id, mode):
     assert "octodev" in svg
 
 
+@pytest.mark.parametrize("theme_id", [t for t, theme in THEMES.items() if "full" in theme.layouts])
+def test_render_full_layout(theme_id):
+    svg = THEMES[theme_id].render(sample_stats(), build_options(None, None, None, "full"))
+    assert_safe_svg(svg)
+    assert "10TH" in svg or theme_id != "arcade"
+    empty = sample_stats().model_copy(update={"languages": [], "top_repos": [], "recent_activity": []})
+    assert_safe_svg(THEMES[theme_id].render(empty, build_options(None, ",".join(HIDEABLE), None, "full")))
+    assert_safe_svg(THEMES[theme_id].render(empty, build_options(None, None, None, "full")))
+
+
+def test_longest_streak_and_weekdays():
+    from app.github_service import compute_longest_streak, weekday_totals
+
+    days = {date(2026, 11, d): 1 for d in (2, 3, 4, 10, 11)}
+    assert compute_longest_streak(days) == 3
+    assert weekday_totals({date(2026, 12, 7): 5})[0] == 5  # 2026-12-07 is a Monday
+
+
 @pytest.mark.parametrize("theme_id", list(THEMES))
 def test_render_hostile_text_is_escaped(theme_id):
     stats = sample_stats().model_copy(update={

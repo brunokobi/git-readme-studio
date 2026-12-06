@@ -19,7 +19,7 @@ from ..models import UserStats
 
 HIDEABLE = frozenset(
     {"commits", "prs", "issues", "stars", "forks", "repos", "followers", "streak", "age",
-     "languages", "top_repos", "avatar"}
+     "languages", "top_repos", "avatar", "activity"}
 )
 
 REDUCED_MOTION = "@media (prefers-reduced-motion: reduce){*{animation:none!important}}"
@@ -33,6 +33,7 @@ class RenderOptions:
     mode: Literal["dark", "light"] = "dark"
     hide: frozenset[str] = field(default_factory=frozenset)
     custom_title: str | None = None
+    layout: Literal["compact", "full"] = "compact"
 
     def show(self, key: str) -> bool:
         return key not in self.hide
@@ -44,6 +45,8 @@ class Theme(ABC):
     group: ClassVar[Literal["games", "corporate"]]
     description: ClassVar[str]
     modes: ClassVar[tuple[str, ...]] = ("dark",)
+    # "full" = taller card with more stats; themes that don't offer it ignore the option.
+    layouts: ClassVar[tuple[str, ...]] = ("compact",)
 
     @abstractmethod
     def render(self, stats: UserStats, opts: RenderOptions) -> str: ...
@@ -56,7 +59,7 @@ class Theme(ABC):
 
     def info(self) -> dict:
         return {"id": self.id, "name": self.name, "group": self.group,
-                "description": self.description, "modes": list(self.modes)}
+                "description": self.description, "modes": list(self.modes), "layouts": list(self.layouts)}
 
 
 # --------------------------------------------------------------------------- text

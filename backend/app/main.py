@@ -88,9 +88,10 @@ async def card(
     mode: str | None = Query(None, pattern="^(dark|light)$"),
     hide: str | None = Query(None, max_length=200),
     custom_title: str | None = Query(None, max_length=40),
+    layout: str | None = Query(None, pattern="^(compact|full)$"),
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
-    opts = build_options(mode, hide, custom_title)
+    opts = build_options(mode, hide, custom_title, layout)
     username = user.strip().lstrip("@")
 
     if not github_service.is_valid_username(username):
@@ -124,10 +125,11 @@ async def demo(
     mode: str | None = Query(None, pattern="^(dark|light)$"),
     hide: str | None = Query(None, max_length=200),
     custom_title: str | None = Query(None, max_length=40),
+    layout: str | None = Query(None, pattern="^(compact|full)$"),
 ) -> Response:
     """Card with a fixed sample profile: used by the studio gallery, never calls GitHub."""
     chosen = get_theme(theme, settings.default_theme)
-    return _svg(chosen.render(sample_stats(), build_options(mode, hide, custom_title)), max_age=3600)
+    return _svg(chosen.render(sample_stats(), build_options(mode, hide, custom_title, layout)), max_age=3600)
 
 
 @app.api_route("/api/visitor.svg", methods=["GET", "HEAD"])

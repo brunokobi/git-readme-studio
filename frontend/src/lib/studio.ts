@@ -29,6 +29,7 @@ export const HIDE_LABELS: Record<string, string> = {
   languages: "Linguagens",
   top_repos: "Top repositórios",
   avatar: "Avatar",
+  activity: "Mapa de atividade",
 };
 
 export const FALLBACK_THEMES: ThemesResponse = {
@@ -36,7 +37,7 @@ export const FALLBACK_THEMES: ThemesResponse = {
     { id: "matrix_8bit", name: "Matrix 8-Bit", group: "games", description: "Terminal retro verde com assinatura.", modes: ["dark"] },
     { id: "neon_sunset", name: "Neon Sunset HUD", group: "games", description: "HUD neon de mundo aberto.", modes: ["dark"] },
     { id: "rpg", name: "Fantasy RPG Sheet", group: "games", description: "Ficha de personagem.", modes: ["dark"] },
-    { id: "arcade", name: "Arcade High Score", group: "games", description: "Tela de fliperama.", modes: ["dark"] },
+    { id: "arcade", name: "Arcade High Score", group: "games", description: "Tela de fliperama.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "scifi_hud", name: "Sci-Fi Tactical HUD", group: "games", description: "Visor tático de cockpit.", modes: ["dark"] },
     { id: "tcg_card", name: "Trading Card", group: "games", description: "Carta colecionável.", modes: ["dark"] },
     { id: "football_manager", name: "Tactical Scout", group: "games", description: "Relatório de olheiro.", modes: ["dark"] },
@@ -51,6 +52,10 @@ export function supportsLight(theme: ThemeInfo | undefined): boolean {
   return !!theme?.modes.includes("light");
 }
 
+export function supportsFull(theme: ThemeInfo | undefined): boolean {
+  return !!theme?.layouts?.includes("full");
+}
+
 function cardParams(opts: CardOptions, theme: ThemeInfo | undefined, withUser: boolean): URLSearchParams {
   const params = new URLSearchParams();
   if (withUser) params.set("user", opts.user);
@@ -58,6 +63,7 @@ function cardParams(opts: CardOptions, theme: ThemeInfo | undefined, withUser: b
   if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
   if (opts.hide.length) params.set("hide", opts.hide.join(","));
   if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
+  if (supportsFull(theme) && opts.layout === "full") params.set("layout", "full");
   return params;
 }
 
@@ -96,6 +102,7 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined):
   if (supportsLight(theme) && opts.mode === "light") inputs.push("          mode: light");
   if (opts.hide.length) inputs.push(`          hide: ${opts.hide.join(",")}`);
   if (opts.customTitle.trim()) inputs.push(`          custom_title: ${yamlQuote(opts.customTitle.trim())}`);
+  if (supportsFull(theme) && opts.layout === "full") inputs.push("          layout: full");
   inputs.push("          out: stats.svg");
   return `# .github/workflows/update-readme-stats.yml no repositório ${opts.user}/${opts.user}
 # Não precisa de nenhum segredo: usa o token automático do GitHub.
@@ -138,6 +145,7 @@ export function readUrlState(): Partial<CardOptions> {
   if (q.get("mode") === "light" || q.get("mode") === "dark") state.mode = q.get("mode") as CardOptions["mode"];
   if (q.get("hide")) state.hide = q.get("hide")!.split(",").filter(Boolean);
   if (q.get("custom_title")) state.customTitle = q.get("custom_title")!;
+  if (q.get("layout") === "full") state.layout = "full";
   return state;
 }
 
@@ -148,5 +156,6 @@ export function writeUrlState(opts: CardOptions): void {
   if (opts.mode === "light") params.set("mode", "light");
   if (opts.hide.length) params.set("hide", opts.hide.join(","));
   if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
+  if (opts.layout === "full") params.set("layout", "full");
   window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
 }

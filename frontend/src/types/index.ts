@@ -1,5 +1,6 @@
 export type ThemeGroup = "games" | "corporate";
 export type Mode = "dark" | "light";
+export type Layout = "compact" | "full";
 
 export interface ThemeInfo {
   id: string;
@@ -7,6 +8,7 @@ export interface ThemeInfo {
   group: ThemeGroup;
   description: string;
   modes: string[];
+  layouts?: string[];
 }
 
 export interface ThemesResponse {
@@ -21,6 +23,7 @@ export interface CardOptions {
   mode: Mode;
   hide: string[];
   customTitle: string;
+  layout: Layout;
 }
 
 export type ExportFormat = "markdown" | "html" | "actions";

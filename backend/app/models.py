@@ -28,6 +28,7 @@ class UserStats(BaseModel):
     company: str | None = None
     avatar_url: str | None = None
     avatar_b64: str | None = None  # data URI, embedded so camo never has to fetch it
+    avatar_small_b64: str | None = None  # 32px version, scaled up for pixel-art portraits
     total_commits: int = 0
     total_prs: int = 0
     total_issues: int = 0
@@ -36,12 +37,15 @@ class UserStats(BaseModel):
     public_repos: int = 0
     followers: int = 0
     streak_days: int = 0
+    longest_streak_days: int = 0  # within the last 12 months (GraphQL) or ~90 days (REST)
     account_age_years: int = 0
     contributions_last_year: int = 0
-    # Daily contribution counts, oldest -> newest, at most 84 days.
+    # Daily contribution counts, oldest -> newest, at most 84 days, ending on recent_activity_end.
     recent_activity: list[int] = Field(default_factory=list)
+    recent_activity_end: str | None = None  # ISO date of the last entry
+    weekday_totals: list[int] = Field(default_factory=lambda: [0] * 7)  # Monday..Sunday
     languages: list[LanguageStat] = Field(default_factory=list)  # top 5 by bytes
-    top_repos: list[RepoHighlight] = Field(default_factory=list)  # top 3 by stars
+    top_repos: list[RepoHighlight] = Field(default_factory=list)  # top 10 by stars (most themes show 3)
     source: Literal["graphql", "rest", "sample"] = "graphql"
 
     @property

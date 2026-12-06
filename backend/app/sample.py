@@ -19,9 +19,12 @@ def sample_stats() -> UserStats:
         public_repos=63,
         followers=842,
         streak_days=17,
+        longest_streak_days=45,
         account_age_years=8,
         contributions_last_year=1342,
         recent_activity=activity,
+        recent_activity_end="2026-12-05",
+        weekday_totals=[212, 268, 241, 230, 199, 104, 88],
         languages=[
             LanguageStat(name="Python", color="#3572A5", percentage=41.2, bytes_count=2_400_000),
             LanguageStat(name="TypeScript", color="#3178C6", percentage=27.5, bytes_count=1_600_000),
@@ -39,6 +42,19 @@ def sample_stats() -> UserStats:
             RepoHighlight(name="dotfiles", description="My <terminal> & editor setup",
                           stars=97, forks=31, primary_language="Shell", language_color="#89E051",
                           updated_at="2026-09-15T10:00:00Z"),
+            *[
+                RepoHighlight(name=name, stars=stars, forks=forks, primary_language=lang, language_color=color,
+                              updated_at="2026-08-01T10:00:00Z")
+                for name, stars, forks, lang, color in (
+                    ("pixel-quest", 74, 12, "TypeScript", "#3178C6"),
+                    ("data-lab", 58, 9, "Python", "#3572A5"),
+                    ("k8s-recipes", 41, 15, "Shell", "#89E051"),
+                    ("go-cache", 33, 4, "Go", "#00ADD8"),
+                    ("notes", 21, 2, "", "#8B949E"),
+                    ("sql-snippets", 12, 3, "PLpgSQL", "#336790"),
+                    ("hello-world", 5, 1, "Python", "#3572A5"),
+                )
+            ],
         ],
         source="sample",
     )

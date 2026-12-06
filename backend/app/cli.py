@@ -15,7 +15,7 @@ from .themes import THEMES, build_options, get_theme
 
 async def _main(args: argparse.Namespace) -> int:
     theme = get_theme(args.theme)
-    opts = build_options(args.mode, args.hide, args.custom_title)
+    opts = build_options(args.mode, args.hide, args.custom_title, args.layout)
     try:
         stats = sample_stats() if args.sample else await get_user_stats(args.user)
         svg = theme.render(stats, opts)
@@ -38,6 +38,7 @@ def main() -> None:
     parser.add_argument("--mode", default="dark", choices=["dark", "light"])
     parser.add_argument("--hide", default="")
     parser.add_argument("--custom-title", default=None)
+    parser.add_argument("--layout", default="compact", choices=["compact", "full"])
     parser.add_argument("--out", default="stats.svg")
     parser.add_argument("--sample", action="store_true", help="render the built-in sample profile")
     args = parser.parse_args()

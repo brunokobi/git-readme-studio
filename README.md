@@ -56,6 +56,11 @@ Prints gerados com um perfil de exemplo. O nome em código é o valor do parâme
 | <img src="docs/themes/rpg.png" alt="rpg" width="400" /> | <img src="docs/themes/arcade.png" alt="arcade" width="400" /> |
 | Ficha de personagem: classe pela linguagem, nível, XP e atributos | Fliperama: high score, combo pelo streak e ranking dos repositórios |
 
+| `arcade` · `layout=full` (top 10, mapa de 12 semanas, BEST COMBO) | |
+|:---:|:---:|
+| <img src="docs/themes/arcade_full.png" alt="arcade layout full" width="400" /> | |
+| Placar top 10 dos repositórios, retrato pixelado, mapa de atividade e dia de pico | |
+
 | `scifi_hud` | `tcg_card` |
 |:---:|:---:|
 | <img src="docs/themes/scifi_hud.png" alt="scifi_hud" width="400" /> | <img src="docs/themes/tcg_card.png" alt="tcg_card" width="400" /> |
@@ -121,8 +126,9 @@ Centralizado, com HTML:
 | `user` | seu login do GitHub (**obrigatório**) | |
 | `theme` | `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `football_manager`, `fluent`, `material` | `matrix_8bit` |
 | `mode` | `dark` ou `light` (só `fluent` e `material` mudam) | `dark` |
-| `hide` | métricas a ocultar, separadas por vírgula: `commits`, `prs`, `issues`, `stars`, `forks`, `repos`, `followers`, `streak`, `age`, `languages`, `top_repos`, `avatar` | |
+| `hide` | métricas a ocultar, separadas por vírgula: `commits`, `prs`, `issues`, `stars`, `forks`, `repos`, `followers`, `streak`, `age`, `languages`, `top_repos`, `avatar`, `activity` | |
 | `custom_title` | título ou assinatura curta (até 24 caracteres) | depende do tema |
+| `layout` | `compact` ou `full` (card mais alto com top 10 e mais estatísticas; por enquanto só no `arcade`) | `compact` |
 
 Exemplos:
 
@@ -130,6 +136,7 @@ Exemplos:
 /api/card?user=octocat&theme=fluent&mode=light
 /api/card?user=octocat&theme=rpg&hide=issues,forks
 /api/card?user=octocat&theme=matrix_8bit&custom_title=BK
+/api/card?user=octocat&theme=arcade&layout=full
 ```
 
 Os nomes da especificação original continuam aceitos: `gta_vi` → `neon_sunset`, `ms_fluent` → `fluent`, `google_material` → `material`.
@@ -164,6 +171,7 @@ O próprio GitHub gera o card uma vez por dia e salva no seu repositório. **Nã
              # mode: light             # fluent / material
              # hide: issues,forks
              # custom_title: "BK"
+             # layout: full            # arcade: top 10 e mais estatísticas
              out: stats.svg
          - name: Commit card
            run: |

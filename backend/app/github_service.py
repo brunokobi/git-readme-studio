@@ -109,7 +109,9 @@ async def _collect(username: str) -> UserStats:
         if stats is None:
             stats = await _fetch_rest(client, username, settings.tokens[0] if settings.tokens else None)
         if stats.avatar_url:
-            stats.avatar_b64 = await _fetch_avatar(client, stats.avatar_url)
+            stats.avatar_b64, stats.avatar_small_b64 = await asyncio.gather(
+                _fetch_avatar(client, stats.avatar_url, 128), _fetch_avatar(client, stats.avatar_url, 32)
+            )
         return stats
 
 
@@ -147,6 +149,23 @@ def compute_streak(days: dict[date, int], today: date | None = None) -> int:
     return streak
 
 
+def compute_longest_streak(days: dict[date, int]) -> int:
+    best = run = 0
+    previous: date | None = None
+    for day in sorted(d for d, count in days.items() if count > 0):
+        run = run + 1 if previous is not None and day - previous == timedelta(days=1) else 1
+        best = max(best, run)
+        previous = day
+    return best
+
+
+def weekday_totals(days: dict[date, int]) -> list[int]:
+    totals = [0] * 7
+    for day, count in days.items():
+        totals[day.weekday()] += count
+    return totals
+
+
 def _recent_series(days: dict[date, int], today: date | None = None) -> list[int]:
     today = today or datetime.now(timezone.utc).date()
     return [days.get(today - timedelta(days=offset), 0) for offset in range(RECENT_DAYS - 1, -1, -1)]
@@ -168,8 +187,8 @@ def _language_stats(totals: dict[str, int], colors: dict[str, str]) -> list[Lang
     ]
 
 
-async def _fetch_avatar(client: httpx.AsyncClient, url: str) -> str | None:
-    sized = f"{url}{'&' if '?' in url else '?'}s=128"
+async def _fetch_avatar(client: httpx.AsyncClient, url: str, size: int) -> str | None:
+    sized = f"{url}{'&' if '?' in url else '?'}s={size}"
     try:
         resp = await client.get(sized, headers={"Accept": "image/*"})
         if resp.status_code != 200 or len(resp.content) > MAX_AVATAR_BYTES:
@@ -280,7 +299,7 @@ async def _fetch_graphql(client: httpx.AsyncClient, username: str, token: str) -
             language_color=(repo.get("primaryLanguage") or {}).get("color") or DEFAULT_LANG_COLOR,
             updated_at=repo["updatedAt"],
         )
-        for repo in sorted(repos, key=lambda r: (r["stargazerCount"], r["forkCount"], r["updatedAt"]), reverse=True)[:3]
+        for repo in sorted(repos, key=lambda r: (r["stargazerCount"], r["forkCount"], r["updatedAt"]), reverse=True)[:10]
     ]
 
     return UserStats(
@@ -298,9 +317,12 @@ async def _fetch_graphql(client: httpx.AsyncClient, username: str, token: str) -
         public_repos=user["repositories"]["totalCount"],
         followers=user["followers"]["totalCount"],
         streak_days=compute_streak(days, last_day),
+        longest_streak_days=compute_longest_streak(days),
         account_age_years=_account_age_years(user["createdAt"]),
         contributions_last_year=calendar["totalContributions"],
         recent_activity=_recent_series(days, last_day),
+        recent_activity_end=last_day.isoformat() if last_day else None,
+        weekday_totals=weekday_totals(days),
         languages=_language_stats(totals, colors),
         top_repos=top_repos,
         source="graphql",
@@ -381,7 +403,7 @@ async def _fetch_rest(client: httpx.AsyncClient, username: str, token: str | Non
             language_color=LANGUAGE_COLORS.get(repo.get("language") or "", DEFAULT_LANG_COLOR),
             updated_at=repo.get("pushed_at") or repo.get("updated_at") or "",
         )
-        for repo in sorted(repos, key=lambda r: (r.get("stargazers_count", 0), r.get("forks_count", 0)), reverse=True)[:3]
+        for repo in sorted(repos, key=lambda r: (r.get("stargazers_count", 0), r.get("forks_count", 0)), reverse=True)[:10]
     ]
     recent = _recent_series(days)
 
@@ -400,9 +422,12 @@ async def _fetch_rest(client: httpx.AsyncClient, username: str, token: str | Non
         public_repos=user.get("public_repos", 0),
         followers=user.get("followers", 0),
         streak_days=compute_streak(days),
+        longest_streak_days=compute_longest_streak(days),
         account_age_years=_account_age_years(user["created_at"]),
         contributions_last_year=sum(recent),
         recent_activity=recent,
+        recent_activity_end=datetime.now(timezone.utc).date().isoformat(),
+        weekday_totals=weekday_totals(days),
         languages=_language_stats(totals, {}),
         top_repos=top_repos,
         source="rest",

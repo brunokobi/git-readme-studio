@@ -27,10 +27,17 @@ def get_theme(theme_id: str | None, default: str = "matrix_8bit") -> Theme:
     return THEMES.get(key) or THEMES[default]
 
 
-def build_options(mode: str | None = None, hide: str | None = None, custom_title: str | None = None) -> RenderOptions:
+def build_options(
+    mode: str | None = None, hide: str | None = None, custom_title: str | None = None, layout: str | None = None
+) -> RenderOptions:
     hidden = frozenset(part.strip().lower() for part in (hide or "").split(",") if part.strip()) & HIDEABLE
     title = " ".join((custom_title or "").split())[:24] or None
-    return RenderOptions(mode="light" if (mode or "").lower() == "light" else "dark", hide=hidden, custom_title=title)
+    return RenderOptions(
+        mode="light" if (mode or "").lower() == "light" else "dark",
+        hide=hidden,
+        custom_title=title,
+        layout="full" if (layout or "").lower() == "full" else "compact",
+    )
 
 
 __all__ = ["ALIASES", "HIDEABLE", "THEMES", "RenderOptions", "Theme", "build_options", "get_theme"]

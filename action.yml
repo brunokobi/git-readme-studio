@@ -19,6 +19,9 @@ inputs:
   custom_title:
     description: Optional signature/title shown on the card
     default: ""
+  layout:
+    description: compact | full (full = taller card with top 10 and more stats; arcade only for now)
+    default: compact
   out:
     description: Output path of the SVG
     default: stats.svg
@@ -42,9 +45,10 @@ runs:
         INPUT_MODE: ${{ inputs.mode }}
         INPUT_HIDE: ${{ inputs.hide }}
         INPUT_TITLE: ${{ inputs.custom_title }}
+        INPUT_LAYOUT: ${{ inputs.layout }}
         INPUT_OUT: ${{ github.workspace }}/${{ inputs.out }}
       run: |
         mkdir -p "$(dirname "$INPUT_OUT")"
-        args=(--user "$INPUT_USER" --theme "$INPUT_THEME" --mode "$INPUT_MODE" --hide "$INPUT_HIDE" --out "$INPUT_OUT")
+        args=(--user "$INPUT_USER" --theme "$INPUT_THEME" --mode "$INPUT_MODE" --hide "$INPUT_HIDE" --layout "$INPUT_LAYOUT" --out "$INPUT_OUT")
         if [ -n "$INPUT_TITLE" ]; then args+=(--custom-title "$INPUT_TITLE"); fi
         python -m app.cli "${args[@]}"
