@@ -108,16 +108,16 @@ Um SVG separado, para usar junto com o card: um joguinho animado em cima do seu 
 
 | Tema | Jogo |
 |---|---|
-| `matrix_8bit`, `arcade` | **Snake**: a cobrinha come cada dia com contribuição |
-| `neon_sunset` | **Night Drive**: um carro neon percorre as faixas recolhendo os dias |
-| `rpg` | **Treasure Hunt**: um herói explora a masmorra coletando moedas e gemas |
-| `scifi_hud` | **Space Defense**: uma nave varre as colunas a laser |
-| `tcg_card` | **Memory Duel**: cartas viradas para baixo revelam o ano em onda |
-| `football_manager` | **Dribble**: a bola dribla por todos os dias ativos até o GOAL! |
-| `fluent` | **Minesweeper**: um clique abre o tabuleiro em cascata |
-| `material` | **Breakout**: raquete e bolinha quebram o calendário coluna por coluna |
+| `matrix_8bit`, `arcade` | **Cobrinha** (Snake): a cobrinha come cada dia com contribuição |
+| `neon_sunset` | **Corrida Noturna** (Night Drive): um carro neon percorre as faixas recolhendo os dias |
+| `rpg` | **Caça ao Tesouro** (Treasure Hunt): um herói explora a masmorra coletando moedas e gemas |
+| `scifi_hud` | **Defesa Espacial** (Space Defense): uma nave varre as colunas a laser |
+| `tcg_card` | **Duelo da Memória** (Memory Duel): cartas viradas para baixo revelam o ano em onda |
+| `football_manager` | **Drible** (Dribble): a bola dribla por todos os dias ativos até o GOL! |
+| `fluent` | **Campo Minado** (Minesweeper): um clique abre o tabuleiro em cascata |
+| `material` | **Quebra-Blocos** (Breakout): raquete e bolinha quebram o calendário coluna por coluna |
 
-No servidor público são os **últimos ~90 dias**; quem hospeda o próprio servidor com `GITHUB_TOKEN` (ou usa a GitHub Action) tem o **ano inteiro**.
+O nome e os textos do jogo seguem o `lang` (ex.: `Campo Minado`, `扫雷`, `Schatzsuche`). No servidor público são os **últimos ~90 dias**; quem hospeda o próprio servidor com `GITHUB_TOKEN` (ou usa a GitHub Action) tem o **ano inteiro**.
 
 <img src="docs/themes/games.png" alt="Minijogos de cada tema" width="820" />
 
