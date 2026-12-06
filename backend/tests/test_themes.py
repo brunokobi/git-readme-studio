@@ -156,3 +156,61 @@ def test_geo_label_formats():
     assert _label({"city": "Vitória", "region_code": "ES", "country_code": "BR"}) == "VITÓRIA, ES - BR"
     assert _label({"country_code": "BR"}) == "BR"
     assert _label({"error": True, "reason": "RateLimited"}) is None
+
+
+# ---------------------------------------------------------------- snake, arcade extras, player card
+
+from app.themes.arcade import achievements, grade  # noqa: E402
+from app.themes.football_manager import attributes, overall, tier_of  # noqa: E402
+from app.themes.snake import plan_path, render_snake  # noqa: E402
+
+
+@pytest.mark.parametrize("theme_id", sorted(THEMES))
+@pytest.mark.parametrize("mode", ["dark", "light"])
+def test_snake_renders_valid_svg(theme_id, mode):
+    svg = render_snake(sample_stats(), theme_id, build_options(mode))
+    assert_safe_svg(svg)
+    assert "@keyframes snake" in svg
+
+
+def test_snake_empty_calendar():
+    stats = sample_stats().model_copy(update={"calendar": [0] * 30})
+    svg = render_snake(stats, "arcade", build_options())
+    assert_safe_svg(svg)
+    assert "Nothing to eat yet" in svg
+
+
+def test_snake_path_eats_every_target():
+    targets = {(0, 0), (3, 2), (5, 6), (1, 4)}
+    points, eaten = plan_path(targets, (-2, 0))
+    assert set(eaten) == targets
+    assert points[0] == (0, -2, 0)
+    steps = [p[0] for p in points]
+    assert steps == sorted(steps)
+
+
+def test_api_snake_and_demo():
+    r = client.get("/api/demo/snake?theme=material&mode=light")
+    assert r.status_code == 200 and "image/svg+xml" in r.headers["content-type"]
+    r = client.get("/api/snake?user=-bad-")
+    assert r.status_code == 200 and "INVALID USERNAME" in r.text
+
+
+def test_arcade_grade_and_achievements():
+    stats = sample_stats()
+    assert grade(stats) in "SABCD"
+    empty = stats.model_copy(update=dict(total_commits=0, total_stars=0, total_prs=0, followers=0,
+                                         contributions_last_year=0, longest_streak_days=0, languages=[],
+                                         account_age_years=0, weekday_totals=[0] * 7))
+    assert grade(empty) == "D"
+    assert not any(ok for _, _, ok in achievements(empty))
+    assert len(achievements(stats)) == 8
+
+
+def test_player_card_tiers():
+    stats = sample_stats()
+    assert tier_of(overall(attributes(stats))) == "special"
+    low = stats.model_copy(update=dict(total_commits=10, total_prs=0, total_issues=0, contributions_last_year=5,
+                                       total_stars=0, followers=0, longest_streak_days=1, account_age_years=0))
+    assert tier_of(overall(attributes(low))) == "bronze"
+    assert [tier_of(v) for v in (60, 70, 80, 90)] == ["bronze", "silver", "gold", "special"]

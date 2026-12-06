@@ -44,6 +44,9 @@ class UserStats(BaseModel):
     recent_activity: list[int] = Field(default_factory=list)
     recent_activity_end: str | None = None  # ISO date of the last entry
     weekday_totals: list[int] = Field(default_factory=lambda: [0] * 7)  # Monday..Sunday
+    # Full contribution calendar, oldest -> newest (up to 371 days with GraphQL, ~91 with REST).
+    calendar: list[int] = Field(default_factory=list)
+    calendar_end: str | None = None  # ISO date of the last entry
     languages: list[LanguageStat] = Field(default_factory=list)  # top 5 by bytes
     top_repos: list[RepoHighlight] = Field(default_factory=list)  # top 10 by stars (most themes show 3)
     source: Literal["graphql", "rest", "sample"] = "graphql"

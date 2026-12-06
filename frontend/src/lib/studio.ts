@@ -40,7 +40,7 @@ export const FALLBACK_THEMES: ThemesResponse = {
     { id: "arcade", name: "Arcade High Score", group: "games", description: "Tela de fliperama.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "scifi_hud", name: "Sci-Fi Tactical HUD", group: "games", description: "Visor tático de cockpit.", modes: ["dark"] },
     { id: "tcg_card", name: "Trading Card", group: "games", description: "Carta colecionável.", modes: ["dark"] },
-    { id: "football_manager", name: "Tactical Scout", group: "games", description: "Relatório de olheiro.", modes: ["dark"] },
+    { id: "football_manager", name: "Football Player Card", group: "games", description: "Carta de jogador colecionável.", modes: ["dark"] },
     { id: "fluent", name: "Fluent Enterprise", group: "corporate", description: "Painel executivo.", modes: ["light", "dark"] },
     { id: "material", name: "Material Console", group: "corporate", description: "Console Material.", modes: ["light", "dark"] },
   ],
@@ -75,12 +75,30 @@ export function demoUrl(opts: Omit<CardOptions, "user">, theme: ThemeInfo | unde
   return `/api/demo?${cardParams({ ...opts, user: "" }, theme, false)}`;
 }
 
+function snakeParams(opts: Omit<CardOptions, "user"> & { user?: string }, theme: ThemeInfo | undefined): URLSearchParams {
+  const params = new URLSearchParams();
+  if (opts.user) params.set("user", opts.user);
+  params.set("theme", opts.theme);
+  if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
+  return params;
+}
+
+export function snakeUrl(opts: CardOptions, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
+  return `${base}/api/snake?${snakeParams(opts, theme)}`;
+}
+
+export function demoSnakeUrl(opts: Omit<CardOptions, "user">, theme: ThemeInfo | undefined): string {
+  return `/api/demo/snake?${snakeParams(opts, theme)}`;
+}
+
 export function visitorUrl(themeId: string, mode: string): string {
   return `/api/visitor.svg?${new URLSearchParams({ theme: themeId, mode })}`;
 }
 
 export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
-  return `[![GitHub stats de @${opts.user}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
+  const card = `[![GitHub stats de @${opts.user}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
+  if (!opts.snake) return card;
+  return `${card}\n\n![Cobrinha de contribuições de @${opts.user}](${snakeUrl(opts, theme)})`;
 }
 
 export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
@@ -89,6 +107,9 @@ export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined): st
     `  <a href="https://github.com/${opts.user}">`,
     `    <img src="${cardUrl(opts, theme).replace(/&/g, "&amp;")}" alt="GitHub stats de @${opts.user}" width="800" />`,
     "  </a>",
+    ...(opts.snake
+      ? ["  <br />", `  <img src="${snakeUrl(opts, theme).replace(/&/g, "&amp;")}" alt="Cobrinha de contribuições de @${opts.user}" width="800" />`]
+      : []),
     "</p>",
   ].join("\n");
 }
@@ -104,9 +125,12 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined):
   if (opts.customTitle.trim()) inputs.push(`          custom_title: ${yamlQuote(opts.customTitle.trim())}`);
   if (supportsFull(theme) && opts.layout === "full") inputs.push("          layout: full");
   inputs.push("          out: stats.svg");
+  if (opts.snake) inputs.push("          snake_out: snake.svg");
+  const readme = opts.snake ? "![GitHub stats](./stats.svg)  e  ![Cobrinha](./snake.svg)" : "![GitHub stats](./stats.svg)";
+  const addFiles = opts.snake ? "stats.svg snake.svg" : "stats.svg";
   return `# .github/workflows/update-readme-stats.yml no repositório ${opts.user}/${opts.user}
 # Não precisa de nenhum segredo: usa o token automático do GitHub.
-# No README.md use:  ![GitHub stats](./stats.svg)
+# No README.md use:  ${readme}
 name: Update README stats
 
 on:
@@ -129,7 +153,7 @@ ${inputs.join("\n")}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add stats.svg
+          git add ${addFiles}
           git diff --cached --quiet || git commit -m "chore: update stats card"
           git push
 `;
@@ -146,6 +170,7 @@ export function readUrlState(): Partial<CardOptions> {
   if (q.get("hide")) state.hide = q.get("hide")!.split(",").filter(Boolean);
   if (q.get("custom_title")) state.customTitle = q.get("custom_title")!;
   if (q.get("layout") === "full") state.layout = "full";
+  if (q.get("snake") === "1") state.snake = true;
   return state;
 }
 
@@ -157,5 +182,6 @@ export function writeUrlState(opts: CardOptions): void {
   if (opts.hide.length) params.set("hide", opts.hide.join(","));
   if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
   if (opts.layout === "full") params.set("layout", "full");
+  if (opts.snake) params.set("snake", "1");
   window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
 }

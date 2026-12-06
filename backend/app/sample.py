@@ -1,10 +1,17 @@
 """Fixed sample profile used by /api/demo, the studio gallery and the tests (no network)."""
 
+import random
+
 from .models import LanguageStat, RepoHighlight, UserStats
 
 
 def sample_stats() -> UserStats:
     activity = [0, 2, 5, 1, 0, 3, 8, 4, 2, 0, 0, 6, 9, 3, 1, 4, 7, 2, 0, 5, 3] * 4
+    rng = random.Random(42)  # deterministic year of contributions, busier on weekdays
+    calendar = [
+        0 if rng.random() < (0.55 if i % 7 in (5, 6) else 0.3) else rng.choice((1, 1, 2, 3, 4, 6, 9))
+        for i in range(371 - len(activity))
+    ] + activity
     return UserStats(
         username="octodev",
         display_name="Octo Developer",
@@ -25,6 +32,8 @@ def sample_stats() -> UserStats:
         recent_activity=activity,
         recent_activity_end="2026-12-05",
         weekday_totals=[212, 268, 241, 230, 199, 104, 88],
+        calendar=calendar,
+        calendar_end="2026-12-05",
         languages=[
             LanguageStat(name="Python", color="#3572A5", percentage=41.2, bytes_count=2_400_000),
             LanguageStat(name="TypeScript", color="#3178C6", percentage=27.5, bytes_count=1_600_000),

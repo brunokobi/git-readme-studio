@@ -54,12 +54,12 @@ Prints gerados com um perfil de exemplo. O nome em código é o valor do parâme
 | `rpg` | `arcade` |
 |:---:|:---:|
 | <img src="docs/themes/rpg.png" alt="rpg" width="400" /> | <img src="docs/themes/arcade.png" alt="arcade" width="400" /> |
-| Ficha de personagem: classe pela linguagem, nível, XP e atributos | Fliperama: high score, combo pelo streak e ranking dos repositórios |
+| Ficha de personagem: classe pela linguagem, nível, XP e atributos | Fliperama 8-bit: high score, combo pelo streak, ranking e uma fase com canos (um por repositório) |
 
-| `arcade` · `layout=full` (top 10, mapa de 12 semanas, BEST COMBO) | |
+| `arcade` · `layout=full` (top 10, rank S–D, conquistas, fase com canos) | |
 |:---:|:---:|
 | <img src="docs/themes/arcade_full.png" alt="arcade layout full" width="400" /> | |
-| Placar top 10 dos repositórios, retrato pixelado, mapa de atividade e dia de pico | |
+| Placar top 10, rank em letra, 8 conquistas, mapa de 12 semanas e canos com moedas | |
 
 | `scifi_hud` | `tcg_card` |
 |:---:|:---:|
@@ -69,7 +69,7 @@ Prints gerados com um perfil de exemplo. O nome em código é o valor do parâme
 | `football_manager` | |
 |:---:|:---:|
 | <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | |
-| Relatório de olheiro: OVR, radar hexagonal e campo tático | |
+| Carta de jogador: nota geral, posição, 6 atributos e tier bronze, prata, ouro ou especial | |
 
 ### Corporativo (claro e escuro)
 
@@ -80,6 +80,14 @@ Prints gerados com um perfil de exemplo. O nome em código é o valor do parâme
 | `material` · `mode=light` | `material` · `mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/material_light.png" alt="material claro" width="400" /> | <img src="docs/themes/material_dark.png" alt="material escuro" width="400" /> |
+
+### Cobrinha de contribuições (extra)
+
+Uma cobra animada come o seu calendário de contribuições do último ano, nas cores do tema escolhido. Fica num SVG separado, para usar junto com o card.
+
+| `theme=arcade` | `theme=material&mode=light` |
+|:---:|:---:|
+| <img src="docs/themes/snake_arcade.png" alt="cobrinha arcade" width="400" /> | <img src="docs/themes/snake_material_light.png" alt="cobrinha material claro" width="400" /> |
 
 Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
 
@@ -95,7 +103,7 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 
 1. Abra o estúdio: **<https://readme.brunokobi.tech>**.
 2. Digite o seu usuário do GitHub e clique em **Carregar perfil**.
-3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`) e oculte métricas.
+3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e marque **Incluir cobrinha**.
 4. Na aba **Markdown**, clique em **Copiar**.
 5. No GitHub, abra `seu-usuario/seu-usuario` → `README.md` → ícone de lápis (**Edit**), cole a linha onde quiser o card e clique em **Commit changes**.
 
@@ -139,6 +147,12 @@ Exemplos:
 /api/card?user=octocat&theme=arcade&layout=full
 ```
 
+**Cobrinha:** a mesma ideia, na rota `/api/snake` (aceita `user`, `theme`, `mode` e `custom_title`). Cole embaixo do card:
+
+```markdown
+![Cobrinha de contribuições](https://readme.brunokobi.tech/api/snake?user=SEU_USUARIO&theme=arcade)
+```
+
 Os nomes da especificação original continuam aceitos: `gta_vi` → `neon_sunset`, `ms_fluent` → `fluent`, `google_material` → `material`.
 
 ### Opção C: GitHub Actions (sem depender do servidor)
@@ -173,11 +187,13 @@ O próprio GitHub gera o card uma vez por dia e salva no seu repositório. **Nã
              # custom_title: "BK"
              # layout: full            # arcade: top 10 e mais estatísticas
              out: stats.svg
+             snake_out: snake.svg      # opcional: gera também a cobrinha
          - name: Commit card
            run: |
              git config user.name "github-actions[bot]"
              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
              git add stats.svg
+             [ -f snake.svg ] && git add snake.svg
              git diff --cached --quiet || git commit -m "chore: update stats card"
              git push
    ```
@@ -187,6 +203,7 @@ O próprio GitHub gera o card uma vez por dia e salva no seu repositório. **Nã
 
    ```markdown
    ![GitHub stats](./stats.svg)
+   ![Cobrinha de contribuições](./snake.svg)
    ```
 
 > Se a Action falhar com erro de permissão no `git push`: **Settings → Actions → General → Workflow permissions → Read and write permissions → Save**.
@@ -254,7 +271,9 @@ Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 6
 |---|---|
 | `GET /` | Estúdio web. |
 | `GET /api/card` | Card do usuário. Erros (usuário inexistente, limite do GitHub) viram um SVG de erro no próprio tema, nunca imagem quebrada. |
+| `GET /api/snake` | Cobrinha que come o calendário de contribuições, nas cores do tema. |
 | `GET /api/demo?theme=` | Card com um perfil de exemplo, sem chamar o GitHub. |
+| `GET /api/demo/snake?theme=` | Cobrinha com o perfil de exemplo. |
 | `GET /api/visitor.svg?theme=` | Badge com a cidade aproximada de quem abre a página. |
 | `GET /api/themes` | Lista de temas, modos e métricas ocultáveis. |
 | `GET /api/health` | Status e quantidade de tokens configurados. |
@@ -321,3 +340,13 @@ Se o Git README Studio deixou o seu perfil mais bonito, considere apoiar:
 [![Sponsor no GitHub](https://img.shields.io/badge/Sponsor%20no%20GitHub-%E2%9D%A4-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/brunokobi)
 
 Também ajuda deixar uma ⭐ no repositório.
+
+---
+
+<p align="center">
+  <a href="https://github.com/sponsors/brunokobi">♥ GitHub Sponsors</a> ·
+  <a href="https://github.com/brunokobi/git-readme-studio">Repositório</a> ·
+  <a href="https://readme.brunokobi.tech">Estúdio</a>
+  <br />
+  © 2026 Bruno Kobi. Todos os direitos reservados.
+</p>

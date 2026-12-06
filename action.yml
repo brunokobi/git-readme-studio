@@ -1,5 +1,5 @@
 name: Git README Studio
-description: Generate a themed GitHub stats card (SVG) for a user, without any server.
+description: Generate a themed GitHub stats card (and an optional contribution snake) as SVG, without any server.
 branding:
   icon: bar-chart-2
   color: green
@@ -25,6 +25,9 @@ inputs:
   out:
     description: Output path of the SVG
     default: stats.svg
+  snake_out:
+    description: Also write the contribution snake (same theme colors) to this path, e.g. snake.svg. Empty = skip
+    default: ""
   token:
     description: Token used to read public GitHub data (the automatic one is enough)
     default: ${{ github.token }}
@@ -47,8 +50,14 @@ runs:
         INPUT_TITLE: ${{ inputs.custom_title }}
         INPUT_LAYOUT: ${{ inputs.layout }}
         INPUT_OUT: ${{ github.workspace }}/${{ inputs.out }}
+        INPUT_SNAKE_OUT: ${{ inputs.snake_out }}
       run: |
         mkdir -p "$(dirname "$INPUT_OUT")"
         args=(--user "$INPUT_USER" --theme "$INPUT_THEME" --mode "$INPUT_MODE" --hide "$INPUT_HIDE" --layout "$INPUT_LAYOUT" --out "$INPUT_OUT")
         if [ -n "$INPUT_TITLE" ]; then args+=(--custom-title "$INPUT_TITLE"); fi
+        if [ -n "$INPUT_SNAKE_OUT" ]; then
+          snake_path="$GITHUB_WORKSPACE/$INPUT_SNAKE_OUT"
+          mkdir -p "$(dirname "$snake_path")"
+          args+=(--snake-out "$snake_path")
+        fi
         python -m app.cli "${args[@]}"

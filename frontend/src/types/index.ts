@@ -24,6 +24,7 @@ export interface CardOptions {
   hide: string[];
   customTitle: string;
   layout: Layout;
+  snake: boolean;
 }
 
 export type ExportFormat = "markdown" | "html" | "actions";

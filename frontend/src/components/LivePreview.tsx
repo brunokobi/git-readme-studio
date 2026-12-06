@@ -4,9 +4,11 @@ interface Props {
   src: string;
   isSample: boolean;
   username: string;
+  kind?: "card" | "snake";
 }
 
-export default function LivePreview({ src, isSample, username }: Props) {
+export default function LivePreview({ src, isSample, username, kind = "card" }: Props) {
+  const what = kind === "snake" ? "Cobrinha" : "Card";
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
@@ -18,18 +20,18 @@ export default function LivePreview({ src, isSample, username }: Props) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[repeating-conic-gradient(#0f172a_0%_25%,#111b31_0%_50%)] bg-[length:24px_24px] p-3 sm:p-5">
       <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
-        <span>{isSample ? "Pré-visualização com um perfil de exemplo" : `Card de @${username}`}</span>
+        <span>{isSample ? `${what} com um perfil de exemplo` : `${what} de @${username}`}</span>
         {loading && !failed && <span className="animate-pulse text-emerald-300">gerando…</span>}
       </div>
       {failed ? (
-        <div className="flex aspect-[800/440] items-center justify-center rounded-xl border border-dashed border-rose-500/50 text-sm text-rose-300">
+        <div className="flex min-h-40 items-center justify-center rounded-xl border border-dashed border-rose-500/50 text-sm text-rose-300">
           Não foi possível falar com o servidor. Tente de novo em instantes.
         </div>
       ) : (
         <img
           key={src}
           src={src}
-          alt={isSample ? "Card de exemplo" : `GitHub stats de @${username}`}
+          alt={isSample ? `${what} de exemplo` : `${what} de @${username}`}
           onLoad={() => setLoading(false)}
           onError={() => {
             setLoading(false);

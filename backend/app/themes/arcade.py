@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 
 from ..models import UserStats
-from .base import MONO, RenderOptions, Theme, esc, fmt_compact, fmt_int, svg_document, truncate
+from .base import MONO, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, svg_document, truncate
 
 BG = "#0B0E2D"
 YELLOW = "#FFD700"
@@ -26,6 +26,10 @@ STYLE = (
     "@keyframes spin{25%{transform:scaleX(.6)}50%{transform:scaleX(.15)}75%{transform:scaleX(.6)}}"
     ".run{animation:run .6s ease-out both}@keyframes run{from{transform:scaleX(0)}to{transform:scaleX(1)}}"
     ".row{animation:row .25s steps(1) both}@keyframes row{from{opacity:0}to{opacity:1}}"
+    ".bob{animation:bob 1.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}"
+    ".cloud{animation:cloud 30s linear infinite alternate}@keyframes cloud{to{transform:translateX(60px)}}"
+    ".flag{animation:flag 1.6s steps(2) infinite}@keyframes flag{50%{transform:translateY(-4px)}}"
+    ".badge{animation:row .25s steps(1) both}"
     ".px{image-rendering:optimizeSpeed;image-rendering:crisp-edges;image-rendering:pixelated}"
 )
 
@@ -35,6 +39,10 @@ DEFS = (
     '<rect width="4" height="2" fill="#000" fill-opacity=".22"/></pattern>'
     '<radialGradient id="crt" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/>'
     '<stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>'
+    '<pattern id="brick" width="24" height="16" patternUnits="userSpaceOnUse">'
+    '<rect width="24" height="16" fill="#B4531B"/>'
+    '<path d="M0 .5H24M0 8.5H24M.5 0V8M12.5 8V16" stroke="#5C2205" stroke-width="1.5"/>'
+    '<rect x="2" y="2" width="8" height="2" fill="#E8915A"/><rect x="14" y="10" width="8" height="2" fill="#E8915A"/></pattern>'
     "</defs>"
 )
 
@@ -114,6 +122,109 @@ def _heatmap(stats: UserStats, x: float, y: float, cell: float = 12, gap: float 
     return "".join(cells), columns * (cell + gap) - gap
 
 
+PIPE = "#43B047"
+PIPE_LIGHT = "#9BE56A"
+PIPE_DARK = "#1F7A2A"
+PIPE_LINE = "#0B3D12"
+
+
+def _pipe(x: float, top: float, ground: float, label: str = "") -> str:
+    """Green 8-bit warp pipe standing on the ground (lip 44 px wide, body 36)."""
+    body_h = ground - top - 14
+    out = [
+        f'<rect x="{x + 4:g}" y="{top + 14:g}" width="36" height="{body_h:g}" fill="{PIPE}" stroke="{PIPE_LINE}" stroke-width="2"/>',
+        f'<rect x="{x + 10:g}" y="{top + 15:g}" width="6" height="{body_h - 1:g}" fill="{PIPE_LIGHT}"/>',
+        f'<rect x="{x + 30:g}" y="{top + 15:g}" width="6" height="{body_h - 1:g}" fill="{PIPE_DARK}"/>',
+        f'<rect x="{x:g}" y="{top:g}" width="44" height="14" fill="{PIPE}" stroke="{PIPE_LINE}" stroke-width="2"/>',
+        f'<rect x="{x + 5:g}" y="{top + 2:g}" width="6" height="10" fill="{PIPE_LIGHT}"/>',
+        f'<rect x="{x + 34:g}" y="{top + 2:g}" width="6" height="10" fill="{PIPE_DARK}"/>',
+    ]
+    if label:
+        out.append(f'<text x="{x + 22:g}" y="{top + 11:g}" text-anchor="middle" class="m" font-size="9" fill="{PIPE_LINE}">{esc(label)}</text>')
+    return "".join(out)
+
+
+def _cloud(x: float, y: float, s: float = 1.0) -> str:
+    return (
+        f'<g class="cloud" fill="#E8F1FF" fill-opacity=".85">'
+        f'<rect x="{x + 8 * s:g}" y="{y:g}" width="{20 * s:g}" height="{8 * s:g}"/>'
+        f'<rect x="{x:g}" y="{y + 6 * s:g}" width="{40 * s:g}" height="{8 * s:g}"/>'
+        f'<rect x="{x + 4 * s:g}" y="{y + 12 * s:g}" width="{32 * s:g}" height="{4 * s:g}"/></g>'
+    )
+
+
+def _level(stats: UserStats, sky_top: float, ground: float, bottom: float, width: float, pipes: int) -> str:
+    """Platformer scene: brick ground, one pipe per top repository (taller = more stars),
+    coins bobbing over them and a goal flag at the end."""
+    out = [
+        _cloud(150, sky_top + 4, 1.0),
+        _cloud(width * 0.62, sky_top + 14, 0.8),
+        f'<rect x="16" y="{ground:g}" width="{width - 32:g}" height="{bottom - ground:g}" fill="url(#brick)"/>',
+        f'<rect x="16" y="{ground:g}" width="{width - 32:g}" height="3" fill="#5C2205"/>',
+    ]
+    max_h = ground - sky_top - 30
+    repos = stats.top_repos[:pipes]
+    slots = max(1, pipes)
+    span = width - 200
+    for i in range(slots):
+        x = 60 + span * (i + 0.5) / slots - 22
+        if i < len(repos):
+            repo = repos[i]
+            norm = log_score(repo.stars + repo.forks, 2000)
+            label = fmt_compact(repo.stars)
+        else:
+            norm, label = 0.15 + 0.1 * (i % 3), ""
+        top = ground - (22 + (max_h - 22) * norm)
+        out.append(_pipe(x, top, ground, label))
+        if i < len(repos):
+            out.append(f'<g class="bob" style="animation-delay:{i * 0.18:.2f}s">{_coin(x + 13, top - 26, 2.2)}</g>')
+    # goal flag
+    fx = width - 92
+    pole_top = sky_top + 8
+    out.append(
+        f'<rect x="{fx:g}" y="{pole_top:g}" width="4" height="{ground - pole_top:g}" fill="#CFE8D2"/>'
+        f'<rect x="{fx - 3:g}" y="{pole_top - 6:g}" width="10" height="10" fill="{YELLOW}"/>'
+        f'<polygon class="flag" points="{fx - 2:g},{pole_top + 8:g} {fx - 30:g},{pole_top + 18:g} {fx - 2:g},{pole_top + 28:g}" fill="{RED}"/>'
+        f'<rect x="{fx - 8:g}" y="{ground - 10:g}" width="20" height="10" fill="{PIPE_DARK}" stroke="{PIPE_LINE}"/>'
+    )
+    return "".join(out)
+
+
+ACHIEVEMENTS = (
+    ("POLYGLOT", "5+ LANGS", lambda s: len(s.languages) >= 5),
+    ("COMBO 30", "30D STREAK", lambda s: s.longest_streak_days >= 30),
+    ("STAR HUNTER", "100+ STARS", lambda s: s.total_stars >= 100),
+    ("VETERAN", "5+ YEARS", lambda s: s.account_age_years >= 5),
+    ("PR MACHINE", "100+ PRS", lambda s: s.total_prs >= 100),
+    ("WEEKEND", "25% SAT+SUN", lambda s: sum(s.weekday_totals) > 0
+     and (s.weekday_totals[5] + s.weekday_totals[6]) / sum(s.weekday_totals) >= 0.25),
+    ("MARATHON", "1K/YEAR", lambda s: s.contributions_last_year >= 1000),
+    ("INFLUENCER", "100+ FANS", lambda s: s.followers >= 100),
+)
+
+
+def achievements(stats: UserStats) -> list[tuple[str, str, bool]]:
+    return [(name, hint, bool(test(stats))) for name, hint, test in ACHIEVEMENTS]
+
+
+def grade(stats: UserStats) -> str:
+    score = (
+        0.30 * log_score(stats.total_commits, 5000)
+        + 0.20 * log_score(stats.total_stars, 1000)
+        + 0.15 * log_score(stats.total_prs, 500)
+        + 0.15 * log_score(stats.followers, 500)
+        + 0.10 * log_score(stats.contributions_last_year, 1500)
+        + 0.10 * log_score(stats.longest_streak_days, 100)
+    )
+    for letter, floor in (("S", 0.85), ("A", 0.70), ("B", 0.55), ("C", 0.40)):
+        if score >= floor:
+            return letter
+    return "D"
+
+
+GRADE_COLORS = {"S": YELLOW, "A": RED, "B": CYAN, "C": "#9FB4FF", "D": DIM}
+
+
 class ArcadeTheme(Theme):
     id = "arcade"
     name = "Arcade High Score"
@@ -122,8 +233,8 @@ class ArcadeTheme(Theme):
     layouts = ("compact", "full")
 
     width = 800
-    height = 440
-    full_height = 640
+    height = 520
+    full_height = 840
 
     # ------------------------------------------------------------------ shared pieces
 
@@ -205,7 +316,8 @@ class ArcadeTheme(Theme):
         strip = [("commits", "COMMITS", stats.total_commits), ("prs", "PR", stats.total_prs),
                  ("issues", "ISSUES", stats.total_issues), ("stars", "STARS", stats.total_stars),
                  ("followers", "FANS", stats.followers)]
-        parts.append(self._strip([s for s in strip if opts.show(s[0])], 370))
+        parts.append(self._strip([s for s in strip if opts.show(s[0])], 334))
+        parts.append(_level(stats, 396, 480, h - 14, w, 4 if opts.show("top_repos") else 0))
         parts.append(_overlay(w, h))
         return svg_document(w, h, "".join(parts), style=STYLE, title=f"GitHub stats of @{stats.username}",
                             desc=f"Score {score_of(stats)}: {stats.total_commits} commits, {stats.total_stars} stars")
@@ -227,6 +339,29 @@ class ArcadeTheme(Theme):
 
     # ------------------------------------------------------------------ full
 
+    def _achievements(self, stats: UserStats, y: float) -> str:
+        items = achievements(stats)
+        unlocked = sum(1 for _, _, ok in items if ok)
+        w = self.width
+        out = [
+            f'<text x="34" y="{y}" class="m dim" font-size="12">ACHIEVEMENTS</text>',
+            f'<text x="{w - 34}" y="{y}" text-anchor="end" class="m y" font-size="12">{unlocked}/{len(items)} UNLOCKED</text>',
+        ]
+        bw = (w - 68 - 7 * 8) / 8
+        for i, (name, hint, ok) in enumerate(items):
+            bx = 34 + i * (bw + 8)
+            color = YELLOW if ok else DIM
+            out.append(
+                f'<g class="badge" style="animation-delay:{0.2 + i * 0.1:.1f}s" opacity="{1 if ok else 0.45}">'
+                f'<rect x="{bx:.1f}" y="{y + 10}" width="{bw:.1f}" height="50" fill="{TRACK if ok else BG}" '
+                f'stroke="{color}" stroke-width="2" stroke-dasharray="{"none" if ok else "3 3"}"/>'
+                f'<text x="{bx + bw / 2:.1f}" y="{y + 30}" text-anchor="middle" class="m" font-size="10" fill="{color}">'
+                f'{"★ " if ok else ""}{name}</text>'
+                f'<text x="{bx + bw / 2:.1f}" y="{y + 48}" text-anchor="middle" class="m dim" font-size="8.5">'
+                f'{hint if ok else "LOCKED"}</text></g>'
+            )
+        return "".join(out)
+
     def _render_full(self, stats: UserStats, opts: RenderOptions) -> str:
         w, h = self.width, self.full_height
         parts = [DEFS, _screen(w, h), self._top_bar(stats, opts)]
@@ -243,6 +378,11 @@ class ArcadeTheme(Theme):
             f'<tspan class="r">PEAK</tspan> {peak_day}   '
             f'<tspan class="r">YEAR</tspan> {fmt_int(stats.contributions_last_year)} PTS   '
             f'<tspan class="r">LV</tspan> {stats.account_age_years}</text>'
+        )
+        letter = grade(stats)
+        parts.append(
+            f'<text x="{w - 74}" y="142" text-anchor="end" class="m dim" font-size="11">RANK</text>'
+            + _shadow_text(w - 34, 146, letter, 30, GRADE_COLORS[letter], "end")
         )
         parts.append(f'<line x1="34" y1="156" x2="{w - 34}" y2="156" stroke="{CYAN}" stroke-opacity=".35" stroke-dasharray="4 4"/>')
 
@@ -296,7 +436,9 @@ class ArcadeTheme(Theme):
                  ("issues", "ISSUES", stats.total_issues), ("stars", "STARS", stats.total_stars),
                  ("forks", "FORKS", stats.total_forks), ("followers", "FANS", stats.followers)]
         parts.append(self._strip([s for s in strip if opts.show(s[0])], 512, 11, 18))
-        parts.append(f'<text x="{w / 2}" y="{h - 34}" text-anchor="middle" class="m y blink" font-size="13" letter-spacing="3">PRESS START</text>')
+        parts.append(self._achievements(stats, 590))
+        parts.append(_level(stats, 676, 790, h - 14, w, 6 if opts.show("top_repos") else 0))
+        parts.append(f'<text x="{w / 2}" y="700" text-anchor="middle" class="m y blink" font-size="13" letter-spacing="3">PRESS START</text>')
         parts.append(_overlay(w, h))
         return svg_document(w, h, "".join(parts), style=STYLE, title=f"GitHub stats of @{stats.username}",
                             desc=f"Score {score_of(stats)}: top {min(10, len(stats.top_repos))} repositories, {stats.total_stars} stars")

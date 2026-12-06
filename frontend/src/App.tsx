@@ -8,12 +8,14 @@ import {
   HIDE_LABELS,
   actionsSnippet,
   cardUrl,
+  demoSnakeUrl,
   demoUrl,
   htmlSnippet,
   isValidUsername,
   markdownSnippet,
   normalizeUsername,
   readUrlState,
+  snakeUrl,
   supportsFull,
   supportsLight,
   visitorUrl,
@@ -42,6 +44,7 @@ export default function App() {
   const [hide, setHide] = useState<string[]>(initial.hide ?? []);
   const [customTitle, setCustomTitle] = useState(initial.customTitle ?? "");
   const [layout, setLayout] = useState<Layout>(initial.layout ?? "compact");
+  const [snake, setSnake] = useState(initial.snake ?? false);
 
   useEffect(() => {
     fetch("/api/themes")
@@ -52,20 +55,21 @@ export default function App() {
 
   const themeInfo = catalog.themes.find((t) => t.id === (catalog.aliases[theme] ?? theme)) ?? catalog.themes[0];
   const title = useDebounced(customTitle, 450);
-  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout };
+  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake };
 
   useEffect(() => {
     writeUrlState(options);
-  }, [user, themeInfo.id, mode, hide, title, layout]);
+  }, [user, themeInfo.id, mode, hide, title, layout, snake]);
 
   const previewSrc = user ? cardUrl(options, themeInfo, "") : demoUrl(options, themeInfo);
+  const snakeSrc = user ? snakeUrl(options, themeInfo, "") : demoSnakeUrl(options, themeInfo);
   const snippets: Record<ExportFormat, string> = useMemo(
     () => ({
       markdown: user ? markdownSnippet(options, themeInfo) : "",
       html: user ? htmlSnippet(options, themeInfo) : "",
       actions: user ? actionsSnippet(options, themeInfo) : "",
     }),
-    [user, themeInfo, mode, hide, title, layout],
+    [user, themeInfo, mode, hide, title, layout, snake],
   );
 
   const onLoadProfile = (event: FormEvent) => {
@@ -183,6 +187,24 @@ export default function App() {
             </div>
 
             <div>
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">Extras</span>
+              <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-slate-500">
+                <input
+                  type="checkbox"
+                  checked={snake}
+                  onChange={(e) => setSnake(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-emerald-500"
+                />
+                <span>
+                  <span className="block text-sm text-white">Incluir cobrinha</span>
+                  <span className="block text-xs text-slate-400">
+                    Uma cobra animada que come o seu calendário de contribuições, nas cores do tema.
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <div>
               <label htmlFor="title" className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">
                 Título ou assinatura
               </label>
@@ -222,13 +244,33 @@ export default function App() {
 
         <section className="min-w-0 space-y-6">
           <LivePreview src={previewSrc} isSample={!user} username={user} />
+          {snake && <LivePreview src={snakeSrc} isSample={!user} username={user} kind="snake" />}
           <CodeExporter snippets={snippets} disabled={!user} />
           <VisitorRadar src={visitorUrl(themeInfo.id, supportsLight(themeInfo) ? mode : "dark")} />
         </section>
       </main>
 
       <footer className="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        Só dados públicos do GitHub · cache de algumas horas · nenhum login, cookie ou rastreamento.
+        <p>Só dados públicos do GitHub · cache de algumas horas · nenhum login, cookie ou rastreamento.</p>
+        <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <a
+            href="https://github.com/sponsors/brunokobi"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-pink-400/40 px-3 py-1 text-pink-200 transition hover:border-pink-300 hover:bg-pink-500/10"
+          >
+            <span aria-hidden="true">♥</span> Apoie no GitHub Sponsors
+          </a>
+          <a
+            href="https://github.com/brunokobi/git-readme-studio"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 px-3 py-1 text-slate-300 transition hover:border-slate-500 hover:text-white"
+          >
+            <span aria-hidden="true">★</span> Código no GitHub
+          </a>
+        </p>
+        <p className="mt-3">© 2026 Bruno Kobi. Todos os direitos reservados.</p>
       </footer>
     </div>
   );

@@ -39,7 +39,7 @@ export default function ThemeSelector({ themes, selected, mode, onSelect }: Prop
                   >
                     <div className="aspect-[800/440] overflow-hidden bg-slate-900">
                       <img
-                        src={demoUrl({ theme: theme.id, mode: thumbMode, hide: [], customTitle: "", layout: "compact" }, theme)}
+                        src={demoUrl({ theme: theme.id, mode: thumbMode, hide: [], customTitle: "", layout: "compact", snake: false }, theme)}
                         alt={`Miniatura do tema ${theme.name}`}
                         loading="lazy"
                         className="h-full w-full object-cover object-top transition group-hover:scale-[1.03]"

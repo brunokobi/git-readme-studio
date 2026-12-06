@@ -15,7 +15,9 @@ from .config import settings
 from .geo_service import client_ip, visitor_label
 from .github_service import GitHubError, RateLimited, UserNotFound
 from .sample import sample_stats
+from .models import UserStats
 from .themes import ALIASES, HIDEABLE, THEMES, build_options, get_theme
+from .themes.snake import render_snake
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -80,6 +82,33 @@ async def themes() -> dict:
     return {"themes": [t.info() for t in THEMES.values()], "aliases": ALIASES, "hideable": sorted(HIDEABLE)}
 
 
+async def _lookup(request: Request, user: str, chosen, opts) -> UserStats | Response:
+    """Fetch a profile, or the themed error image to return instead."""
+    username = user.strip().lstrip("@")
+    if not github_service.is_valid_username(username):
+        return _svg(chosen.render_error("INVALID USERNAME", "Use a valid GitHub login, e.g. ?user=octocat", opts),
+                    max_age=settings.error_max_age)
+    if (
+        not github_service.is_cached(username)
+        and not _is_camo(request)
+        and not lookup_limiter.allow(client_ip(request) or "unknown")
+    ):
+        return _svg(chosen.render_error("SLOW DOWN", "Too many new profiles from your address, try again in a minute", opts),
+                    max_age=None)
+    try:
+        return await github_service.get_user_stats(username)
+    except UserNotFound:
+        return _svg(chosen.render_error("404 // USER NOT FOUND", f"@{username} does not exist on GitHub", opts),
+                    max_age=settings.error_max_age)
+    except RateLimited:
+        return _svg(chosen.render_error("RATE LIMITED", "GitHub API quota reached, the card will be back soon", opts),
+                    max_age=settings.error_max_age)
+    except (GitHubError, Exception):  # noqa: BLE001 - never break a README image
+        logging.getLogger(__name__).exception("lookup failed for %s", username)
+        return _svg(chosen.render_error("GITHUB UNAVAILABLE", "Could not reach GitHub right now, try again later", opts),
+                    max_age=settings.error_max_age)
+
+
 @app.api_route("/api/card", methods=["GET", "HEAD"])
 async def card(
     request: Request,
@@ -92,31 +121,37 @@ async def card(
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, hide, custom_title, layout)
-    username = user.strip().lstrip("@")
-
-    if not github_service.is_valid_username(username):
-        return _svg(chosen.render_error("INVALID USERNAME", "Use a valid GitHub login, e.g. ?user=octocat", opts),
-                    max_age=settings.error_max_age)
-    if (
-        not github_service.is_cached(username)
-        and not _is_camo(request)
-        and not lookup_limiter.allow(client_ip(request) or "unknown")
-    ):
-        return _svg(chosen.render_error("SLOW DOWN", "Too many new profiles from your address, try again in a minute", opts),
-                    max_age=None)
-    try:
-        stats = await github_service.get_user_stats(username)
-    except UserNotFound:
-        return _svg(chosen.render_error("404 // USER NOT FOUND", f"@{username} does not exist on GitHub", opts),
-                    max_age=settings.error_max_age)
-    except RateLimited:
-        return _svg(chosen.render_error("RATE LIMITED", "GitHub API quota reached, the card will be back soon", opts),
-                    max_age=settings.error_max_age)
-    except (GitHubError, Exception):  # noqa: BLE001 - never break a README image
-        logging.getLogger(__name__).exception("card failed for %s", username)
-        return _svg(chosen.render_error("GITHUB UNAVAILABLE", "Could not reach GitHub right now, try again later", opts),
-                    max_age=settings.error_max_age)
+    stats = await _lookup(request, user, chosen, opts)
+    if isinstance(stats, Response):
+        return stats
     return _svg(chosen.render(stats, opts), max_age=settings.card_max_age)
+
+
+@app.api_route("/api/snake", methods=["GET", "HEAD"])
+async def snake(
+    request: Request,
+    user: str = Query(..., max_length=39, description="GitHub username"),
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    custom_title: str | None = Query(None, max_length=40),
+) -> Response:
+    """A snake that eats the user's contribution calendar, in the colors of the chosen theme."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode, None, custom_title)
+    stats = await _lookup(request, user, chosen, opts)
+    if isinstance(stats, Response):
+        return stats
+    return _svg(render_snake(stats, chosen.id, opts), max_age=settings.card_max_age)
+
+
+@app.api_route("/api/demo/snake", methods=["GET", "HEAD"])
+async def demo_snake(
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    custom_title: str | None = Query(None, max_length=40),
+) -> Response:
+    chosen = get_theme(theme, settings.default_theme)
+    return _svg(render_snake(sample_stats(), chosen.id, build_options(mode, None, custom_title)), max_age=3600)
 
 
 @app.api_route("/api/demo", methods=["GET", "HEAD"])

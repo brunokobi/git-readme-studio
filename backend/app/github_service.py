@@ -166,9 +166,9 @@ def weekday_totals(days: dict[date, int]) -> list[int]:
     return totals
 
 
-def _recent_series(days: dict[date, int], today: date | None = None) -> list[int]:
+def _recent_series(days: dict[date, int], today: date | None = None, length: int = RECENT_DAYS) -> list[int]:
     today = today or datetime.now(timezone.utc).date()
-    return [days.get(today - timedelta(days=offset), 0) for offset in range(RECENT_DAYS - 1, -1, -1)]
+    return [days.get(today - timedelta(days=offset), 0) for offset in range(length - 1, -1, -1)]
 
 
 def _language_stats(totals: dict[str, int], colors: dict[str, str]) -> list[LanguageStat]:
@@ -323,6 +323,8 @@ async def _fetch_graphql(client: httpx.AsyncClient, username: str, token: str) -
         recent_activity=_recent_series(days, last_day),
         recent_activity_end=last_day.isoformat() if last_day else None,
         weekday_totals=weekday_totals(days),
+        calendar=_recent_series(days, last_day, min(371, len(days))) if days else [],
+        calendar_end=last_day.isoformat() if last_day else None,
         languages=_language_stats(totals, colors),
         top_repos=top_repos,
         source="graphql",
@@ -428,6 +430,8 @@ async def _fetch_rest(client: httpx.AsyncClient, username: str, token: str | Non
         recent_activity=recent,
         recent_activity_end=datetime.now(timezone.utc).date().isoformat(),
         weekday_totals=weekday_totals(days),
+        calendar=_recent_series(days, None, 91),
+        calendar_end=datetime.now(timezone.utc).date().isoformat(),
         languages=_language_stats(totals, {}),
         top_repos=top_repos,
         source="rest",

@@ -1,6 +1,6 @@
 """Generate a card from the command line (used by the GitHub Action, no server needed).
 
-    python -m app.cli --user octocat --theme neon_sunset --out stats.svg
+    python -m app.cli --user octocat --theme neon_sunset --out stats.svg [--snake-out snake.svg]
 """
 
 import argparse
@@ -11,6 +11,7 @@ from pathlib import Path
 from .github_service import GitHubError, UserNotFound, get_user_stats
 from .sample import sample_stats
 from .themes import THEMES, build_options, get_theme
+from .themes.snake import render_snake
 
 
 async def _main(args: argparse.Namespace) -> int:
@@ -19,6 +20,9 @@ async def _main(args: argparse.Namespace) -> int:
     try:
         stats = sample_stats() if args.sample else await get_user_stats(args.user)
         svg = theme.render(stats, opts)
+        if args.snake_out:
+            Path(args.snake_out).write_text(render_snake(stats, theme.id, opts), encoding="utf-8")
+            print(f"wrote {args.snake_out} (snake, {theme.id})", file=sys.stderr)
         code = 0
     except UserNotFound:
         svg = theme.render_error("404 // USER NOT FOUND", f"@{args.user} does not exist on GitHub", opts)
@@ -40,6 +44,7 @@ def main() -> None:
     parser.add_argument("--custom-title", default=None)
     parser.add_argument("--layout", default="compact", choices=["compact", "full"])
     parser.add_argument("--out", default="stats.svg")
+    parser.add_argument("--snake-out", default=None, help="also write the contribution snake to this file")
     parser.add_argument("--sample", action="store_true", help="render the built-in sample profile")
     args = parser.parse_args()
     if not args.sample and not args.user:
