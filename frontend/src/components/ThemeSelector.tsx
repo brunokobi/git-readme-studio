@@ -21,7 +21,7 @@ export default function ThemeSelector({ themes, selected, mode, onSelect }: Prop
         if (!items.length) return null;
         return (
           <section key={group.id}>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-widest text-slate-400">{group.label}</h3>
+            <h3 className="mb-2 hud-label text-xs font-semibold tracking-widest text-emerald-500">{group.label}</h3>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {items.map((theme) => {
                 const active = theme.id === selected;

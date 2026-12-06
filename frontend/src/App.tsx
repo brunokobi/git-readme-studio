@@ -107,18 +107,26 @@ export default function App() {
     <div className="min-h-screen bg-slate-950 text-slate-200">
       <header className="border-b border-slate-800/80">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
-          <img src="/favicon.svg" alt="" className="h-8 w-8" />
-          <div>
-            <h1 className="text-lg font-semibold text-white">Git README Studio BK</h1>
+          <span aria-hidden="true" className="text-3xl drop-shadow-[0_0_8px_#42c920]">🛸</span>
+          <div className="min-w-0 flex-1">
+            <h1 className="glow-brand text-xl font-bold">Git README Studio BK</h1>
             <p className="text-xs text-slate-400">Cards SVG com temas para o seu perfil do GitHub · grátis, sem login</p>
           </div>
+          <a
+            href="https://brunokobi.tech"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hud-label hidden rounded-full border border-slate-700 bg-emerald-500/10 px-3 py-1 text-[11px] text-emerald-500 transition hover:border-emerald-500 hover:shadow-glow sm:inline-block"
+          >
+            brunokobi.tech ↗
+          </a>
         </div>
       </header>
 
       <main className="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <aside className="space-y-6">
           <form onSubmit={onLoadProfile} className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-            <label htmlFor="user" className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">
+            <label htmlFor="user" className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">
               Usuário do GitHub
             </label>
             <div className="flex gap-2">
@@ -156,7 +164,7 @@ export default function App() {
 
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
             <div>
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">Modo</span>
+              <span className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">Modo</span>
               <div className="inline-flex rounded-lg border border-slate-700 p-0.5">
                 {(["dark", "light"] as Mode[]).map((m) => (
                   <button
@@ -177,7 +185,7 @@ export default function App() {
             </div>
 
             <div>
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">Layout</span>
+              <span className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">Layout</span>
               <div className="inline-flex rounded-lg border border-slate-700 p-0.5">
                 {(["full", "compact"] as Layout[]).map((l) => (
                   <button
@@ -197,7 +205,7 @@ export default function App() {
             </div>
 
             <div>
-              <span className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">Extras</span>
+              <span className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">Extras</span>
               <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-slate-500">
                 <input
                   type="checkbox"
@@ -273,7 +281,7 @@ export default function App() {
             </details>
 
             <div>
-              <label htmlFor="title" className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">
+              <label htmlFor="title" className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">
                 Título ou assinatura
               </label>
               <input
@@ -287,7 +295,7 @@ export default function App() {
             </div>
 
             <fieldset>
-              <legend className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">Ocultar</legend>
+              <legend className="mb-2 block hud-label text-xs font-semibold tracking-widest text-emerald-500">Ocultar</legend>
               <div className="flex flex-wrap gap-2">
                 {catalog.hideable.map((key) => {
                   const on = hide.includes(key);
@@ -349,6 +357,14 @@ export default function App() {
             className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 px-3 py-1 text-slate-300 transition hover:border-slate-500 hover:text-white"
           >
             <span aria-hidden="true">★</span> Código no GitHub
+          </a>
+          <a
+            href="https://brunokobi.tech"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-emerald-500/10 px-3 py-1 text-emerald-500 transition hover:border-emerald-500 hover:shadow-glow"
+          >
+            <span aria-hidden="true">👽</span> Portfólio brunokobi.tech
           </a>
         </p>
         <p className="mt-3">© 2026 Bruno Kobi. Todos os direitos reservados.</p>

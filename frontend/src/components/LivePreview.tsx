@@ -18,7 +18,7 @@ export default function LivePreview({ src, isSample, username, kind = "card" }: 
   }, [src]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[repeating-conic-gradient(#0f172a_0%_25%,#111b31_0%_50%)] bg-[length:24px_24px] p-3 sm:p-5">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[repeating-conic-gradient(#000_0%_25%,#03120a_0%_50%)] bg-[length:24px_24px] p-3 sm:p-5">
       <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
         <span>{kind === "news" ? `${what}, ao vivo` : isSample ? `${what} com um perfil de exemplo` : `${what} de @${username}`}</span>
         {loading && !failed && <span className="animate-pulse text-emerald-300">gerando…</span>}

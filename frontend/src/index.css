@@ -1,6 +1,55 @@
 @import "tailwindcss";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+
+/* Visual identity of brunokobi.tech ("terminal hacker em órbita"): black surface, #42c920 signature
+   green, Poppins, pill badges, green border + glow on hover. The slate/emerald scales are remapped
+   so every existing utility follows the portfolio's tokens. */
+@theme {
+  --font-sans: "Poppins", "Segoe UI", Roboto, Arial, sans-serif;
+
+  --color-slate-100: #ededed;
+  --color-slate-200: #c4c4c4; /* ink */
+  --color-slate-300: #b5b5b5;
+  --color-slate-400: #a3a3a3; /* ink-muted, white at 64% */
+  --color-slate-500: #7d7d7d;
+  --color-slate-600: #2f6a22;
+  --color-slate-700: #1b500d; /* brand-border-strong */
+  --color-slate-800: #11330a; /* brand-border */
+  --color-slate-900: #010d04; /* surface-raised */
+  --color-slate-950: #000000; /* surface */
+
+  --color-emerald-200: #b8f0a6;
+  --color-emerald-300: #8be46f;
+  --color-emerald-400: #5fd63e;
+  --color-emerald-500: #42c920; /* brand */
+  --color-emerald-600: #36a81a;
+
+  --shadow-glow: 0 0 10px #42c920;
+}
 
 :root {
   color-scheme: dark;
-  font-family: "Segoe UI", Ubuntu, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-sans);
+  scrollbar-color: #42c920 #000;
+  scrollbar-width: thin;
+}
+
+.glow-brand {
+  color: #42c920;
+  text-shadow: 0 0 10px #42c920;
+}
+
+.hud-label {
+  font-family: ui-monospace, "Courier New", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Clickable cards: green border + glow, like the portfolio. */
+.rounded-2xl.border:hover,
+label.rounded-lg.border:hover {
+  border-color: rgba(66, 201, 32, 0.6);
+  box-shadow: 0 0 10px rgba(66, 201, 32, 0.25);
 }
