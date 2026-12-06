@@ -163,6 +163,10 @@ STYLE = (
     # (animation:none) they are simply visible.
     ".seg{animation:on .2s steps(1) both}@keyframes on{from{opacity:0}to{opacity:1}}"
     ".boot{animation:on .1s steps(1) both}"
+    ".hover{animation:hover 3s ease-in-out infinite}@keyframes hover{50%{transform:translateY(-3px)}}"
+    ".beam{animation:beam 2.4s ease-in-out infinite}@keyframes beam{50%{opacity:.55}}"
+    ".ul{animation:ul 1s steps(1) infinite}@keyframes ul{50%{fill:#D1FFD6}}"
+    ".tw{animation:tw 2.8s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}"
 )
 
 
@@ -182,17 +186,97 @@ def _rain(seed: str, width: int, height: int) -> str:
     return (
         f"<style>.rain{{animation:rain 24s linear infinite}}"
         f"@keyframes rain{{from{{transform:translateY(0)}}to{{transform:translateY({period}px)}}}}</style>"
-        f'<g opacity="0.08" class="m g" font-size="14" letter-spacing="11.6" clip-path="url(#inner)">'
+        f'<g opacity="0.05" class="m g" font-size="14" letter-spacing="11.6" clip-path="url(#inner)">'
         f'<g class="rain">{"".join(rows)}</g></g>'
     )
 
 
 def _frame(width: int, height: int) -> str:
     return (
-        f'<rect width="{width}" height="{height}" fill="{BG}"/>'
+        '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03080A"/>'
+        '<stop offset="1" stop-color="#050505"/></linearGradient></defs>'
+        f'<rect width="{width}" height="{height}" fill="url(#sky)"/>'
         f'<clipPath id="inner"><rect x="18" y="18" width="{width - 36}" height="{height - 36}"/></clipPath>'
         f'<polygon points="{pixel_frame(8, 8, width - 16, height - 16, 6)}" fill="none" stroke="{GREEN}" stroke-width="3"/>'
         f'<polygon points="{pixel_frame(18, 18, width - 36, height - 36, 4)}" fill="none" stroke="{DARK}" stroke-width="2"/>'
+    )
+
+
+def _space(seed: str, width: int, height: int) -> str:
+    """Deep-space backdrop: faint green/teal nebulae and a seeded starfield, a few stars twinkling."""
+    rng = seeded_rng(seed + ":stars")
+    stars = []
+    for i in range(int(width * height / 4200)):
+        x, y = rng.uniform(20, width - 20), rng.uniform(20, height - 20)
+        r = rng.choice((0.6, 0.8, 0.8, 1.1, 1.5))
+        tw = f' class="tw" style="animation-delay:{rng.uniform(0, 3):.1f}s"' if i % 6 == 0 else ""
+        color = "#E8FFE8" if i % 4 else "#7FDBFF"
+        stars.append(f'<circle{tw} cx="{x:.0f}" cy="{y:.0f}" r="{r}" fill="{color}" fill-opacity="{rng.uniform(.25, .7):.2f}"/>')
+    return (
+        '<defs><radialGradient id="neb1"><stop offset="0" stop-color="#00FF41" stop-opacity=".10"/>'
+        '<stop offset="1" stop-color="#00FF41" stop-opacity="0"/></radialGradient>'
+        '<radialGradient id="neb2"><stop offset="0" stop-color="#14B8A6" stop-opacity=".09"/>'
+        '<stop offset="1" stop-color="#14B8A6" stop-opacity="0"/></radialGradient></defs>'
+        f'<g clip-path="url(#inner)"><ellipse cx="{width * .78:.0f}" cy="{height * .22:.0f}" rx="{width * .45:.0f}" ry="{height * .35:.0f}" fill="url(#neb1)"/>'
+        f'<ellipse cx="{width * .15:.0f}" cy="{height * .8:.0f}" rx="{width * .4:.0f}" ry="{height * .3:.0f}" fill="url(#neb2)"/>'
+        + "".join(stars) + "</g>"
+    )
+
+
+# 16x7 pixel saucer: d = glass dome, a = alien inside, h = hull, l = running light, b = belly
+UFO = (
+    "......dddd......",
+    ".....dadad......",
+    "....ddaaaadd....",
+    ".hhhhhhhhhhhhhh.",
+    "hhlhhhlhhhlhhhlh",
+    ".hhhhhhhhhhhhhh.",
+    "....bbbbbbbb....",
+)
+
+
+def _ufo(label: str, right: float, y: float, px: float = 4.5, beam: float = 44) -> str:
+    """Pixel-art flying saucer hovering at the top right, its tractor beam lighting up the label."""
+    w = 16 * px
+    x = right - w
+    colors = {"d": "#7FDBFF", "a": "#00FF41", "h": "#9AA5A0", "b": "#00FF41"}
+    pix, light = [], 0
+    for r, row in enumerate(UFO):
+        for c, ch in enumerate(row):
+            if ch == ".":
+                continue
+            rx, ry = x + c * px, y + r * px
+            if ch == "l":
+                pix.append(f'<rect class="ul" style="animation-delay:{light * .25:.2f}s" x="{rx:g}" y="{ry:g}" '
+                           f'width="{px:g}" height="{px:g}" fill="#00FF41"/>')
+                light += 1
+            else:
+                op = ' fill-opacity=".55"' if ch == "d" else ""
+                pix.append(f'<rect x="{rx:g}" y="{ry:g}" width="{px:g}" height="{px:g}" fill="{colors[ch]}"{op}/>')
+    # hull shading: a darker underside row
+    pix.append(f'<rect x="{x + px:g}" y="{y + 5 * px:g}" width="{14 * px:g}" height="{px / 2:g}" fill="#000" fill-opacity=".35"/>')
+    by, bw0, bw1 = y + 7 * px, 8 * px, w + 6
+    beam_poly = f"{x + 4 * px:g},{by:g} {x + 12 * px:g},{by:g} {x + w / 2 + bw1 / 2:g},{by + beam:g} {x + w / 2 - bw1 / 2:g},{by + beam:g}"
+    label = truncate(label, 8)
+    size = 20 if len(label) <= 3 else 15
+    return (
+        '<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00FF41" stop-opacity=".55"/>'
+        '<stop offset="1" stop-color="#00FF41" stop-opacity=".04"/></linearGradient>'
+        '<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2" result="b"/>'
+        '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'
+        f'<polygon class="beam" points="{beam_poly}" fill="url(#beam)"/>'
+        f'<text x="{x + w / 2:g}" y="{by + beam - 8:g}" text-anchor="middle" class="m" font-size="{size}" font-weight="700" '
+        f'fill="#D1FFD6" filter="url(#glow)">{esc(label)}</text>'
+        f'<g class="hover" filter="url(#glow)">{"".join(pix)}</g>'
+    )
+
+
+def _alien(x: float, y: float, px: float = 1.6) -> str:
+    """Tiny pixel alien head for the prompt line."""
+    rows = ("..gggg..", ".gggggg.", "gkkggkkg", "gkkggkkg", ".gggggg.", "..gggg..", "...gg...")
+    return "".join(
+        f'<rect x="{x + c * px:.1f}" y="{y + r * px:.1f}" width="{px}" height="{px}" fill="{"#00FF41" if ch == "g" else "#050505"}"/>'
+        for r, row in enumerate(rows) for c, ch in enumerate(row) if ch != "."
     )
 
 
@@ -253,7 +337,7 @@ class Matrix8BitTheme(Theme):
     def _render_compact(self, stats: UserStats, opts: RenderOptions) -> str:
         tx = pick(TEXT, opts.lang)
         w, h = self.width, self.height
-        parts = [_frame(w, h), _rain(stats.username, w, h)]
+        parts = [_frame(w, h), _space(stats.username, w, h), _rain(stats.username, w, h)]
 
         # Header -------------------------------------------------------------
         text_x = 40
@@ -274,7 +358,7 @@ class Matrix8BitTheme(Theme):
         )
         sub = " · ".join(p for p in (stats.display_name, stats.location, stats.company) if p)
         parts.append(f'<text x="{text_x}" y="76" class="m mid" font-size="13">{esc(truncate(sub, 52))}</text>')
-        parts.append(_badge(opts.custom_title or "BK", w - 40, 28))
+        parts.append(_ufo(opts.custom_title or "BK", w - 44, 28, px=4.5, beam=30))
         parts.append(f'<line x1="40" y1="96" x2="{w - 40}" y2="96" stroke="{DARK}" stroke-width="2" stroke-dasharray="6 4"/>')
 
         # Left column: boot telemetry ------------------------------------------
@@ -339,8 +423,9 @@ class Matrix8BitTheme(Theme):
         # Footer -------------------------------------------------------------
         footer = f"root@github:~$ ./render --user=@{truncate(stats.username, 20)} --theme={self.id}"
         parts.append(
-            f'<text x="40" y="{h - 34}" class="m mid" font-size="11">{esc(footer)}</text>'
-            f'<rect class="blink" x="{40 + len(footer) * 6.6 + 4}" y="{h - 43}" width="7" height="11" fill="{MID}"/>'
+            _alien(40, h - 45)
+            + f'<text x="58" y="{h - 34}" class="m mid" font-size="11">{esc(footer)}</text>'
+            f'<rect class="blink" x="{58 + len(footer) * 6.6 + 4}" y="{h - 43}" width="7" height="11" fill="{MID}"/>'
             f'<text x="{w - 40}" y="{h - 34}" text-anchor="end" class="m mid" font-size="11">'
             f'{esc(tx["src"])}:{"GRAPHQL.V4" if stats.source == "graphql" else esc(stats.source.upper())}</text>'
         )
@@ -375,9 +460,9 @@ class Matrix8BitTheme(Theme):
         out.append(f'<text x="{text_x}" y="74" class="m lt" font-size="13">{esc(truncate(sub, 52))}</text>')
         if stats.bio:
             out.append(f'<text x="{text_x}" y="94" class="m mid" font-size="12"># {esc(truncate(stats.bio, 66))}</text>')
-        out.append(_badge(opts.custom_title or "BK", w - 40, 28))
+        out.append(_ufo(opts.custom_title or "BK", w - 44, 28, px=5, beam=44))
         out.append(
-            f'<text x="{w - 40}" y="94" text-anchor="end" class="m mid" font-size="11">'
+            f'<text x="{w - 136}" y="94" text-anchor="end" class="m mid" font-size="11">'
             f'TTY0 · {"GRAPHQL.V4" if stats.source == "graphql" else esc(stats.source.upper())}</text>'
             f'<line x1="40" y1="114" x2="{w - 40}" y2="114" stroke="{DARK}" stroke-width="2" stroke-dasharray="6 4"/>'
         )
@@ -599,7 +684,7 @@ class Matrix8BitTheme(Theme):
     def _render_full(self, stats: UserStats, opts: RenderOptions) -> str:
         tx = pick(TEXT, opts.lang)
         w, h = self.width, self.full_height
-        parts = [_frame(w, h), _rain(stats.username, w, h), self._full_header(stats, opts, tx)]
+        parts = [_frame(w, h), _space(stats.username, w, h), _rain(stats.username, w, h), self._full_header(stats, opts, tx)]
         parts.append(self._full_telemetry(stats, opts, 142, tx))
         if opts.show("languages"):
             parts.append(self._full_languages(stats, 400, w - 40, 142, tx))
@@ -611,8 +696,9 @@ class Matrix8BitTheme(Theme):
 
         footer = f"root@github:~$ ./render --user=@{truncate(stats.username, 20)} --theme={self.id} --full"
         parts.append(
-            f'<text x="40" y="{h - 34}" class="m mid" font-size="11">{esc(footer)}</text>'
-            f'<rect class="blink" x="{40 + len(footer) * 6.6 + 4}" y="{h - 43}" width="7" height="11" fill="{MID}"/>'
+            _alien(40, h - 45)
+            + f'<text x="58" y="{h - 34}" class="m mid" font-size="11">{esc(footer)}</text>'
+            f'<rect class="blink" x="{58 + len(footer) * 6.6 + 4}" y="{h - 43}" width="7" height="11" fill="{MID}"/>'
             f'<text x="{w - 40}" y="{h - 34}" text-anchor="end" class="m mid" font-size="11">'
             f'{esc(tx["top"].format(n=min(10, len(stats.top_repos))))} · {esc(tx["exit"])}</text>'
         )
@@ -629,7 +715,7 @@ class Matrix8BitTheme(Theme):
             + f'<text x="40" y="80" class="m g" font-size="26" font-weight="700">{esc(fit(title, 40))}</text>'
             + f'<text x="40" y="118" class="m lt" font-size="14">{esc(prefix + fit(detail, 84 - text_units(prefix)))}</text>'
             + f'<rect class="blink" x="40" y="138" width="10" height="17" fill="{GREEN}"/>'
-            + _badge(opts.custom_title or "BK", w - 40, 28)
+            + _ufo(opts.custom_title or "BK", w - 40, 22, px=4, beam=36)
         )
         return svg_document(w, h, body, style=STYLE, title=title, desc=detail)
 

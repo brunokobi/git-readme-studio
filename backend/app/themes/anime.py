@@ -8,7 +8,7 @@ trading card's table (tcg_card.TEXT), so the six studio languages work the same 
 from ..i18n import fit as fit_units
 from ..i18n import pick
 from ..models import UserStats
-from .base import SANS, RenderOptions, archetype, esc, fmt_compact, svg_document
+from .base import SANS, RenderOptions, archetype, esc, fmt_compact, log_score, svg_document
 import math
 
 from .tcg_card import (
@@ -33,6 +33,7 @@ STYLE = (
     ".flick{transform-box:fill-box;transform-origin:bottom;animation:flick 2.2s ease-in-out infinite alternate both}"
     "@keyframes flick{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.08) skewX(-4deg)}}"
     ".glow{animation:glow 2.6s ease-in-out infinite alternate both}@keyframes glow{from{opacity:1}to{opacity:.55}}"
+    ".rise{animation:rise 4s ease-in-out infinite alternate both}@keyframes rise{to{transform:translateY(-5px);opacity:.8}}"
     ".orb{transform-box:fill-box;transform-origin:center;animation:orb 2.4s ease-in-out infinite}"
     "@keyframes orb{50%{transform:scale(1.06)}}"
 )
@@ -146,6 +147,95 @@ def _hero(x: float, y: float, size: float) -> str:
     )
 
 
+# Hunter rank from E to S: a blend of log-scaled activity, so steady work counts as much as fame.
+RANKS = (("S", 0.70), ("A", 0.58), ("B", 0.46), ("C", 0.34), ("D", 0.22), ("E", 0.0))
+RANK_COLORS = {"S": ("#FDE68A", "#A855F7"), "A": ("#E9D5FF", "#8B5CF6"), "B": ("#A5F3FC", "#22D3EE"),
+               "C": ("#BBF7D0", "#22C55E"), "D": ("#CBD5E1", "#64748B"), "E": ("#E2E8F0", "#475569")}
+RANK_LABEL = {"pt": "RANK", "en": "RANK", "de": "RANG", "hi": "रैंक", "zh": "等级", "ja": "ランク"}
+
+
+def hunter_rank(stats: UserStats) -> str:
+    score = (log_score(stats.total_commits, 2000) + log_score(stats.contributions_last_year, 1000)
+             + log_score(stats.total_stars, 500) + log_score(stats.followers, 200)
+             + log_score(stats.total_prs, 200) + log_score(stats.account_age_years, 10)) / 6
+    return next(letter for letter, floor in RANKS if score >= floor)
+
+
+def _rank_badge(stats: UserStats, lang: str, cx: float, cy: float) -> str:
+    letter = hunter_rank(stats)
+    light, glow = RANK_COLORS[letter]
+    r = 26
+    hexagon = " ".join(f"{cx + r * math.cos(math.radians(60 * k - 90)):.1f},{cy + r * math.sin(math.radians(60 * k - 90)):.1f}"
+                       for k in range(6))
+    inner = " ".join(f"{cx + (r - 5) * math.cos(math.radians(60 * k - 90)):.1f},{cy + (r - 5) * math.sin(math.radians(60 * k - 90)):.1f}"
+                     for k in range(6))
+    label = RANK_LABEL.get(lang, "RANK")
+    return (
+        f'<g class="glow"><polygon points="{hexagon}" fill="#07020F" fill-opacity=".92" stroke="{glow}" stroke-width="2.5" '
+        'filter="url(#nglow)"/>'
+        f'<polygon points="{inner}" fill="none" stroke="{light}" stroke-opacity=".45"/></g>'
+        f'<text x="{cx}" y="{cy + 11}" text-anchor="middle" font-family="Georgia,\'Times New Roman\',serif" font-size="32" '
+        f'font-weight="700" font-style="italic" fill="{light}" filter="url(#nglow)">{letter}</text>'
+        f'<rect x="{cx - 22}" y="{cy + r - 4}" width="44" height="14" rx="3" fill="{glow}"/>'
+        f'<text x="{cx}" y="{cy + r + 6.5}" text-anchor="middle" class="s" font-size="8.5" font-weight="800" fill="#07020F"'
+        f'{_ls(lang, 1.5)}>{label}</text>'
+    )
+
+
+def _shadow_defs() -> str:
+    return (
+        "<defs>"
+        '<filter id="smoke" x="-60%" y="-60%" width="220%" height="220%">'
+        '<feTurbulence type="fractalNoise" baseFrequency="0.012 0.028" numOctaves="2" seed="11" result="n"/>'
+        '<feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+        '<feGaussianBlur in="d" stdDeviation="3.6"/></filter>'
+        '<filter id="haze" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>'
+        '<linearGradient id="sink" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#05020C" stop-opacity="0"/>'
+        '<stop offset=".8" stop-color="#05020C" stop-opacity=".55"/><stop offset="1" stop-color="#05020C" stop-opacity=".92"/></linearGradient>'
+        "</defs>"
+    )
+
+
+def _tendril(x0: float, y0: float, x1: float, y1: float, sway: float, width: float, color: str, opacity: float) -> str:
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+    return (f'<path d="M{x0:.1f},{y0:.1f} Q{mx + sway:.1f},{my:.1f} {x1:.1f},{y1:.1f}" fill="none" stroke="{color}" '
+            f'stroke-opacity="{opacity}" stroke-width="{width:.1f}" stroke-linecap="round"/>')
+
+
+def _shadows(ax: float, ay: float, asz: float, layer: str) -> str:
+    """Wisps of shadow, displaced by turbulence into smoke. back: behind the frame and spilling past it;
+    inner: rising over the bottom of the portrait; front: curling over the frame edges."""
+    s = asz / 236
+    bottom, right = ay + asz, ax + asz
+    t = []
+    if layer == "back":
+        for i, (fx, top, sway, wd) in enumerate(((0.04, -14, -34, 40), (0.25, 4, 26, 30), (0.5, -14, -18, 34),
+                                                (0.76, 2, 30, 32), (0.96, -12, 24, 40))):
+            x = ax + asz * fx
+            t.append(_tendril(x, bottom + 14, x + sway * s * .6, ay + top * s, sway * s, wd * s, "#12062A", .95))
+            t.append(_tendril(x + 6, bottom, x + sway * s * .5, ay + (top + 22) * s, sway * s * .8, wd * s * .35, "#C084FC", .6))
+        for side, k in ((ax, -1), (right, 1)):
+            for j, fy in enumerate((0.25, 0.55, 0.85)):
+                y = ay + asz * fy
+                t.append(_tendril(side, y, side + k * 44 * s, y - 50 * s, k * 18 * s, (30 - j * 4) * s, "#12062A", .9))
+                t.append(_tendril(side, y + 6, side + k * 36 * s, y - 38 * s, k * 14 * s, 6 * s, "#C084FC", .55))
+        halo = (f'<rect x="{ax - 22}" y="{ay - 6}" width="{asz + 44}" height="{asz + 30}" rx="30" fill="#8B5CF6" fill-opacity=".75" '
+                'filter="url(#haze)"/>'
+                f'<ellipse cx="{ax + asz / 2}" cy="{ay + asz + 6}" rx="{asz * .62:.0f}" ry="26" fill="#A855F7" fill-opacity=".6" filter="url(#haze)"/>')
+        return halo + f'<g class="rise" filter="url(#smoke)">{"".join(t)}</g>'
+    if layer == "inner":
+        for fx, sway in ((0.1, 20), (0.3, -24), (0.55, 18), (0.8, -20), (0.95, 14)):
+            x = ax + asz * fx
+            t.append(_tendril(x, bottom + 10, x + sway * s, bottom - asz * .3, sway * s, 40 * s, "#0B0418", .7))
+            t.append(_tendril(x + 8, bottom + 10, x + sway * s * 1.3, bottom - asz * .2, sway * s, 7 * s, "#A855F7", .3))
+        return f'<g class="rise" style="animation-delay:.8s" filter="url(#smoke)">{"".join(t)}</g>'
+    for x, y, dx, dy, sway in ((ax, bottom, -30, -46, -16), (right, bottom, 30, -42, 16), (ax + asz * .5, bottom, 8, 36, 20),
+                               (right, ay + asz * .45, 34, -30, 12), (ax, ay + asz * .55, -30, -28, -12)):
+        t.append(_tendril(x, y, x + dx * s, y + dy * s, sway * s, 24 * s, "#0B0418", .85))
+        t.append(_tendril(x, y, x + dx * s * .8, y + dy * s * .8, sway * s, 6 * s, "#C084FC", .35))
+    return f'<g class="rise" style="animation-delay:1.6s" filter="url(#smoke)">{"".join(t)}</g>'
+
+
 class AnimeTheme(TcgCardTheme):
     id = "anime"
     name = "Anime Hero Card"
@@ -184,17 +274,25 @@ class AnimeTheme(TcgCardTheme):
         return out
 
     def _art(self, stats: UserStats, opts: RenderOptions, tx: dict, ax: float, ay: float, asz: float) -> str:
-        out = [f'<rect x="{ax - 4}" y="{ay - 4}" width="{asz + 8}" height="{asz + 8}" rx="9" fill="none" stroke="url(#neon)" '
-               'stroke-width="3" filter="url(#nglow)"/>',
-               f'<clipPath id="av"><rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="6"/></clipPath>']
+        out = [_shadow_defs(),
+               f'<clipPath id="av"><rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="6"/></clipPath>',
+               # shadows pouring out from behind the portrait, past every edge
+               _shadows(ax, ay, asz, "back"),
+               f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="6" fill="#05020C"/>']
         if opts.show("avatar") and stats.avatar_b64:
             out.append(f'<image href="{esc(stats.avatar_b64)}" x="{ax}" y="{ay}" width="{asz}" height="{asz}" clip-path="url(#av)" '
                        'preserveAspectRatio="xMidYMid slice"/>')
         else:
             out.append(_hero(ax, ay, asz))
-        gx, gy = ax + asz - 24, ay + 24
-        out.append(f'<polygon points="{gx},{gy - 12} {gx + 12},{gy} {gx},{gy + 12} {gx - 12},{gy}" fill="none" stroke="{INK}" '
-                   f'stroke-width="1.5"/><polygon points="{gx},{gy - 6} {gx + 6},{gy} {gx},{gy + 6} {gx - 6},{gy}" fill="{CYAN}"/>')
+        out.append(
+            # the portrait sinks into darkness from the bottom, with a violet rim light
+            f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="6" fill="url(#sink)"/>'
+            f'<g clip-path="url(#av)">{_shadows(ax, ay, asz, "inner")}</g>'
+            f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="6" fill="none" stroke="#A855F7" stroke-width="2" '
+            'stroke-opacity=".9" filter="url(#nglow)"/>'
+            + _shadows(ax, ay, asz, "front")
+        )
+        out.append(_rank_badge(stats, opts.lang, ax + 30, ay + 34))
         type_line = tx["type_line"].format(type=tx["types"][archetype(stats)])
         out.append(f'<rect x="{ax - 4}" y="{ay + asz + 12}" width="{asz + 8}" height="28" rx="6" fill="#0E1838" stroke="{CYAN}" stroke-opacity=".6"/>'
                    f'<text x="{ax + 8}" y="{ay + asz + 31}" class="s ink" font-size="13" font-weight="700">{esc(fit_units(type_line, 34))}</text>')
@@ -252,8 +350,8 @@ class AnimeTheme(TcgCardTheme):
         w, h, lang = self.width, self.height, opts.lang
         tier = rarity(stats)
         parts = [_defs(), _backdrop(w, h)]
-        parts += self._plate(stats, opts, tx, w, 44)
         parts.append(self._art(stats, opts, tx, 40, 88, 236))
+        parts += self._plate(stats, opts, tx, w, 44)
         bx, right = 300, w - 44
         parts.append(self._abilities(stats, opts, tx, bx, right, 104, 3, 52))
         flavor = stats.bio or tx["flavor"].format(n=stats.account_age_years)
@@ -272,9 +370,9 @@ class AnimeTheme(TcgCardTheme):
         w, h, lang = self.width, self.full_height, opts.lang
         tier = rarity(stats)
         parts = [_defs(), _full_defs(), _backdrop(w, h)]
-        parts += self._plate(stats, opts, tx, w, 48)
         ax, ay, asz = 40, 92, 236
         parts.append(self._art(stats, opts, tx, ax, ay, asz))
+        parts += self._plate(stats, opts, tx, w, 48)
         bx, right = 300, w - 44
         parts.append(self._abilities(stats, opts, tx, bx, right, 106, 5, 44))
         flavor = stats.bio or tx["flavor"].format(n=stats.account_age_years)

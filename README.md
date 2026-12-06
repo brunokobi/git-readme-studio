@@ -65,7 +65,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | `matrix_8bit` | `neon_sunset` |
 |:---:|:---:|
 | <img src="docs/themes/matrix_8bit.png" alt="matrix_8bit" width="400" /> | <img src="docs/themes/neon_sunset.png" alt="neon_sunset" width="400" /> |
-| Terminal CRT: telemetria de boot, top 10 em `ls -lS`, mapa de atividade e cron por dia da semana | HUD neon: procurado, saldo, arsenal, top 10 de missões "most wanted" e ficha criminal |
+| Terminal CRT no espaço: céu estrelado atrás da chuva de 0/1, disco voador em pixel art com o selo no feixe, telemetria de boot, top 10 em `ls -lS`, mapa de atividade e cron por dia da semana | HUD neon: procurado, saldo, arsenal, top 10 de missões "most wanted" e ficha criminal |
 
 | `rpg` | `arcade` |
 |:---:|:---:|
@@ -85,7 +85,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | `anime` | `anime · layout=compact` |
 |:---:|:---:|
 | <img src="docs/themes/anime.png" alt="anime" width="400" /> | <img src="docs/themes/anime_compact.png" alt="anime · layout=compact" width="400" /> |
-| Carta de herói de anime: moldura neon ciano com aura e chamas violeta, brasas, etiquetas em katakana, golpes com nível, atributos de batalha e deck top 10. Sem avatar, aparece um herói encapuzado original de olhos brilhantes | O mesmo herói no layout compacto: golpes principais, frase e relíquias |
+| Carta de herói de anime: retrato com sombras escuras saindo da moldura sobre um halo violeta, selo de rank de caçador (E a S), moldura neon ciano, brasas, etiquetas em katakana, golpes com nível, atributos de batalha e deck top 10. Sem avatar, aparece um herói encapuzado original de olhos brilhantes | O mesmo herói no layout compacto: golpes principais, frase e relíquias |
 
 | `kawaii_pink` · `mode=light` | `kawaii_pink` · `mode=dark` |
 |:---:|:---:|
