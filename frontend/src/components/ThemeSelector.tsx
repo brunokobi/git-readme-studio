@@ -5,7 +5,8 @@ import { useI18n } from "../i18n";
 interface Props {
   themes: ThemeInfo[];
   selected: string;
-  mode: Mode;
+  /** the mode the user picked as a filter, or null to show every theme in its own default mode */
+  mode: Mode | null;
   onSelect: (id: string) => void;
 }
 
@@ -15,7 +16,8 @@ export default function ThemeSelector({ themes, selected, mode, onSelect }: Prop
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {themes.map((theme) => {
         const active = theme.id === selected;
-        const thumbMode: Mode = supportsLight(theme) ? mode : "dark";
+        const preferred: Mode = mode ?? (theme.default_mode === "light" ? "light" : "dark");
+        const thumbMode: Mode = supportsLight(theme) ? preferred : "dark";
         return (
           <button
             key={theme.id}

@@ -48,6 +48,11 @@ export default function App() {
   const [inputError, setInputError] = useState("");
   const [theme, setTheme] = useState(initial.theme ?? "matrix_8bit");
   const [mode, setMode] = useState<Mode>(initial.mode ?? defaultMode(initial.theme ?? "matrix_8bit"));
+  // a mode the user chose with the Dark/Light switch: from then on it is a filter for every theme (thumbnails and
+  // theme changes); until then each theme shows in its own default mode. A shared link with a non-default mode counts.
+  const [pickedMode, setPickedMode] = useState<Mode | null>(
+    initial.mode && initial.mode !== defaultMode(initial.theme ?? "matrix_8bit") ? initial.mode : null,
+  );
   const [hide, setHide] = useState<string[]>(initial.hide ?? []);
   const [customTitle, setCustomTitle] = useState(initial.customTitle ?? "");
   const [layout, setLayout] = useState<Layout>(initial.layout ?? "full");
@@ -107,7 +112,8 @@ export default function App() {
     setTheme(id);
     const picked = catalog.themes.find((t) => t.id === id);
     // each theme opens in its own default mode: the game themes in dark, the last four in light
-    setMode(picked?.default_mode === "light" && supportsLight(picked) ? "light" : "dark");
+    const natural: Mode = picked?.default_mode === "light" && supportsLight(picked) ? "light" : "dark";
+    setMode(pickedMode && (pickedMode === "dark" || supportsLight(picked)) ? pickedMode : natural);
   };
 
   const toggleHide = (key: string) =>
@@ -185,7 +191,7 @@ export default function App() {
           </form>
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-            <ThemeSelector themes={catalog.themes} selected={themeInfo.id} mode={mode} onSelect={selectTheme} />
+            <ThemeSelector themes={catalog.themes} selected={themeInfo.id} mode={pickedMode} onSelect={selectTheme} />
           </div>
 
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
@@ -197,7 +203,10 @@ export default function App() {
                     key={m}
                     type="button"
                     disabled={m === "light" && !supportsLight(themeInfo)}
-                    onClick={() => setMode(m)}
+                    onClick={() => {
+                      setMode(m);
+                      setPickedMode(m);
+                    }}
                     aria-pressed={mode === m}
                     className={`rounded-md px-3 py-1 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
                       mode === m && (m === "dark" || supportsLight(themeInfo)) ? "bg-slate-700 text-white" : "text-slate-400"
