@@ -36,7 +36,7 @@ def build_options(
         mode="light" if (mode or "").lower() == "light" else "dark",
         hide=hidden,
         custom_title=title,
-        layout="full" if (layout or "").lower() == "full" else "compact",
+        layout="compact" if (layout or "").lower() == "compact" else "full",
     )
 
 

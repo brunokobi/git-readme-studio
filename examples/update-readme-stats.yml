@@ -1,6 +1,6 @@
 # Copy to .github/workflows/update-readme-stats.yml in your profile repository (username/username).
 # No secrets needed: it uses the token GitHub gives every workflow.
-# Then add to your README.md:  ![GitHub stats](./stats.svg)  and  ![Contribution snake](./snake.svg)
+# Then add to your README.md:  ![GitHub stats](./stats.svg)  and  ![Contribution mini-game](./snake.svg)
 name: Update README stats
 
 on:
@@ -20,7 +20,7 @@ jobs:
         with:
           theme: matrix_8bit
           out: stats.svg
-          snake_out: snake.svg   # remove this line if you don't want the snake
+          snake_out: snake.svg   # theme mini-game; remove this line if you don't want it
       - name: Commit card
         run: |
           git config user.name "github-actions[bot]"

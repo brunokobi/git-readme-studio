@@ -17,7 +17,7 @@ from .github_service import GitHubError, RateLimited, UserNotFound
 from .sample import sample_stats
 from .models import UserStats
 from .themes import ALIASES, HIDEABLE, THEMES, build_options, get_theme
-from .themes.snake import render_snake
+from .themes.games import game_name, render_game
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -79,7 +79,7 @@ async def health() -> dict:
 
 @app.get("/api/themes")
 async def themes() -> dict:
-    return {"themes": [t.info() for t in THEMES.values()], "aliases": ALIASES, "hideable": sorted(HIDEABLE)}
+    return {"themes": [{**t.info(), "game": game_name(t.id)} for t in THEMES.values()], "aliases": ALIASES, "hideable": sorted(HIDEABLE)}
 
 
 async def _lookup(request: Request, user: str, chosen, opts) -> UserStats | Response:
@@ -127,6 +127,7 @@ async def card(
     return _svg(chosen.render(stats, opts), max_age=settings.card_max_age)
 
 
+@app.api_route("/api/game", methods=["GET", "HEAD"])
 @app.api_route("/api/snake", methods=["GET", "HEAD"])
 async def snake(
     request: Request,
@@ -135,15 +136,16 @@ async def snake(
     mode: str | None = Query(None, pattern="^(dark|light)$"),
     custom_title: str | None = Query(None, max_length=40),
 ) -> Response:
-    """A snake that eats the user's contribution calendar, in the colors of the chosen theme."""
+    """Contribution mini-game in the style of the chosen theme (snake, night drive, breakout...)."""
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, None, custom_title)
     stats = await _lookup(request, user, chosen, opts)
     if isinstance(stats, Response):
         return stats
-    return _svg(render_snake(stats, chosen.id, opts), max_age=settings.card_max_age)
+    return _svg(render_game(stats, chosen.id, opts), max_age=settings.card_max_age)
 
 
+@app.api_route("/api/demo/game", methods=["GET", "HEAD"])
 @app.api_route("/api/demo/snake", methods=["GET", "HEAD"])
 async def demo_snake(
     theme: str | None = Query(None),
@@ -151,7 +153,7 @@ async def demo_snake(
     custom_title: str | None = Query(None, max_length=40),
 ) -> Response:
     chosen = get_theme(theme, settings.default_theme)
-    return _svg(render_snake(sample_stats(), chosen.id, build_options(mode, None, custom_title)), max_age=3600)
+    return _svg(render_game(sample_stats(), chosen.id, build_options(mode, None, custom_title)), max_age=3600)
 
 
 @app.api_route("/api/demo", methods=["GET", "HEAD"])

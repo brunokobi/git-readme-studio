@@ -1,5 +1,5 @@
 name: Git README Studio
-description: Generate a themed GitHub stats card (and an optional contribution snake) as SVG, without any server.
+description: Generate a themed GitHub stats card (and an optional contribution mini-game) as SVG, without any server.
 branding:
   icon: bar-chart-2
   color: green
@@ -20,13 +20,13 @@ inputs:
     description: Optional signature/title shown on the card
     default: ""
   layout:
-    description: compact | full (full = taller card with top 10 and more stats; arcade only for now)
-    default: compact
+    description: full (default, taller card with top 10 and more stats) | compact
+    default: full
   out:
     description: Output path of the SVG
     default: stats.svg
   snake_out:
-    description: Also write the contribution snake (same theme colors) to this path, e.g. snake.svg. Empty = skip
+    description: Also write the theme mini-game (snake, breakout, minesweeper...) over the contribution calendar to this path, e.g. snake.svg. Empty = skip
     default: ""
   token:
     description: Token used to read public GitHub data (the automatic one is enough)

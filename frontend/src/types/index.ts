@@ -9,6 +9,7 @@ export interface ThemeInfo {
   description: string;
   modes: string[];
   layouts?: string[];
+  game?: string;
 }
 
 export interface ThemesResponse {

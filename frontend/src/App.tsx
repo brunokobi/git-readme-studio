@@ -43,7 +43,7 @@ export default function App() {
   const [mode, setMode] = useState<Mode>(initial.mode ?? "dark");
   const [hide, setHide] = useState<string[]>(initial.hide ?? []);
   const [customTitle, setCustomTitle] = useState(initial.customTitle ?? "");
-  const [layout, setLayout] = useState<Layout>(initial.layout ?? "compact");
+  const [layout, setLayout] = useState<Layout>(initial.layout ?? "full");
   const [snake, setSnake] = useState(initial.snake ?? false);
 
   useEffect(() => {
@@ -168,7 +168,7 @@ export default function App() {
             <div>
               <span className="mb-2 block text-xs font-semibold uppercase tracking-widest text-slate-400">Layout</span>
               <div className="inline-flex rounded-lg border border-slate-700 p-0.5">
-                {(["compact", "full"] as Layout[]).map((l) => (
+                {(["full", "compact"] as Layout[]).map((l) => (
                   <button
                     key={l}
                     type="button"
@@ -183,7 +183,6 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              {!supportsFull(themeInfo) && <p className="mt-1 text-xs text-slate-500">Layout completo disponível por enquanto no tema Arcade.</p>}
             </div>
 
             <div>
@@ -196,9 +195,9 @@ export default function App() {
                   className="mt-0.5 h-4 w-4 accent-emerald-500"
                 />
                 <span>
-                  <span className="block text-sm text-white">Incluir cobrinha</span>
+                  <span className="block text-sm text-white">Incluir minijogo{themeInfo.game ? `: ${themeInfo.game}` : ""}</span>
                   <span className="block text-xs text-slate-400">
-                    Uma cobra animada que come o seu calendário de contribuições, nas cores do tema.
+                    Um joguinho animado em cima do seu calendário de contribuições. Cada tema tem o seu: cobrinha, corrida, quebra-blocos, campo minado…
                   </span>
                 </span>
               </label>

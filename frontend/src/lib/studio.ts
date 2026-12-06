@@ -34,15 +34,15 @@ export const HIDE_LABELS: Record<string, string> = {
 
 export const FALLBACK_THEMES: ThemesResponse = {
   themes: [
-    { id: "matrix_8bit", name: "Matrix 8-Bit", group: "games", description: "Terminal retro verde com assinatura.", modes: ["dark"] },
-    { id: "neon_sunset", name: "Neon Sunset HUD", group: "games", description: "HUD neon de mundo aberto.", modes: ["dark"] },
-    { id: "rpg", name: "Fantasy RPG Sheet", group: "games", description: "Ficha de personagem.", modes: ["dark"] },
+    { id: "matrix_8bit", name: "Matrix 8-Bit", group: "games", description: "Terminal retro verde com assinatura.", modes: ["dark"], layouts: ["compact", "full"] },
+    { id: "neon_sunset", name: "Neon Sunset HUD", group: "games", description: "HUD neon de mundo aberto.", modes: ["dark"], layouts: ["compact", "full"] },
+    { id: "rpg", name: "Fantasy RPG Sheet", group: "games", description: "Ficha de personagem.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "arcade", name: "Arcade High Score", group: "games", description: "Tela de fliperama.", modes: ["dark"], layouts: ["compact", "full"] },
-    { id: "scifi_hud", name: "Sci-Fi Tactical HUD", group: "games", description: "Visor tático de cockpit.", modes: ["dark"] },
-    { id: "tcg_card", name: "Trading Card", group: "games", description: "Carta colecionável.", modes: ["dark"] },
-    { id: "football_manager", name: "Football Player Card", group: "games", description: "Carta de jogador colecionável.", modes: ["dark"] },
-    { id: "fluent", name: "Fluent Enterprise", group: "corporate", description: "Painel executivo.", modes: ["light", "dark"] },
-    { id: "material", name: "Material Console", group: "corporate", description: "Console Material.", modes: ["light", "dark"] },
+    { id: "scifi_hud", name: "Sci-Fi Tactical HUD", group: "games", description: "Visor tático de cockpit.", modes: ["dark"], layouts: ["compact", "full"] },
+    { id: "tcg_card", name: "Trading Card", group: "games", description: "Carta colecionável.", modes: ["dark"], layouts: ["compact", "full"] },
+    { id: "football_manager", name: "Football Player Card", group: "games", description: "Carta de jogador colecionável.", modes: ["dark"], layouts: ["compact", "full"] },
+    { id: "fluent", name: "Fluent Enterprise", group: "corporate", description: "Painel executivo.", modes: ["light", "dark"], layouts: ["compact", "full"] },
+    { id: "material", name: "Material Console", group: "corporate", description: "Console Material.", modes: ["light", "dark"], layouts: ["compact", "full"] },
   ],
   aliases: {},
   hideable: Object.keys(HIDE_LABELS),
@@ -63,7 +63,7 @@ function cardParams(opts: CardOptions, theme: ThemeInfo | undefined, withUser: b
   if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
   if (opts.hide.length) params.set("hide", opts.hide.join(","));
   if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
-  if (supportsFull(theme) && opts.layout === "full") params.set("layout", "full");
+  if (opts.layout === "compact") params.set("layout", "compact");
   return params;
 }
 
@@ -98,7 +98,7 @@ export function visitorUrl(themeId: string, mode: string): string {
 export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
   const card = `[![GitHub stats de @${opts.user}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
   if (!opts.snake) return card;
-  return `${card}\n\n![Cobrinha de contribuições de @${opts.user}](${snakeUrl(opts, theme)})`;
+  return `${card}\n\n![Minijogo de contribuições de @${opts.user}](${snakeUrl(opts, theme)})`;
 }
 
 export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined): string {
@@ -108,7 +108,7 @@ export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined): st
     `    <img src="${cardUrl(opts, theme).replace(/&/g, "&amp;")}" alt="GitHub stats de @${opts.user}" width="800" />`,
     "  </a>",
     ...(opts.snake
-      ? ["  <br />", `  <img src="${snakeUrl(opts, theme).replace(/&/g, "&amp;")}" alt="Cobrinha de contribuições de @${opts.user}" width="800" />`]
+      ? ["  <br />", `  <img src="${snakeUrl(opts, theme).replace(/&/g, "&amp;")}" alt="Minijogo de contribuições de @${opts.user}" width="800" />`]
       : []),
     "</p>",
   ].join("\n");
@@ -123,10 +123,10 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined):
   if (supportsLight(theme) && opts.mode === "light") inputs.push("          mode: light");
   if (opts.hide.length) inputs.push(`          hide: ${opts.hide.join(",")}`);
   if (opts.customTitle.trim()) inputs.push(`          custom_title: ${yamlQuote(opts.customTitle.trim())}`);
-  if (supportsFull(theme) && opts.layout === "full") inputs.push("          layout: full");
+  if (opts.layout === "compact") inputs.push("          layout: compact");
   inputs.push("          out: stats.svg");
   if (opts.snake) inputs.push("          snake_out: snake.svg");
-  const readme = opts.snake ? "![GitHub stats](./stats.svg)  e  ![Cobrinha](./snake.svg)" : "![GitHub stats](./stats.svg)";
+  const readme = opts.snake ? "![GitHub stats](./stats.svg)  e  ![Minijogo](./snake.svg)" : "![GitHub stats](./stats.svg)";
   const addFiles = opts.snake ? "stats.svg snake.svg" : "stats.svg";
   return `# .github/workflows/update-readme-stats.yml no repositório ${opts.user}/${opts.user}
 # Não precisa de nenhum segredo: usa o token automático do GitHub.
@@ -169,7 +169,7 @@ export function readUrlState(): Partial<CardOptions> {
   if (q.get("mode") === "light" || q.get("mode") === "dark") state.mode = q.get("mode") as CardOptions["mode"];
   if (q.get("hide")) state.hide = q.get("hide")!.split(",").filter(Boolean);
   if (q.get("custom_title")) state.customTitle = q.get("custom_title")!;
-  if (q.get("layout") === "full") state.layout = "full";
+  if (q.get("layout") === "compact") state.layout = "compact";
   if (q.get("snake") === "1") state.snake = true;
   return state;
 }
@@ -181,7 +181,7 @@ export function writeUrlState(opts: CardOptions): void {
   if (opts.mode === "light") params.set("mode", "light");
   if (opts.hide.length) params.set("hide", opts.hide.join(","));
   if (opts.customTitle.trim()) params.set("custom_title", opts.customTitle.trim());
-  if (opts.layout === "full") params.set("layout", "full");
+  if (opts.layout === "compact") params.set("layout", "compact");
   if (opts.snake) params.set("snake", "1");
   window.history.replaceState(null, "", `${window.location.pathname}?${params}`);
 }

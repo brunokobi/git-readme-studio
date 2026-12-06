@@ -8,7 +8,7 @@ interface Props {
 }
 
 export default function LivePreview({ src, isSample, username, kind = "card" }: Props) {
-  const what = kind === "snake" ? "Cobrinha" : "Card";
+  const what = kind === "snake" ? "Minijogo" : "Card";
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 

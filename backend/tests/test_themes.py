@@ -214,3 +214,25 @@ def test_player_card_tiers():
                                        total_stars=0, followers=0, longest_streak_days=1, account_age_years=0))
     assert tier_of(overall(attributes(low))) == "bronze"
     assert [tier_of(v) for v in (60, 70, 80, 90)] == ["bronze", "silver", "gold", "special"]
+
+
+from app.themes.games import GAMES, game_name, render_game  # noqa: E402
+
+
+@pytest.mark.parametrize("theme_id", sorted(THEMES))
+@pytest.mark.parametrize("mode", ["dark", "light"])
+@pytest.mark.parametrize("days", [371, 91, 0])
+def test_games_render_for_every_theme(theme_id, mode, days):
+    stats = sample_stats()
+    stats = stats.model_copy(update={"calendar": stats.calendar[-days:] if days else [0] * 20})
+    svg = render_game(stats, theme_id, build_options(mode, None, "<b>&"))
+    assert_safe_svg(svg)
+    assert "<b>" not in svg
+
+
+def test_game_names_and_api_aliases():
+    assert game_name("arcade") == "Snake" and game_name("material") == "Breakout"
+    assert set(GAMES) <= set(THEMES)
+    assert client.get("/api/demo/game?theme=fluent&mode=light").status_code == 200
+    themes = client.get("/api/themes").json()["themes"]
+    assert all("game" in t for t in themes)

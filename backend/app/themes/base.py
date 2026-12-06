@@ -33,7 +33,7 @@ class RenderOptions:
     mode: Literal["dark", "light"] = "dark"
     hide: frozenset[str] = field(default_factory=frozenset)
     custom_title: str | None = None
-    layout: Literal["compact", "full"] = "compact"
+    layout: Literal["compact", "full"] = "full"
 
     def show(self, key: str) -> bool:
         return key not in self.hide

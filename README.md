@@ -42,52 +42,60 @@
 
 ## Galeria de temas
 
-Prints gerados com um perfil de exemplo. O nome em código é o valor do parâmetro `theme=`.
+Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 10 repositórios e estatísticas extras). Quem quiser um card menor usa `layout=compact`. O nome em código é o valor do parâmetro `theme=`.
 
 ### Games e cultura geek
 
 | `matrix_8bit` | `neon_sunset` |
 |:---:|:---:|
 | <img src="docs/themes/matrix_8bit.png" alt="matrix_8bit" width="400" /> | <img src="docs/themes/neon_sunset.png" alt="neon_sunset" width="400" /> |
-| Terminal retro verde, chuva de 0/1, moldura pixelada e assinatura | HUD neon ao pôr do sol: nível de procurado, saldo, radar e arsenal |
+| Terminal CRT: telemetria de boot, top 10 em `ls -lS`, mapa de atividade e cron por dia da semana | HUD neon: procurado, saldo, arsenal, top 10 de missões "most wanted" e ficha criminal |
 
 | `rpg` | `arcade` |
 |:---:|:---:|
 | <img src="docs/themes/rpg.png" alt="rpg" width="400" /> | <img src="docs/themes/arcade.png" alt="arcade" width="400" /> |
-| Ficha de personagem: classe pela linguagem, nível, XP e atributos | Fliperama 8-bit: high score, combo pelo streak, ranking e uma fase com canos (um por repositório) |
-
-| `arcade` · `layout=full` (top 10, rank S–D, conquistas, fase com canos) | |
-|:---:|:---:|
-| <img src="docs/themes/arcade_full.png" alt="arcade layout full" width="400" /> | |
-| Placar top 10, rank em letra, 8 conquistas, mapa de 12 semanas e canos com moedas | |
+| Ficha de personagem: atributos, grimório, crônica e inventário de itens lendários (top 10) | Fliperama 8-bit: high score top 10, rank S–D, 8 conquistas e fase com canos e moedas |
 
 | `scifi_hud` | `tcg_card` |
 |:---:|:---:|
 | <img src="docs/themes/scifi_hud.png" alt="scifi_hud" width="400" /> | <img src="docs/themes/tcg_card.png" alt="tcg_card" width="400" /> |
-| Visor tático: escudo, casco, arsenal e alvos prioritários | Carta colecionável: raridade, mana, HP e linguagens como ataques |
+| Visor tático: escudo, casco, reator, telemetria e aquisição de alvos (top 10) | Carta colecionável: habilidades, battle stats e deck list com raridade (top 10) |
 
-| `football_manager` | |
+| `football_manager` | `arcade · layout=compact` |
 |:---:|:---:|
-| <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | |
-| Carta de jogador: nota geral, posição, 6 atributos e tier bronze, prata, ouro ou especial | |
+| <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | <img src="docs/themes/arcade_compact.png" alt="arcade · layout=compact" width="400" /> |
+| Carta de jogador (bronze, prata, ouro ou especial), temporada, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
 
 ### Corporativo (claro e escuro)
 
-| `fluent` · `mode=light` | `fluent` · `mode=dark` |
+| `fluent · mode=light` | `fluent · mode=dark` |
 |:---:|:---:|
-| <img src="docs/themes/fluent_light.png" alt="fluent claro" width="400" /> | <img src="docs/themes/fluent_dark.png" alt="fluent escuro" width="400" /> |
+| <img src="docs/themes/fluent_light.png" alt="fluent · mode=light" width="400" /> | <img src="docs/themes/fluent_dark.png" alt="fluent · mode=dark" width="400" /> |
+| Painel executivo: KPIs, data grid top 10, linguagens, insights e atividade |  |
 
-| `material` · `mode=light` | `material` · `mode=dark` |
+| `material · mode=light` | `material · mode=dark` |
 |:---:|:---:|
-| <img src="docs/themes/material_light.png" alt="material claro" width="400" /> | <img src="docs/themes/material_dark.png" alt="material escuro" width="400" /> |
+| <img src="docs/themes/material_light.png" alt="material · mode=light" width="400" /> | <img src="docs/themes/material_dark.png" alt="material · mode=dark" width="400" /> |
+| Console Material 3: anéis de meta, tabela top 10, donut de linguagens e destaques |  |
 
-### Cobrinha de contribuições (extra)
+### Minijogos de contribuições (extra)
 
-Uma cobra animada come o seu calendário de contribuições, nas cores do tema escolhido. No servidor público são os **últimos ~90 dias**; quem hospeda o próprio servidor com `GITHUB_TOKEN` (ou usa a GitHub Action) tem o **ano inteiro**. Fica num SVG separado, para usar junto com o card.
+Um SVG separado, para usar junto com o card: um joguinho animado em cima do seu calendário de contribuições, com o visual do tema. Cada tema tem o seu jogo:
 
-| `theme=arcade` (90 dias) | `theme=material&mode=light` (1 ano) |
-|:---:|:---:|
-| <img src="docs/themes/snake_arcade.png" alt="cobrinha arcade" width="400" /> | <img src="docs/themes/snake_material_light.png" alt="cobrinha material claro" width="400" /> |
+| Tema | Jogo |
+|---|---|
+| `matrix_8bit`, `arcade` | **Snake**: a cobrinha come cada dia com contribuição |
+| `neon_sunset` | **Night Drive**: um carro neon percorre as faixas recolhendo os dias |
+| `rpg` | **Treasure Hunt**: um herói explora a masmorra coletando moedas e gemas |
+| `scifi_hud` | **Space Defense**: uma nave varre as colunas a laser |
+| `tcg_card` | **Memory Duel**: cartas viradas para baixo revelam o ano em onda |
+| `football_manager` | **Dribble**: a bola dribla por todos os dias ativos até o GOAL! |
+| `fluent` | **Minesweeper**: um clique abre o tabuleiro em cascata |
+| `material` | **Breakout**: raquete e bolinha quebram o calendário coluna por coluna |
+
+No servidor público são os **últimos ~90 dias**; quem hospeda o próprio servidor com `GITHUB_TOKEN` (ou usa a GitHub Action) tem o **ano inteiro**.
+
+<img src="docs/themes/games.png" alt="Minijogos de cada tema" width="820" />
 
 Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
 
@@ -103,7 +111,7 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 
 1. Abra o estúdio: **<https://readme.brunokobi.tech>**.
 2. Digite o seu usuário do GitHub e clique em **Carregar perfil**.
-3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e marque **Incluir cobrinha**.
+3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e marque **Incluir minijogo**.
 4. Na aba **Markdown**, clique em **Copiar**.
 5. No GitHub, abra `seu-usuario/seu-usuario` → `README.md` → ícone de lápis (**Edit**), cole a linha onde quiser o card e clique em **Commit changes**.
 
@@ -136,7 +144,7 @@ Centralizado, com HTML:
 | `mode` | `dark` ou `light` (só `fluent` e `material` mudam) | `dark` |
 | `hide` | métricas a ocultar, separadas por vírgula: `commits`, `prs`, `issues`, `stars`, `forks`, `repos`, `followers`, `streak`, `age`, `languages`, `top_repos`, `avatar`, `activity` | |
 | `custom_title` | título ou assinatura curta (até 24 caracteres) | depende do tema |
-| `layout` | `compact` ou `full` (card mais alto com top 10 e mais estatísticas; por enquanto só no `arcade`) | `compact` |
+| `layout` | `full` (card completo: top 10 e mais estatísticas) ou `compact` (card menor) | `full` |
 
 Exemplos:
 
@@ -144,13 +152,13 @@ Exemplos:
 /api/card?user=octocat&theme=fluent&mode=light
 /api/card?user=octocat&theme=rpg&hide=issues,forks
 /api/card?user=octocat&theme=matrix_8bit&custom_title=BK
-/api/card?user=octocat&theme=arcade&layout=full
+/api/card?user=octocat&theme=arcade&layout=compact
 ```
 
-**Cobrinha:** a mesma ideia, na rota `/api/snake` (aceita `user`, `theme`, `mode` e `custom_title`). Cole embaixo do card:
+**Minijogo:** rota `/api/game` (ou `/api/snake`, mesmo resultado), com `user`, `theme`, `mode` e `custom_title`. O jogo muda conforme o tema. Cole embaixo do card:
 
 ```markdown
-![Cobrinha de contribuições](https://readme.brunokobi.tech/api/snake?user=SEU_USUARIO&theme=arcade)
+![Minijogo de contribuições](https://readme.brunokobi.tech/api/game?user=SEU_USUARIO&theme=arcade)
 ```
 
 Os nomes da especificação original continuam aceitos: `gta_vi` → `neon_sunset`, `ms_fluent` → `fluent`, `google_material` → `material`.
@@ -185,9 +193,9 @@ O próprio GitHub gera o card uma vez por dia e salva no seu repositório. **Nã
              # mode: light             # fluent / material
              # hide: issues,forks
              # custom_title: "BK"
-             # layout: full            # arcade: top 10 e mais estatísticas
+             # layout: compact         # card menor (o padrão é o completo, com top 10)
              out: stats.svg
-             snake_out: snake.svg      # opcional: gera também a cobrinha
+             snake_out: snake.svg      # opcional: gera também o minijogo do tema
          - name: Commit card
            run: |
              git config user.name "github-actions[bot]"
@@ -203,7 +211,7 @@ O próprio GitHub gera o card uma vez por dia e salva no seu repositório. **Nã
 
    ```markdown
    ![GitHub stats](./stats.svg)
-   ![Cobrinha de contribuições](./snake.svg)
+   ![Minijogo de contribuições](./snake.svg)
    ```
 
 > Se a Action falhar com erro de permissão no `git push`: **Settings → Actions → General → Workflow permissions → Read and write permissions → Save**.
@@ -271,9 +279,9 @@ Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 6
 |---|---|
 | `GET /` | Estúdio web. |
 | `GET /api/card` | Card do usuário. Erros (usuário inexistente, limite do GitHub) viram um SVG de erro no próprio tema, nunca imagem quebrada. |
-| `GET /api/snake` | Cobrinha que come o calendário de contribuições, nas cores do tema. |
+| `GET /api/game` · `/api/snake` | Minijogo do tema sobre o calendário de contribuições. |
 | `GET /api/demo?theme=` | Card com um perfil de exemplo, sem chamar o GitHub. |
-| `GET /api/demo/snake?theme=` | Cobrinha com o perfil de exemplo. |
+| `GET /api/demo/game?theme=` | Minijogo com o perfil de exemplo. |
 | `GET /api/visitor.svg?theme=` | Badge com a cidade aproximada de quem abre a página. |
 | `GET /api/themes` | Lista de temas, modos e métricas ocultáveis. |
 | `GET /api/health` | Status e quantidade de tokens configurados. |
