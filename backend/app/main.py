@@ -18,7 +18,7 @@ from .github_service import GitHubError, RateLimited, UserNotFound
 from .sample import sample_stats
 from .models import UserStats
 from .themes import ALIASES, HIDEABLE, THEMES, build_options, finish, get_theme
-from .themes.contacts import KINDS, render_badge
+from .themes.contacts import KINDS, render_badge, render_made_with
 from .themes.games import game_name, render_game
 from .themes.news import render_news, render_news_error
 from .news_service import NewsUnavailable, get_news, sample_news
@@ -193,6 +193,18 @@ async def badge(
     opts = build_options(mode, lang=lang)
     shown = " ".join((value or "").split())
     return _svg(finish(render_badge(kind, shown, chosen.id, opts.mode, opts.lang), chosen.id, opts.mode), max_age=86400)
+
+
+@app.api_route("/api/made-with", methods=["GET", "HEAD"])
+async def made_with(
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
+) -> Response:
+    """"made with Git README Studio BK" badge in the style of the theme; the README links it to the studio."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode, lang=lang)
+    return _svg(finish(render_made_with(chosen.id, opts.mode, opts.lang), chosen.id, opts.mode), max_age=86400)
 
 
 @app.api_route("/api/news", methods=["GET", "HEAD"])

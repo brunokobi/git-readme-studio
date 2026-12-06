@@ -58,3 +58,18 @@ def test_finish_signs_only_when_asked():
     assert SIGNATURE not in finish(svg, "minimal", "light")
     assert SIGNATURE in finish(svg, "minimal", "light", signed="card")
     assert SIGNATURE in finish(svg, "rpg", "dark", signed="news")
+
+
+def test_made_with_badge_follows_theme_and_language():
+    from xml.etree import ElementTree
+
+    from app.themes import THEMES
+    from app.themes.contacts import render_made_with
+
+    for theme_id in THEMES:
+        for mode in ("dark", "light"):
+            svg = render_made_with(theme_id, mode, "pt")
+            ElementTree.fromstring(svg)
+            assert "Git README Studio BK" in svg and "feito com" in svg
+    assert "made with" in render_made_with("arcade", "dark", "en").lower()
+    assert render_made_with("arcade", "dark") != render_made_with("fluent", "light")

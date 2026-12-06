@@ -31,13 +31,15 @@ KINDS: dict[str, tuple[str, str]] = {
 
 # Platform names that are plain words; brands (LinkedIn, WhatsApp, X...) keep the KINDS label.
 TEXT: dict[str, dict[str, str]] = {
-    "en": {"portfolio": "Portfolio", "phone": "Phone", "email": "E-mail", "title": "{name}: {value}"},
-    "pt": {"portfolio": "Portfólio", "phone": "Telefone", "email": "E-mail", "title": "{name}: {value}"},
-    "de": {"portfolio": "Portfolio", "phone": "Telefon", "email": "E-Mail", "title": "{name}: {value}"},
-    "hi": {"portfolio": "पोर्टफ़ोलियो", "phone": "फ़ोन", "email": "ईमेल", "title": "{name}: {value}"},
-    "zh": {"portfolio": "作品集", "phone": "电话", "email": "邮箱", "title": "{name}：{value}"},
-    "ja": {"portfolio": "ポートフォリオ", "phone": "電話", "email": "メール", "title": "{name}：{value}"},
+    "en": {"portfolio": "Portfolio", "phone": "Phone", "email": "E-mail", "title": "{name}: {value}", "made": "made with"},
+    "pt": {"portfolio": "Portfólio", "phone": "Telefone", "email": "E-mail", "title": "{name}: {value}", "made": "feito com"},
+    "de": {"portfolio": "Portfolio", "phone": "Telefon", "email": "E-Mail", "title": "{name}: {value}", "made": "erstellt mit"},
+    "hi": {"portfolio": "पोर्टफ़ोलियो", "phone": "फ़ोन", "email": "ईमेल", "title": "{name}: {value}", "made": "इससे बनाया गया"},
+    "zh": {"portfolio": "作品集", "phone": "电话", "email": "邮箱", "title": "{name}：{value}", "made": "制作工具"},
+    "ja": {"portfolio": "ポートフォリオ", "phone": "電話", "email": "メール", "title": "{name}：{value}", "made": "作成ツール"},
 }
+
+STUDIO_NAME = "Git README Studio BK"
 
 # letter-spacing breaks Devanagari conjuncts and looks wrong in CJK
 SPACED_LANGS = frozenset({"pt", "en", "de"})
@@ -65,6 +67,10 @@ ICONS: dict[str, str] = {
     "email": '<rect x="1.2" y="3" width="13.6" height="10" rx="1.8" fill="none" stroke="S" stroke-width="1.5"/>'
              '<path d="m1.8 4 6.2 4.8L14.2 4" fill="none" stroke="S" stroke-width="1.5" stroke-linejoin="round"/>',
     "telegram": '<path d="M1.2 7.4 14.6 2 12.4 14 8.3 10.9 6.3 13 6.4 9.6 12.6 4 4.9 8.6z" fill="S"/>',
+    # studio: a card with a sparkle, for the "made with" badge
+    "studio": '<rect x="1.2" y="3" width="11" height="11" rx="2" fill="none" stroke="S" stroke-width="1.5"/>'
+              '<path d="M3.6 11.4h6M3.6 8.8h3.4" stroke="S" stroke-width="1.4" stroke-linecap="round"/>'
+              '<path d="M12.6 .8l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="S"/>',
 }
 
 
@@ -158,10 +164,18 @@ def _rpg_window(w: float, h: float, st: BadgeStyle) -> str:
             'stroke="#C9D3EE" stroke-opacity=".7"/>' + studs)
 
 
-def render_badge(kind: str, value: str, theme_id: str, mode: str, lang: str = "pt") -> str:
+def render_made_with(theme_id: str, mode: str, lang: str = "pt") -> str:
+    """"made with Git README Studio BK" badge in the style of the theme, linked to the studio in the README."""
+    made = pick(TEXT, lang)["made"]
+    return render_badge("studio", STUDIO_NAME, theme_id, mode, lang, name=made, title=f"{made} {STUDIO_NAME}")
+
+
+def render_badge(kind: str, value: str, theme_id: str, mode: str, lang: str = "pt",
+                 name: str | None = None, title: str | None = None) -> str:
     """One contact badge: icon, platform name and the value the person chose to show."""
-    brand = KINDS[kind][1]
-    name = label_for(kind, lang)
+    brand = KINDS[kind][1] if kind in KINDS else "#2DA44E"
+    hover = title
+    name = name or label_for(kind, lang)
     st = style_for(theme_id, mode)
     mono = st.font == MONO
     spaced = st.upper and lang in SPACED_LANGS
@@ -172,6 +186,8 @@ def render_badge(kind: str, value: str, theme_id: str, mode: str, lang: str = "p
     t_size, v_size = (9.5, 12.5) if shown else (13, 0)
     text_w = max(_text_width(title, t_size, mono) * (1.15 if spaced else 1), _text_width(shown, v_size, mono) if shown else 0)
     w = round(icon_box + 8 + text_w + (24 if theme_id == "kawaii_pink" else 16))
+    if kind == "studio":
+        w += 10  # long bold name: the width estimate runs short in serif and Google Sans
     color = brand if st.brand_icons else st.accent
     if st.brand_icons and kind == "x" and mode == "dark" and not st.icon_tile:
         color = "#FFFFFF"  # black glyph would vanish on a dark pill
@@ -208,4 +224,4 @@ def render_badge(kind: str, value: str, theme_id: str, mode: str, lang: str = "p
         )
     else:
         parts.append(f'<text x="{tx}" y="25" font-family="{esc(st.font)}" font-size="{t_size}" font-weight="700" fill="{st.text}"{letter}>{esc(title)}</text>')
-    return svg_document(w, h, "".join(parts), style="", title=pick(TEXT, lang)["title"].format(name=name, value=value) if value else name)
+    return svg_document(w, h, "".join(parts), style="", title=hover or (pick(TEXT, lang)["title"].format(name=name, value=value) if value else name))
