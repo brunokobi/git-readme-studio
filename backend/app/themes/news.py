@@ -31,7 +31,7 @@ TEXT: dict[str, dict[str, object]] = {
         "titles": {"neon_sunset": "AI NEWS // LIVE", "rpg": "Guild Board · News of the Realm",
                    "arcade": "AI NEWS HIGH SCORES", "scifi_hud": "INCOMING TRANSMISSIONS", "tcg_card": "News Grimoire",
                    "football_manager": "TOP SQUAD NEWS // TRANSFER MARKET ALERTS", "fluent": "AI news feed", "material": "AI News",
-                   "kawaii_pink": "Sweet AI News", "minimal": "AI news"},
+                   "kawaii_pink": "Sweet AI News", "minimal": "AI news", "anime": "AI News Arc"},
         "subtitle": "Top {n} in AI right now", "updated": "updated {ago}", "live": "LIVE",
         "levels": {"URGENTE": "URGENT", "DESTAQUE": "FEATURED", "RELEVANTE": "RELEVANT"},
         "rarity": {"URGENTE": "LEGENDARY", "DESTAQUE": "EPIC", "RELEVANTE": "RARE"},
@@ -45,7 +45,7 @@ TEXT: dict[str, dict[str, object]] = {
                    "arcade": "RANKING DE NOTÍCIAS DE IA", "scifi_hud": "TRANSMISSÕES RECEBIDAS",
                    "tcg_card": "Grimório de Notícias", "football_manager": "NOTÍCIAS DO ELENCO // ALERTAS DO MERCADO",
                    "fluent": "Feed de notícias de IA", "material": "Notícias de IA",
-                   "kawaii_pink": "Notícias fofas de IA", "minimal": "Notícias de IA"},
+                   "kawaii_pink": "Notícias fofas de IA", "minimal": "Notícias de IA", "anime": "Arco de Notícias de IA"},
         "subtitle": "Top {n} do momento em IA", "updated": "atualizado {ago}", "live": "AO VIVO",
         "levels": {"URGENTE": "URGENTE", "DESTAQUE": "DESTAQUE", "RELEVANTE": "RELEVANTE"},
         "rarity": {"URGENTE": "LENDÁRIA", "DESTAQUE": "ÉPICA", "RELEVANTE": "RARA"},
@@ -59,7 +59,7 @@ TEXT: dict[str, dict[str, object]] = {
                    "arcade": "KI-NEWS-HIGHSCORES", "scifi_hud": "EINGEHENDE ÜBERTRAGUNGEN",
                    "tcg_card": "Nachrichten-Grimoire", "football_manager": "KADER-NEWS // TRANSFERMARKT-ALARM",
                    "fluent": "KI-Newsfeed", "material": "KI-News",
-                   "kawaii_pink": "Süße KI-News", "minimal": "KI-News"},
+                   "kawaii_pink": "Süße KI-News", "minimal": "KI-News", "anime": "KI-News-Arc"},
         "subtitle": "Die Top {n} der KI gerade jetzt", "updated": "aktualisiert {ago}", "live": "LIVE",
         "levels": {"URGENTE": "DRINGEND", "DESTAQUE": "IM FOKUS", "RELEVANTE": "RELEVANT"},
         "rarity": {"URGENTE": "LEGENDÄR", "DESTAQUE": "EPISCH", "RELEVANTE": "SELTEN"},
@@ -72,7 +72,7 @@ TEXT: dict[str, dict[str, object]] = {
         "titles": {"neon_sunset": "AI न्यूज़ // लाइव", "rpg": "गिल्ड का ऐलान · राज्य के समाचार",
                    "arcade": "AI न्यूज़ हाई स्कोर", "scifi_hud": "आने वाले संदेश", "tcg_card": "समाचारों की जादुई किताब",
                    "football_manager": "टीम समाचार // ट्रांसफ़र अलर्ट", "fluent": "AI समाचार फ़ीड", "material": "AI समाचार",
-                   "kawaii_pink": "प्यारी AI ख़बरें", "minimal": "AI समाचार"},
+                   "kawaii_pink": "प्यारी AI ख़बरें", "minimal": "AI समाचार", "anime": "AI समाचार आर्क"},
         "subtitle": "AI में अभी के टॉप {n}", "updated": "अपडेट {ago}", "live": "लाइव",
         "levels": {"URGENTE": "तत्काल", "DESTAQUE": "ख़ास", "RELEVANTE": "प्रासंगिक"},
         "rarity": {"URGENTE": "लेजेंडरी", "DESTAQUE": "एपिक", "RELEVANTE": "रेयर"},
@@ -85,7 +85,7 @@ TEXT: dict[str, dict[str, object]] = {
         "titles": {"neon_sunset": "AI 新闻 // 直播", "rpg": "公会布告 · 王国快讯", "arcade": "AI 新闻排行榜",
                    "scifi_hud": "接收传输中", "tcg_card": "新闻魔导书", "football_manager": "球队要闻 // 转会快讯",
                    "fluent": "AI 新闻动态", "material": "AI 新闻",
-                   "kawaii_pink": "甜甜的 AI 新闻", "minimal": "AI 资讯"},
+                   "kawaii_pink": "甜甜的 AI 新闻", "minimal": "AI 资讯", "anime": "AI 新闻篇"},
         "subtitle": "AI 当下热门 Top {n}", "updated": "{ago}更新", "live": "直播",
         "levels": {"URGENTE": "紧急", "DESTAQUE": "焦点", "RELEVANTE": "相关"},
         "rarity": {"URGENTE": "传说", "DESTAQUE": "史诗", "RELEVANTE": "稀有"},
@@ -97,7 +97,7 @@ TEXT: dict[str, dict[str, object]] = {
         "titles": {"neon_sunset": "AIニュース // ライブ", "rpg": "ギルド掲示板 · 王国の知らせ",
                    "arcade": "AIニュース ハイスコア", "scifi_hud": "通信受信中", "tcg_card": "ニュースの魔導書",
                    "football_manager": "チームニュース // 移籍速報", "fluent": "AIニュースフィード", "material": "AIニュース",
-                   "kawaii_pink": "ゆめかわ AIニュース", "minimal": "AIニュース"},
+                   "kawaii_pink": "ゆめかわ AIニュース", "minimal": "AIニュース", "anime": "AIニュース編"},
         "subtitle": "いまのAIトップ{n}", "updated": "{ago}更新", "live": "ライブ",
         "levels": {"URGENTE": "緊急", "DESTAQUE": "注目", "RELEVANTE": "関連"},
         "rarity": {"URGENTE": "レジェンド", "DESTAQUE": "エピック", "RELEVANTE": "レア"},
@@ -168,6 +168,25 @@ def _pitch(h: int, st: BadgeStyle) -> str:
     return stripes + f'<rect x="{W - PAD - 92}" y="22" width="92" height="22" rx="3" fill="#DC2626"/>'
 
 
+def _neon_grimoire(h: int, st: BadgeStyle) -> str:
+    """Neon cyan frame with violet corners, katakana side strips and drifting embers (anime)."""
+    side = "ニュース・アーク"
+    strips = "".join(
+        f'<text x="{x}" y="{HEAD + 14}" font-size="10" fill="#22D3EE" fill-opacity=".45" writing-mode="tb" '
+        f'letter-spacing="6">{side}</text>' for x in (13, W - 13)
+    )
+    embers = "".join(
+        f'<circle class="pulse" style="animation-delay:{(i * .37) % 2:.2f}s" cx="{(13 if i % 2 else W - 13) + (i % 3 - 1) * 3}" '
+        f'cy="{h - 24 - (i * 37) % 120}" r="{1.3 + i % 3 * .5:.1f}" fill="#FB923C" fill-opacity=".8"/>' for i in range(10)
+    )
+    return (f'<rect x="4" y="4" width="{W - 8}" height="{h - 8}" rx="12" fill="none" stroke="#22D3EE" stroke-width="2.5" '
+            'stroke-opacity=".85"/>'
+            f'<path d="M4,40 V16 Q4,4 16,4 H70 M{W - 4},{h - 40} V{h - 16} Q{W - 4},{h - 4} {W - 16},{h - 4} H{W - 70}" '
+            'fill="none" stroke="#A855F7" stroke-width="4"/>'
+            f'<rect x="{PAD}" y="{HEAD - 3}" width="{W - 2 * PAD}" height="2" fill="#22D3EE" fill-opacity=".5"/>'
+            + strips + embers)
+
+
 def _app_bar(h: int, st: BadgeStyle) -> str:
     return f'<rect x="1" y="1" width="{W - 2}" height="5" rx="2" fill="{st.accent}"/>'
 
@@ -216,6 +235,7 @@ SKINS: dict[str, Skin] = {
     "material": Skin("", _initial, chip_shape="pill"),
     "kawaii_pink": Skin("", lambda i, it, tx: str(i + 1), _lace, "pill"),
     "minimal": Skin("", lambda i, it, tx: f"#{i + 1:02d}", show_score=True),
+    "anime": Skin("", lambda i, it, tx: f"#{i + 1:02d}", _neon_grimoire, show_score=True),
 }
 
 # level -> (dark color, light color)
@@ -368,7 +388,7 @@ def render_news(feed: NewsFeed, theme_id: str, opts: RenderOptions, limit: int =
         row = [_marker(theme_id, skin, i, item, y, st, light, tx)]
         x = PAD + 50
         if item.level in LEVELS:
-            label = tx["rarity" if theme_id == "tcg_card" else "levels"].get(item.level, item.level)
+            label = tx["rarity" if theme_id in ("tcg_card", "anime") else "levels"].get(item.level, item.level)
             chip, cw = _chip(x, y + 9, label, LEVELS[item.level][1 if light else 0], st, skin.chip_shape, lang)
             row.append(chip)
             title_x = x + cw + 9

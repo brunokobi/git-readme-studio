@@ -31,7 +31,7 @@
 
 O **Git README Studio BK** transforma o seu perfil do GitHub em cards animados para o README, com a cara de um jogo ou de uma ferramenta corporativa. Você digita o usuário no estúdio, escolhe o tema, ajusta o que quiser e copia uma linha de Markdown: o card passa a se atualizar sozinho.
 
-- **11 temas**, de terminal Matrix e fliperama 8-bit a carta de jogador de futebol, janela de RPG clássico, carta holográfica, um painel fofo em rosa pastel, um card minimalista para recrutadores e painéis no estilo Microsoft 365 e Google. Todos têm layout completo (top 10 repositórios) e compacto.
+- **12 temas**, de terminal Matrix e fliperama 8-bit a carta de jogador de futebol, janela de RPG clássico, carta holográfica, carta de herói de anime, um painel fofo em rosa pastel, um card minimalista para recrutadores e painéis no estilo Microsoft 365 e Google. Todos têm layout completo (top 10 repositórios) e compacto.
 - **Minijogo de contribuições** por tema: cobrinha, corrida noturna, caça ao tesouro, defesa espacial, jogo da memória, drible, campo minado e quebra-blocos, montados sobre o seu calendário.
 - **Contatos e redes** como badges clicáveis no estilo do tema (LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail, Telegram).
 - **Notícias de IA ao vivo**: as manchetes mais importantes do momento, vindas de [brunokobi.tech/news](https://brunokobi.tech/news), no estilo do tema.
@@ -82,6 +82,11 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | <img src="docs/themes/arcade_compact.png" alt="arcade · layout=compact" width="400" /> |
 | Carta de jogador com cristais e brasão (bronze, prata, ouro ou especial), moldura quadriculada, estilos de entrosamento em ícones, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
 
+| `anime` | `anime · layout=compact` |
+|:---:|:---:|
+| <img src="docs/themes/anime.png" alt="anime" width="400" /> | <img src="docs/themes/anime_compact.png" alt="anime · layout=compact" width="400" /> |
+| Carta de herói de anime: moldura neon ciano com aura e chamas violeta, brasas, etiquetas em katakana, golpes com nível, atributos de batalha e deck top 10. Sem avatar, aparece um herói encapuzado original de olhos brilhantes | O mesmo herói no layout compacto: golpes principais, frase e relíquias |
+
 | `kawaii_pink` · `mode=light` | `kawaii_pink` · `mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/kawaii_pink_light.png" alt="kawaii_pink · mode=light" width="400" /> | <img src="docs/themes/kawaii_pink_dark.png" alt="kawaii_pink · mode=dark" width="400" /> |
@@ -119,6 +124,7 @@ Um SVG separado, para usar junto com o card: um joguinho animado em cima do seu 
 | `rpg` | **Caça ao Tesouro** (Treasure Hunt): um herói explora a masmorra coletando moedas e gemas |
 | `scifi_hud` | **Protocolo de Desarme** (Defuse Protocol): um scanner varre as colunas e desarma cada dia ativo enquanto a barra de progresso enche |
 | `tcg_card` | **Duelo da Memória** (Memory Duel): cartas viradas para baixo revelam o ano em onda |
+| `anime` | **Explosão de Aura** (Aura Burst): numa moldura tech recortada, cartas violeta despertam em onda e revelam o ano |
 | `football_manager` | **Desafio de Drible** (Dribble Challenge): a bola dribla por todos os dias ativos num campo riscado a giz até o GOL! |
 | `minimal` | **Linha do Tempo** (Timeline): o calendário aparece coluna a coluna atrás de uma linha de progresso |
 | `kawaii_pink` | **Caça aos Laços** (Bow Hunt): uma varinha abre o papel de presente e revela laços, corações e estrelas; embaixo, sorvetes por dia da semana |
@@ -144,7 +150,7 @@ LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail e Telegr
 
 ### Notícias de IA (opcional)
 
-Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, alertas do mercado da bola no `football_manager`, monitor CRT com carimbos no `scifi_hud`, caixa de entrada no `fluent`, pergaminho com corações e laços no `kawaii_pink`, lista limpa no `minimal`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
+Um card com as **notícias de IA mais importantes do momento**, desenhado no estilo do tema: log de terminal no `matrix_8bit`, placar de high score no `arcade`, pregão da guilda no `rpg`, alertas do mercado da bola no `football_manager`, monitor CRT com carimbos no `scifi_hud`, arco de notícias com moldura neon e faixas em katakana no `anime`, caixa de entrada no `fluent`, pergaminho com corações e laços no `kawaii_pink`, lista limpa no `minimal`... Não depende do seu usuário do GitHub. No estúdio, marque **Incluir notícias de IA** (vem desmarcado) e escolha top 3, 5 ou 10.
 
 ```markdown
 [![Top notícias de IA](https://readme.brunokobi.tech/api/news?theme=arcade&limit=5)](https://brunokobi.tech/news)
@@ -197,7 +203,7 @@ Centralizado, com HTML:
 | Parâmetro | Valores | Padrão |
 |---|---|---|
 | `user` | seu login do GitHub (**obrigatório**) | |
-| `theme` | `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `football_manager`, `kawaii_pink`, `minimal`, `fluent`, `material` | `matrix_8bit` |
+| `theme` | `matrix_8bit`, `neon_sunset`, `rpg`, `arcade`, `scifi_hud`, `tcg_card`, `anime`, `football_manager`, `kawaii_pink`, `minimal`, `fluent`, `material` | `matrix_8bit` |
 | `mode` | `dark` ou `light` (só `fluent` e `material` mudam) | `dark` |
 | `hide` | métricas a ocultar, separadas por vírgula: `commits`, `prs`, `issues`, `stars`, `forks`, `repos`, `followers`, `streak`, `age`, `languages`, `top_repos`, `avatar`, `activity` | |
 | `custom_title` | título ou assinatura curta (até 24 caracteres) | depende do tema |

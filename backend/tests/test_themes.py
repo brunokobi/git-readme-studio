@@ -80,7 +80,7 @@ def test_aliases_and_unknown_theme():
     assert get_theme("gta_vi").id == "neon_sunset"
     assert get_theme("ms_fluent").id == "fluent"
     assert get_theme("google_material").id == "material"
-    assert len(THEMES) == 11
+    assert len(THEMES) == 12
     assert get_theme("nope").id == "matrix_8bit"
 
 

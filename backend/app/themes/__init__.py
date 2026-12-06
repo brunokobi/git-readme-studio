@@ -10,13 +10,14 @@ from .minimal import MinimalTheme
 from .neon_sunset import NeonSunsetTheme
 from .rpg import RpgTheme
 from .scifi_hud import SciFiHudTheme
+from .anime import AnimeTheme
 from .tcg_card import TcgCardTheme
 
 THEMES: dict[str, Theme] = {
     theme.id: theme
     for theme in (
         Matrix8BitTheme(), NeonSunsetTheme(), RpgTheme(), ArcadeTheme(), SciFiHudTheme(),
-        TcgCardTheme(), FootballManagerTheme(), FluentTheme(), MaterialTheme(), KawaiiPinkTheme(), MinimalTheme(),
+        TcgCardTheme(), FootballManagerTheme(), FluentTheme(), MaterialTheme(), KawaiiPinkTheme(), MinimalTheme(), AnimeTheme(),
     )
 }
 

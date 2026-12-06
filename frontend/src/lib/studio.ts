@@ -45,6 +45,7 @@ export const FALLBACK_THEMES: ThemesResponse = {
     { id: "arcade", name: "Arcade High Score", group: "games", description: "Tela de fliperama.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "scifi_hud", name: "Tactical Ops Console", group: "games", description: "Console de operações táticas.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "tcg_card", name: "Trading Card", group: "games", description: "Carta colecionável holográfica.", modes: ["dark"], layouts: ["compact", "full"] },
+    { id: "anime", name: "Anime Hero Card", group: "games", description: "Carta de herói de anime com moldura neon, aura violeta e etiquetas em katakana.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "football_manager", name: "Football Player Card", group: "games", description: "Carta de jogador colecionável.", modes: ["dark"], layouts: ["compact", "full"] },
     { id: "kawaii_pink", name: "Kawaii Pink", group: "cute", description: "Painel fofo em rosa pastel.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },
     { id: "fluent", name: "Fluent Enterprise", group: "corporate", description: "Estilo Microsoft 365.", modes: ["light", "dark"], layouts: ["compact", "full"] },
