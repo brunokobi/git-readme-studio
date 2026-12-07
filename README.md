@@ -197,13 +197,13 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 
 1. Abra o estúdio: **<https://readme.brunokobi.tech>**.
 2. Digite o seu usuário do GitHub e clique em **Carregar perfil**.
-3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e mantenha **Incluir minijogo** e **Incluir notícias de IA** (os dois já vêm marcados) e, se quiser, adicione os seus contatos.
+3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e mantenha **Incluir minijogo**, **Incluir notícias de IA** e **Incluir selo “feito com”** (todos já vêm marcados) e, se quiser, adicione os seus contatos.
 4. Na aba **Markdown**, clique em **Copiar**.
 5. No GitHub, abra `seu-usuario/seu-usuario` → `README.md` → ícone de lápis (**Edit**), cole a linha onde quiser o card e clique em **Commit changes**.
 
 Pronto: o card aparece no seu perfil e se atualiza sozinho (os dados ficam em cache por algumas horas).
 
-O código copiado termina com um selo **feito com Git README Studio BK**, que leva quem visita o seu perfil até o estúdio, e cada card traz o endereço `readme.brunokobi.tech` em letra pequena no rodapé. Se não quiser o selo, é só apagar a última linha.
+O código copiado termina com um selo **feito com Git README Studio BK**, que leva quem visita o seu perfil até o estúdio, e cada card traz o endereço `readme.brunokobi.tech` em letra pequena no rodapé. Se não quiser o selo, desmarque **Incluir selo “feito com”** no estúdio.
 
 <img src="docs/studio.png" alt="Estúdio do Git README Studio BK" width="820" />
 

@@ -34,6 +34,8 @@ export interface CardOptions {
   snake: boolean;
   news: boolean;
   newsLimit: number;
+  /** "made with" badge at the end of the snippets (on by default) */
+  madeWith: boolean;
   lang: string;
   contacts: Contacts;
 }

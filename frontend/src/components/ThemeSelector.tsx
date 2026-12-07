@@ -31,7 +31,7 @@ export default function ThemeSelector({ themes, selected, mode, onSelect }: Prop
           >
             <div className="aspect-[800/440] overflow-hidden bg-slate-900">
               <img
-                src={demoUrl({ theme: theme.id, mode: thumbMode, hide: [], customTitle: "", layout: "compact", snake: false, news: false, newsLimit: 5, lang, contacts: {} }, theme)}
+                src={demoUrl({ theme: theme.id, mode: thumbMode, hide: [], customTitle: "", layout: "compact", snake: false, news: false, newsLimit: 5, madeWith: false, lang, contacts: {} }, theme)}
                 alt={t.thumbAlt(theme.name)}
                 loading="lazy"
                 className="h-full w-full object-cover object-top transition group-hover:scale-[1.03]"

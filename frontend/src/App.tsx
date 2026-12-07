@@ -12,6 +12,7 @@ import {
   cardUrl,
   contactBadges,
   demoSnakeUrl,
+  madeWithBadge,
   newsUrl,
   NEWS_LIMITS,
   demoUrl,
@@ -59,6 +60,7 @@ export default function App() {
   const [snake, setSnake] = useState(initial.snake ?? true);
   const [news, setNews] = useState(initial.news ?? true);  // AI news on by default
   const [newsLimit, setNewsLimit] = useState(initial.newsLimit ?? 5);
+  const [madeWith, setMadeWith] = useState(initial.madeWith ?? true);  // "made with" badge on by default
   const [contactInput, setContactInput] = useState<Contacts>(initial.contacts ?? {});
 
   useEffect(() => {
@@ -71,16 +73,17 @@ export default function App() {
   const themeInfo = catalog.themes.find((t) => t.id === (catalog.aliases[theme] ?? theme)) ?? catalog.themes[0];
   const title = useDebounced(customTitle, 450);
   const contacts = useDebounced(contactInput, 500);
-  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, lang, contacts };
+  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, madeWith, lang, contacts };
 
   useEffect(() => {
     writeUrlState(options, lang);
-  }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, contacts, lang]);
+  }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, madeWith, contacts, lang]);
 
   const previewSrc = user ? cardUrl(options, themeInfo, "") : demoUrl(options, themeInfo);
   const badges = contactBadges(options, themeInfo, "", t.contactText);
   const setContact = (kind: ContactKind, value: string) => setContactInput((c) => ({ ...c, [kind]: value }));
   const newsSrc = newsUrl(options, themeInfo, "");
+  const made = madeWithBadge(options, themeInfo, t.snippet, "");
   const snakeSrc = user ? snakeUrl(options, themeInfo, "") : demoSnakeUrl(options, themeInfo);
   const snippets: Record<ExportFormat, string> = useMemo(
     () => ({
@@ -88,7 +91,7 @@ export default function App() {
       html: user ? htmlSnippet(options, themeInfo, t.snippet, t.contactText) : "",
       actions: user ? actionsSnippet(options, themeInfo, t.snippet, t.contactText) : "",
     }),
-    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, contacts, t, lang],
+    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, madeWith, contacts, t, lang],
   );
 
   const onLoadProfile = (event: FormEvent) => {
@@ -191,6 +194,7 @@ export default function App() {
           </form>
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+            <span className="mb-3 block hud-label text-xs font-semibold tracking-widest text-emerald-500">{t.themesHeading}</span>
             <ThemeSelector themes={catalog.themes} selected={themeInfo.id} mode={pickedMode} onSelect={selectTheme} />
           </div>
 
@@ -282,6 +286,18 @@ export default function App() {
                   )}
                 </span>
               </label>
+              <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-slate-500">
+                <input
+                  type="checkbox"
+                  checked={madeWith}
+                  onChange={(e) => setMadeWith(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-emerald-500"
+                />
+                <span>
+                  <span className="block text-sm text-white">{t.madeWithLabel}</span>
+                  <span className="block text-xs text-slate-400">{t.madeWithHint}</span>
+                </span>
+              </label>
             </div>
 
             <details className="group rounded-lg border border-slate-700 p-3" open={Object.values(contactInput).some(Boolean)}>
@@ -350,16 +366,27 @@ export default function App() {
           <LevelGuide themeId={themeInfo.id} />
           {snake && <LivePreview src={snakeSrc} isSample={!user} username={user} kind="snake" />}
           {news && <LivePreview src={newsSrc} isSample={false} username={user} kind="news" />}
-          {badges.length > 0 && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
-              <p className="mb-3 text-xs text-slate-400">{t.contactsHeading}</p>
-              <div className="flex flex-wrap justify-center gap-2">
-                {badges.map((b) => (
-                  <a key={b.kind} href={b.href} target="_blank" rel="noopener noreferrer">
-                    <img src={b.src} alt={b.label} className="h-10" />
+          {(badges.length > 0 || madeWith) && (
+            <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+              {badges.length > 0 && (
+                <>
+                  <p className="text-xs text-slate-400">{t.contactsHeading}</p>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {badges.map((b) => (
+                      <a key={b.kind} href={b.href} target="_blank" rel="noopener noreferrer">
+                        <img src={b.src} alt={b.label} className="h-10" />
+                      </a>
+                    ))}
+                  </div>
+                </>
+              )}
+              {madeWith && (
+                <div className="flex justify-center">
+                  <a href={made.href} target="_blank" rel="noopener noreferrer">
+                    <img src={made.src} alt={made.alt} className="h-10" />
                   </a>
-                ))}
-              </div>
+                </div>
+              )}
             </div>
           )}
           <CodeExporter snippets={snippets} disabled={!user} />

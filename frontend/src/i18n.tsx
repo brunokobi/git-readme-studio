@@ -23,6 +23,7 @@ export interface Messages {
   loadProfile: string;
   invalidUser: string;
   thumbAlt: (name: string) => string;
+  themesHeading: string;
   mode: string;
   dark: string;
   light: string;
@@ -33,6 +34,8 @@ export interface Messages {
   extras: string;
   gameLabel: (game?: string) => string;
   gameHint: string;
+  madeWithLabel: string;
+  madeWithHint: string;
   newsLabel: string;
   newsHint: string;
   top: (n: number) => string;
@@ -80,6 +83,7 @@ const pt: Messages = {
   loadProfile: "Carregar perfil",
   invalidUser: "Use um usuário válido do GitHub, por exemplo octocat.",
   thumbAlt: (name) => `Miniatura do tema ${name}`,
+  themesHeading: "Temas",
   mode: "Modo",
   dark: "Escuro",
   light: "Claro",
@@ -90,6 +94,8 @@ const pt: Messages = {
   extras: "Extras",
   gameLabel: (game) => `Incluir minijogo${game ? `: ${game}` : ""}`,
   gameHint: "Um joguinho animado em cima do seu calendário de contribuições. Cada tema tem o seu: cobrinha, corrida, quebra-blocos, campo minado…",
+  madeWithLabel: "Incluir selo “feito com”",
+  madeWithHint: "Um selo pequeno no fim do código, no estilo do tema, que leva quem visita o seu perfil até este estúdio.",
   newsLabel: "Incluir notícias de IA",
   newsHint: "As notícias de IA mais importantes do momento, no estilo do tema. Vêm de brunokobi.tech/news e se atualizam sozinhas a cada 30 min.",
   top: (n) => `Top ${n}`,
@@ -171,6 +177,7 @@ const en: Messages = {
   loadProfile: "Load profile",
   invalidUser: "Use a valid GitHub username, for example octocat.",
   thumbAlt: (name) => `${name} theme thumbnail`,
+  themesHeading: "Themes",
   mode: "Mode",
   dark: "Dark",
   light: "Light",
@@ -181,6 +188,8 @@ const en: Messages = {
   extras: "Extras",
   gameLabel: (game) => `Include mini-game${game ? `: ${game}` : ""}`,
   gameHint: "A small animated game on top of your contribution calendar. Each theme has its own: snake, racing, breakout, minesweeper…",
+  madeWithLabel: "Include “made with” badge",
+  madeWithHint: "A small badge at the end of the code, in the theme's style, that takes visitors of your profile to this studio.",
   newsLabel: "Include AI news",
   newsHint: "The most important AI news right now, in the theme's style. They come from brunokobi.tech/news and refresh every 30 min.",
   top: (n) => `Top ${n}`,
@@ -262,6 +271,7 @@ const hi: Messages = {
   loadProfile: "प्रोफ़ाइल लोड करें",
   invalidUser: "कोई मान्य GitHub यूज़रनेम डालें, जैसे octocat।",
   thumbAlt: (name) => `${name} थीम का थंबनेल`,
+  themesHeading: "थीम",
   mode: "मोड",
   dark: "डार्क",
   light: "लाइट",
@@ -272,6 +282,8 @@ const hi: Messages = {
   extras: "अतिरिक्त",
   gameLabel: (game) => `मिनी-गेम जोड़ें${game ? `: ${game}` : ""}`,
   gameHint: "आपके कंट्रीब्यूशन कैलेंडर पर एक छोटा एनिमेटेड गेम। हर थीम का अपना गेम है: स्नेक, रेसिंग, ब्रेकआउट, माइनस्वीपर…",
+  madeWithLabel: "“इससे बनाया गया” बैज जोड़ें",
+  madeWithHint: "कोड के अंत में थीम की शैली में एक छोटा बैज, जो आपकी प्रोफ़ाइल देखने वालों को इस स्टूडियो तक ले जाता है।",
   newsLabel: "AI समाचार जोड़ें",
   newsHint: "इस समय की सबसे अहम AI ख़बरें, थीम की शैली में। ये brunokobi.tech/news से आती हैं और हर 30 मिनट में अपने-आप अपडेट होती हैं।",
   top: (n) => `टॉप ${n}`,
@@ -353,6 +365,7 @@ const zh: Messages = {
   loadProfile: "加载资料",
   invalidUser: "请输入有效的 GitHub 用户名，例如 octocat。",
   thumbAlt: (name) => `${name} 主题缩略图`,
+  themesHeading: "主题",
   mode: "模式",
   dark: "深色",
   light: "浅色",
@@ -363,6 +376,8 @@ const zh: Messages = {
   extras: "附加",
   gameLabel: (game) => `包含小游戏${game ? `：${game}` : ""}`,
   gameHint: "在你的贡献日历上运行的小动画游戏。每个主题都有自己的游戏：贪吃蛇、赛车、打砖块、扫雷……",
+  madeWithLabel: "包含“制作工具”徽章",
+  madeWithHint: "代码末尾的一个主题风格小徽章，把访问你主页的人带到这个工作室。",
   newsLabel: "包含 AI 新闻",
   newsHint: "当前最重要的 AI 新闻，采用主题风格。来自 brunokobi.tech/news，每 30 分钟自动更新。",
   top: (n) => `前 ${n}`,
@@ -444,6 +459,7 @@ const ja: Messages = {
   loadProfile: "プロフィールを読み込む",
   invalidUser: "有効な GitHub ユーザー名を入力してください（例: octocat）。",
   thumbAlt: (name) => `${name} テーマのサムネイル`,
+  themesHeading: "テーマ",
   mode: "モード",
   dark: "ダーク",
   light: "ライト",
@@ -454,6 +470,8 @@ const ja: Messages = {
   extras: "オプション",
   gameLabel: (game) => `ミニゲームを追加${game ? `: ${game}` : ""}`,
   gameHint: "コントリビューションカレンダーの上で動く小さなアニメーションゲーム。テーマごとに違います: スネーク、レース、ブロック崩し、マインスイーパー…",
+  madeWithLabel: "「作成ツール」バッジを追加",
+  madeWithHint: "コードの最後に入るテーマ風の小さなバッジ。プロフィールを見た人をこのスタジオへ案内します。",
   newsLabel: "AI ニュースを追加",
   newsHint: "今いちばん重要な AI ニュースをテーマのスタイルで表示。brunokobi.tech/news から取得し、30 分ごとに自動更新されます。",
   top: (n) => `トップ ${n}`,
@@ -535,6 +553,7 @@ const de: Messages = {
   loadProfile: "Profil laden",
   invalidUser: "Gib einen gültigen GitHub-Benutzernamen ein, zum Beispiel octocat.",
   thumbAlt: (name) => `Vorschau des Themes ${name}`,
+  themesHeading: "Themes",
   mode: "Modus",
   dark: "Dunkel",
   light: "Hell",
@@ -545,6 +564,8 @@ const de: Messages = {
   extras: "Extras",
   gameLabel: (game) => `Minispiel einbinden${game ? `: ${game}` : ""}`,
   gameHint: "Ein kleines animiertes Spiel auf deinem Beitragskalender. Jedes Theme hat sein eigenes: Snake, Rennen, Breakout, Minesweeper…",
+  madeWithLabel: "„erstellt mit“-Badge einbinden",
+  madeWithHint: "Ein kleines Badge am Ende des Codes im Stil des Themes, das Besucher deines Profils zu diesem Studio führt.",
   newsLabel: "KI-News einbinden",
   newsHint: "Die wichtigsten KI-News im Moment, im Stil des Themes. Sie kommen von brunokobi.tech/news und aktualisieren sich alle 30 Minuten.",
   top: (n) => `Top ${n}`,
