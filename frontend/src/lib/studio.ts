@@ -250,10 +250,8 @@ export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined,
   const parts = [`[![${s.statsAlt(opts.user)}](${profileUrl(opts, theme)})](https://github.com/${opts.user})`];
   const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
   if (badges.length) parts.push(badges.map((b) => `[![${b.label}](${b.src})](${b.href})`).join(" "));
-  if (opts.madeWith) {
-    const made = madeWithBadge(opts, theme, s);
-    parts.push(`[![${made.alt}](${made.src})](${made.href})`);
-  }
+  const made = madeWithBadge(opts, theme, s);
+  parts.push(`[![${made.alt}](${made.src})](${made.href})`);
   return parts.join("\n\n");
 }
 
@@ -265,7 +263,8 @@ export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: 
     '<p align="center">',
     `  <a href="https://github.com/${opts.user}"><img src="${amp(profileUrl(opts, theme))}" alt="${s.statsAlt(opts.user)}" width="800" /></a>`,
     ...(badges.length ? ["  <br />", ...badges.map((b) => `  <a href="${amp(b.href)}"><img src="${amp(b.src)}" alt="${b.label}" height="40" /></a>`)] : []),
-    ...(opts.madeWith ? ["  <br />", `  <a href="${made.href}"><img src="${amp(made.src)}" alt="${made.alt}" height="40" /></a>`] : []),
+    "  <br />",
+    `  <a href="${made.href}"><img src="${amp(made.src)}" alt="${made.alt}" height="40" /></a>`,
     "</p>",
   ].join("\n");
 }
@@ -293,10 +292,8 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined, 
   if (opts.news) badgeLines.unshift(`# [![${s.newsAlt}](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
   if (opts.achievements) badgeLines.unshift(`# ![${s.achievementsAlt(opts.user)}](${achievementsUrl(opts, theme)})`);
   if (opts.stack.length) badgeLines.unshift(`# ![${s.stackAlt}](${stackUrl(opts, theme)})`);
-  if (opts.madeWith) {
-    const made = madeWithBadge(opts, theme, s);
-    badgeLines.push(`# [![${made.alt}](${made.src})](${made.href})`);
-  }
+  const made = madeWithBadge(opts, theme, s);
+  badgeLines.push(`# [![${made.alt}](${made.src})](${made.href})`);
   const badgeNote = badgeLines.length ? `\n# ${s.liveImages}\n${badgeLines.join("\n")}` : "";
   const addFiles = opts.snake ? "stats.svg snake.svg" : "stats.svg";
   return `# .github/workflows/update-readme-stats.yml no repositório ${opts.user}/${opts.user}
@@ -344,7 +341,6 @@ export function readUrlState(): Partial<CardOptions> {
   if (q.get("snake") === "0") state.snake = false;
   if (q.get("news") === "1") state.news = true;
   if (q.get("news") === "0") state.news = false;
-  if (q.get("made") === "0") state.madeWith = false;
   if (q.get("ach") === "0") state.achievements = false;
   const stack = (q.get("stack") ?? "").split(",").map((p) => p.trim().toLowerCase()).filter((p) => /^[a-z0-9]{1,20}$/.test(p));
   if (stack.length) state.stack = [...new Set(stack)].slice(0, MAX_STACK);
@@ -370,7 +366,6 @@ export function writeUrlState(opts: CardOptions, lang: Lang = "pt"): void {
   if (opts.layout === "compact") params.set("layout", "compact");
   if (!opts.snake) params.set("snake", "0");
   if (!opts.news) params.set("news", "0");  // AI news is on by default
-  if (!opts.madeWith) params.set("made", "0");  // so is the "made with" badge
   if (!opts.achievements) params.set("ach", "0");  // and the achievements card
   if (opts.stack.length) params.set("stack", opts.stack.join(","));
   if (opts.news && opts.newsLimit !== 5) params.set("news_limit", String(opts.newsLimit));

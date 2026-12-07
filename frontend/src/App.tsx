@@ -59,7 +59,6 @@ export default function App() {
   const [snake, setSnake] = useState(initial.snake ?? true);
   const [news, setNews] = useState(initial.news ?? true);  // AI news on by default
   const [newsLimit, setNewsLimit] = useState(initial.newsLimit ?? 5);
-  const [madeWith, setMadeWith] = useState(initial.madeWith ?? true);  // "made with" badge on by default
   const [achievements, setAchievements] = useState(initial.achievements ?? true);  // achievements card on by default
   const [stack, setStack] = useState<string[]>(initial.stack ?? []);
   const [stackCatalog, setStackCatalog] = useState<StackCatalog | null>(null);
@@ -79,11 +78,11 @@ export default function App() {
   const themeInfo = catalog.themes.find((t) => t.id === (catalog.aliases[theme] ?? theme)) ?? catalog.themes[0];
   const title = useDebounced(customTitle, 450);
   const contacts = useDebounced(contactInput, 500);
-  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, madeWith, stack, achievements, lang, contacts };
+  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, stack, achievements, lang, contacts };
 
   useEffect(() => {
     writeUrlState(options, lang);
-  }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, madeWith, stack, achievements, contacts, lang]);
+  }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, stack, achievements, contacts, lang]);
 
   // One image with every card picked, the same one the README gets
   const previewSrc = user ? profileUrl(options, themeInfo, "") : demoProfileUrl(options, themeInfo);
@@ -97,7 +96,7 @@ export default function App() {
       actions: user ? actionsSnippet(options, themeInfo, t.snippet, t.contactText) : "",
       readme: user ? readmeSnippet(options, themeInfo, t.snippet, t.contactText) : "",
     }),
-    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, madeWith, stack, achievements, contacts, t, lang],
+    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, stack, achievements, contacts, t, lang],
   );
 
   const onLoadProfile = (event: FormEvent) => {
@@ -304,18 +303,6 @@ export default function App() {
                   <span className="block text-xs text-slate-400">{t.achievementsHint}</span>
                 </span>
               </label>
-              <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-slate-500">
-                <input
-                  type="checkbox"
-                  checked={madeWith}
-                  onChange={(e) => setMadeWith(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-emerald-500"
-                />
-                <span>
-                  <span className="block text-sm text-white">{t.madeWithLabel}</span>
-                  <span className="block text-xs text-slate-400">{t.madeWithHint}</span>
-                </span>
-              </label>
             </div>
 
             <StackPicker catalog={stackCatalog} selected={stack} onChange={setStack} />
@@ -384,7 +371,6 @@ export default function App() {
         <section className="min-w-0 space-y-6">
           <LivePreview src={previewSrc} isSample={!user} username={user} />
           <LevelGuide themeId={themeInfo.id} />
-          {(badges.length > 0 || madeWith) && (
             <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
               {badges.length > 0 && (
                 <>
@@ -398,15 +384,12 @@ export default function App() {
                   </div>
                 </>
               )}
-              {madeWith && (
-                <div className="flex justify-center">
-                  <a href={made.href} target="_blank" rel="noopener noreferrer">
-                    <img src={made.src} alt={made.alt} className="h-10" />
-                  </a>
-                </div>
-              )}
+              <div className="flex justify-center">
+                <a href={made.href} target="_blank" rel="noopener noreferrer">
+                  <img src={made.src} alt={made.alt} className="h-10" />
+                </a>
+              </div>
             </div>
-          )}
           <CodeExporter snippets={snippets} disabled={!user} />
           <VisitorRadar src={visitorUrl(themeInfo.id, supportsLight(themeInfo) ? mode : "dark", lang)} />
         </section>

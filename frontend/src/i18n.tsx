@@ -34,8 +34,6 @@ export interface Messages {
   extras: string;
   gameLabel: (game?: string) => string;
   gameHint: string;
-  madeWithLabel: string;
-  madeWithHint: string;
   stackLabel: string;
   stackOptional: string;
   stackHint: string;
@@ -105,8 +103,6 @@ const pt: Messages = {
   extras: "Extras",
   gameLabel: (game) => `Incluir minijogo${game ? `: ${game}` : ""}`,
   gameHint: "Um joguinho animado em cima do seu calendário de contribuições. Cada tema tem o seu: cobrinha, corrida, quebra-blocos, campo minado…",
-  madeWithLabel: "Incluir selo “feito com”",
-  madeWithHint: "Um selo pequeno no fim do código, no estilo do tema, que leva quem visita o seu perfil até este estúdio.",
   stackLabel: "Stack",
   stackOptional: "(opcional, até 30)",
   stackHint: "Clique nas tecnologias que você usa: elas viram um card no estilo do tema.",
@@ -220,8 +216,6 @@ const en: Messages = {
   extras: "Extras",
   gameLabel: (game) => `Include mini-game${game ? `: ${game}` : ""}`,
   gameHint: "A small animated game on top of your contribution calendar. Each theme has its own: snake, racing, breakout, minesweeper…",
-  madeWithLabel: "Include “made with” badge",
-  madeWithHint: "A small badge at the end of the code, in the theme's style, that takes visitors of your profile to this studio.",
   stackLabel: "Stack",
   stackOptional: "(optional, up to 30)",
   stackHint: "Click the technologies you use: they become a card in the theme's style.",
@@ -335,8 +329,6 @@ const hi: Messages = {
   extras: "अतिरिक्त",
   gameLabel: (game) => `मिनी-गेम जोड़ें${game ? `: ${game}` : ""}`,
   gameHint: "आपके कंट्रीब्यूशन कैलेंडर पर एक छोटा एनिमेटेड गेम। हर थीम का अपना गेम है: स्नेक, रेसिंग, ब्रेकआउट, माइनस्वीपर…",
-  madeWithLabel: "“इससे बनाया गया” बैज जोड़ें",
-  madeWithHint: "कोड के अंत में थीम की शैली में एक छोटा बैज, जो आपकी प्रोफ़ाइल देखने वालों को इस स्टूडियो तक ले जाता है।",
   stackLabel: "स्टैक",
   stackOptional: "(वैकल्पिक, 30 तक)",
   stackHint: "जिन तकनीकों का आप इस्तेमाल करते हैं उन पर क्लिक करें: वे थीम की शैली में एक कार्ड बन जाती हैं।",
@@ -450,8 +442,6 @@ const zh: Messages = {
   extras: "附加",
   gameLabel: (game) => `包含小游戏${game ? `：${game}` : ""}`,
   gameHint: "在你的贡献日历上运行的小动画游戏。每个主题都有自己的游戏：贪吃蛇、赛车、打砖块、扫雷……",
-  madeWithLabel: "包含“制作工具”徽章",
-  madeWithHint: "代码末尾的一个主题风格小徽章，把访问你主页的人带到这个工作室。",
   stackLabel: "技术栈",
   stackOptional: "（可选，最多 30 项）",
   stackHint: "点击你使用的技术：它们会变成一张主题风格的卡片。",
@@ -565,8 +555,6 @@ const ja: Messages = {
   extras: "オプション",
   gameLabel: (game) => `ミニゲームを追加${game ? `: ${game}` : ""}`,
   gameHint: "コントリビューションカレンダーの上で動く小さなアニメーションゲーム。テーマごとに違います: スネーク、レース、ブロック崩し、マインスイーパー…",
-  madeWithLabel: "「作成ツール」バッジを追加",
-  madeWithHint: "コードの最後に入るテーマ風の小さなバッジ。プロフィールを見た人をこのスタジオへ案内します。",
   stackLabel: "技術スタック",
   stackOptional: "（任意・最大 30）",
   stackHint: "使っている技術をクリック: テーマのスタイルのカードになります。",
@@ -680,8 +668,6 @@ const de: Messages = {
   extras: "Extras",
   gameLabel: (game) => `Minispiel einbinden${game ? `: ${game}` : ""}`,
   gameHint: "Ein kleines animiertes Spiel auf deinem Beitragskalender. Jedes Theme hat sein eigenes: Snake, Rennen, Breakout, Minesweeper…",
-  madeWithLabel: "„erstellt mit“-Badge einbinden",
-  madeWithHint: "Ein kleines Badge am Ende des Codes im Stil des Themes, das Besucher deines Profils zu diesem Studio führt.",
   stackLabel: "Stack",
   stackOptional: "(optional, bis zu 30)",
   stackHint: "Klick auf die Technologien, die du nutzt: Sie werden zu einer Karte im Stil des Themes.",

@@ -35,7 +35,6 @@ export interface CardOptions {
   news: boolean;
   newsLimit: number;
   /** "made with" badge at the end of the snippets (on by default) */
-  madeWith: boolean;
   /** technology ids for the stack card, in the order picked (empty = no stack card) */
   stack: string[];
   /** achievements card (on by default) */
