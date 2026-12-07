@@ -323,7 +323,7 @@ ACH_TEXT: dict[str, dict[str, object]] = {
     "pt": {
         "title": "Conquistas", "unlocked": "{n} de {total} desbloqueadas", "tiers": {"bronze": "Bronze", "silver": "Prata", "gold": "Ouro"},
         "locked": "Bloqueada", "next": "próx. {v}", "max": "nível máximo",
-        "titles": {"rpg": "Salão dos Troféus", "arcade": "TROFÉUS", "scifi_hud": "CONDECORAÇÕES", "tcg_card": "Coleção de Medalhas",
+        "titles": {"rpg": "Salão dos Troféus", "arcade": "TROFÉUS", "scifi_hud": "CONDECORAÇÕES", "tcg_card": "Estojo de Insígnias",
                    "football_manager": "TÍTULOS E PRÊMIOS", "anime": "Títulos do Caçador", "kawaii_pink": "Meus adesivos de conquista",
                    "neon_sunset": "CONQUISTAS // CIDADE"},
         "names": {"streak": "Em chamas", "stars": "Estrelado", "commits": "Mão na massa", "prs": "Colaborador",
@@ -334,7 +334,7 @@ ACH_TEXT: dict[str, dict[str, object]] = {
     "en": {
         "title": "Achievements", "unlocked": "{n} of {total} unlocked", "tiers": {"bronze": "Bronze", "silver": "Silver", "gold": "Gold"},
         "locked": "Locked", "next": "next {v}", "max": "max level",
-        "titles": {"rpg": "Hall of Trophies", "arcade": "TROPHIES", "scifi_hud": "DECORATIONS", "tcg_card": "Medal Collection",
+        "titles": {"rpg": "Hall of Trophies", "arcade": "TROPHIES", "scifi_hud": "DECORATIONS", "tcg_card": "Badge Case",
                    "football_manager": "TITLES & AWARDS", "anime": "Hunter Titles", "kawaii_pink": "My achievement stickers",
                    "neon_sunset": "ACHIEVEMENTS // CITY"},
         "names": {"streak": "On fire", "stars": "Starstruck", "commits": "Hands-on", "prs": "Collaborator",
@@ -345,7 +345,7 @@ ACH_TEXT: dict[str, dict[str, object]] = {
     "de": {
         "title": "Erfolge", "unlocked": "{n} von {total} freigeschaltet", "tiers": {"bronze": "Bronze", "silver": "Silber", "gold": "Gold"},
         "locked": "Gesperrt", "next": "nächste {v}", "max": "Höchststufe",
-        "titles": {"rpg": "Trophäenhalle", "arcade": "TROPHÄEN", "scifi_hud": "AUSZEICHNUNGEN", "tcg_card": "Medaillensammlung",
+        "titles": {"rpg": "Trophäenhalle", "arcade": "TROPHÄEN", "scifi_hud": "AUSZEICHNUNGEN", "tcg_card": "Abzeichen-Etui",
                    "football_manager": "TITEL & PREISE", "anime": "Titel des Jägers", "kawaii_pink": "Meine Erfolgs-Sticker",
                    "neon_sunset": "ERFOLGE // STADT"},
         "names": {"streak": "In Flammen", "stars": "Sternenreich", "commits": "Anpacker", "prs": "Mitwirkender",
@@ -356,7 +356,7 @@ ACH_TEXT: dict[str, dict[str, object]] = {
     "hi": {
         "title": "उपलब्धियाँ", "unlocked": "{total} में से {n} अनलॉक", "tiers": {"bronze": "कांस्य", "silver": "रजत", "gold": "स्वर्ण"},
         "locked": "लॉक", "next": "अगला {v}", "max": "अधिकतम स्तर",
-        "titles": {"rpg": "ट्रॉफ़ी कक्ष", "arcade": "ट्रॉफ़ियाँ", "scifi_hud": "सम्मान पदक", "tcg_card": "पदक संग्रह",
+        "titles": {"rpg": "ट्रॉफ़ी कक्ष", "arcade": "ट्रॉफ़ियाँ", "scifi_hud": "सम्मान पदक", "tcg_card": "बैज केस",
                    "football_manager": "ख़िताब और पुरस्कार", "anime": "शिकारी के ख़िताब", "kawaii_pink": "मेरे उपलब्धि स्टिकर",
                    "neon_sunset": "उपलब्धियाँ // शहर"},
         "names": {"streak": "धधकता", "stars": "सितारा", "commits": "मेहनती", "prs": "सहयोगी",
@@ -367,7 +367,7 @@ ACH_TEXT: dict[str, dict[str, object]] = {
     "zh": {
         "title": "成就", "unlocked": "已解锁 {n}/{total}", "tiers": {"bronze": "铜", "silver": "银", "gold": "金"},
         "locked": "未解锁", "next": "下一级 {v}", "max": "最高等级",
-        "titles": {"rpg": "奖杯大厅", "arcade": "奖杯", "scifi_hud": "勋章", "tcg_card": "奖章收藏",
+        "titles": {"rpg": "奖杯大厅", "arcade": "奖杯", "scifi_hud": "勋章", "tcg_card": "徽章收纳盒",
                    "football_manager": "冠军与荣誉", "anime": "猎人称号", "kawaii_pink": "我的成就贴纸", "neon_sunset": "成就 // 城市"},
         "names": {"streak": "火力全开", "stars": "群星闪耀", "commits": "实干家", "prs": "协作者",
                   "languages": "多语言者", "veteran": "老将", "followers": "影响力", "active": "持之以恒"},
@@ -377,7 +377,7 @@ ACH_TEXT: dict[str, dict[str, object]] = {
     "ja": {
         "title": "実績", "unlocked": "{total} 個中 {n} 個解除", "tiers": {"bronze": "ブロンズ", "silver": "シルバー", "gold": "ゴールド"},
         "locked": "未解除", "next": "次 {v}", "max": "最高レベル",
-        "titles": {"rpg": "トロフィーの間", "arcade": "トロフィー", "scifi_hud": "勲章", "tcg_card": "メダルコレクション",
+        "titles": {"rpg": "トロフィーの間", "arcade": "トロフィー", "scifi_hud": "勲章", "tcg_card": "バッジケース",
                    "football_manager": "タイトルと受賞", "anime": "ハンターの称号", "kawaii_pink": "実績ステッカー", "neon_sunset": "実績 // シティ"},
         "names": {"streak": "燃えている", "stars": "星を集めし者", "commits": "職人", "prs": "協力者",
                   "languages": "マルチリンガル", "veteran": "ベテラン", "followers": "人気者", "active": "継続は力"},
@@ -416,7 +416,18 @@ def _short(n: int) -> str:
 
 
 def _medal(theme_id: str, cx: float, cy: float, r: float, fill: str, edge: str) -> str:
-    """Medal outline in the theme's shape: shield (rpg), hexagon (sci-fi, anime), diamond (cards), square (retro)."""
+    """Medal outline in the theme's shape: shield (rpg), hexagon (sci-fi, anime), diamond (cards), square (retro),
+    trophy (football)."""
+    if theme_id == "football_manager":
+        # cup with two handles, a stem and a base; the bowl holds the glyph 
+        bowl = (f"M{cx - 16},{cy - 21} H{cx + 16} V{cy - 8} C{cx + 16},{cy + 3} {cx + 8},{cy + 7} {cx},{cy + 7} "
+                f"C{cx - 8},{cy + 7} {cx - 16},{cy + 3} {cx - 16},{cy - 8}z")
+        handles = (f"M{cx - 16},{cy - 17} C{cx - 26},{cy - 17} {cx - 26},{cy - 2} {cx - 11},{cy + 1} "
+                   f"M{cx + 16},{cy - 17} C{cx + 26},{cy - 17} {cx + 26},{cy - 2} {cx + 11},{cy + 1}")
+        return (f'<path d="{handles}" fill="none" stroke="{edge}" stroke-width="3.2" stroke-linecap="round"/>'
+                f'<path d="{bowl}" fill="{fill}" stroke="{edge}" stroke-width="2"/>'
+                f'<rect x="{cx - 3}" y="{cy + 7}" width="6" height="7" fill="{edge}"/>'
+                f'<rect x="{cx - 12}" y="{cy + 14}" width="24" height="7" rx="1.5" fill="{fill}" stroke="{edge}" stroke-width="2"/>')
     if theme_id == "rpg":
         d = (f"M{cx},{cy - r} L{cx + r * .9},{cy - r * .62} V{cy + r * .05} C{cx + r * .9},{cy + r * .6} {cx + r * .4},{cy + r * .9} "
              f"{cx},{cy + r * 1.05} C{cx - r * .4},{cy + r * .9} {cx - r * .9},{cy + r * .6} {cx - r * .9},{cy + r * .05} V{cy - r * .62}z")
@@ -439,6 +450,8 @@ ACH_ROW = 108
 
 def render_achievements(stats: UserStats, theme_id: str, opts: RenderOptions, height: int | None = None) -> str:
     """Eight medals in one row. ``height`` stretches the card (content centred) to match the mini-game beside it."""
+    if theme_id == "tcg_card":
+        return _render_badge_case(stats, opts, height)
     st = style_for(theme_id, opts.mode)
     tx = pick(ACH_TEXT, opts.lang)
     lang = opts.lang
@@ -480,7 +493,10 @@ def render_achievements(stats: UserStats, theme_id: str, opts: RenderOptions, he
         if tier == 3 and not retro:
             g.append(f'<circle class="glow" cx="{cx:.1f}" cy="{cy}" r="28" fill="{fill}" fill-opacity=".18"/>')
         g.append(_medal(theme_id, round(cx, 1), cy, 22, fill, edge))
-        g.append(f'<path transform="translate({cx - 10.8:.1f} {cy - 10.8}) scale(1.35)" d="{ach.glyph}" fill="{glyph_color}"/>')
+        if theme_id == "football_manager":  # smaller glyph, inside the trophy's bowl
+            g.append(f'<path transform="translate({cx - 8.8:.1f} {cy - 17.6}) scale(1.1)" d="{ach.glyph}" fill="{glyph_color}"/>')
+        else:
+            g.append(f'<path transform="translate({cx - 10.8:.1f} {cy - 10.8}) scale(1.35)" d="{ach.glyph}" fill="{glyph_color}"/>')
         g.append("</g>")
         for p in range(3):  # three pips: how many tiers are done
             px = cx - 12 + p * 12
@@ -506,6 +522,160 @@ def render_achievements(stats: UserStats, theme_id: str, opts: RenderOptions, he
              "@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}.blink{animation:blink 1s steps(1) infinite}"
              "@keyframes sweep{from{transform:translateY(0)}to{transform:translateY(" + f"{h - HEAD - 6}px" + ")}}"
              ".sweep{animation:sweep 4s linear infinite}")
+    desc = "; ".join(f"{tx['names'][a.key]}: {tx['tiers'][TIERS[t - 1]] if t else tx['locked']}" for a, t in zip(ACHIEVEMENTS, tiers))
+    return svg_document(W, h, "".join(parts), style=style, title=title, desc=desc)
+
+
+# ------------------------------------------------------------------------- War Cards: badge case
+
+# One metal and one shape per achievement, like a case of collectible badges: (light, dark, shape).
+INSIGNIA = {
+    "streak": ("#FDBA74", "#B91C1C", "flame"),
+    "stars": ("#FEF08A", "#CA8A04", "burst"),
+    "commits": ("#E2E8F0", "#475569", "gear"),
+    "prs": ("#86EFAC", "#15803D", "leaf"),
+    "languages": ("#E9D5FF", "#7E22CE", "crystal"),
+    "veteran": ("#F5D0A9", "#92400E", "shield"),
+    "followers": ("#FBCFE8", "#BE185D", "heart"),
+    "active": ("#BAE6FD", "#1D4ED8", "orb"),
+}
+TIER_RING = {1: "#CD7F32", 2: "#D9DEE6", 3: "#FFD54A"}
+
+
+def _insignia_path(shape: str, cx: float, cy: float, r: float) -> str:
+    """Outline of an insignia (original geometric shapes, no existing badge reproduced)."""
+    def poly(points):
+        return "M" + " L".join(f"{cx + r * x:.1f},{cy + r * y:.1f}" for x, y in points) + "z"
+
+    def ring(n, inner, start=-90.0):
+        from math import cos, radians, sin
+        pts = []
+        for i in range(2 * n):
+            a = radians(start + i * 180 / n)
+            k = 1 if i % 2 == 0 else inner
+            pts.append((k * cos(a), k * sin(a)))
+        return poly(pts)
+
+    def c(*xy):
+        return " ".join(f"{cx + r * x:.1f},{cy + r * y:.1f}" for x, y in zip(xy[::2], xy[1::2]))
+
+    if shape == "flame":
+        return (f"M{c(0, -1.08)} C{c(.35, -.5, .95, -.15, .9, .35)} C{c(.85, .85, .4, 1, 0, 1)} "
+                f"C{c(-.4, 1, -.85, .85, -.9, .35)} C{c(-.95, -.15, -.35, -.5, 0, -1.08)}z")
+    if shape == "burst":
+        return ring(8, .62)
+    if shape == "gear":
+        return ring(12, .8, -90 + 7.5)
+    if shape == "leaf":
+        return f"M{c(-.85, .85)} C{c(-1, -.35, -.35, -1, .92, -.92)} C{c(1, .35, .35, 1, -.85, .85)}z"
+    if shape == "crystal":
+        return poly(((0, -1.05), (.9, -.52), (.9, .52), (0, 1.05), (-.9, .52), (-.9, -.52)))
+    if shape == "shield":
+        return (f"M{c(0, -1)} L{c(.9, -.62)} V{cy + r * .05:.1f} C{c(.9, .6, .4, .9, 0, 1.05)} "
+                f"C{c(-.4, .9, -.9, .6, -.9, .05)} V{cy - r * .62:.1f}z")
+    if shape == "heart":
+        return f"M{c(0, .98)} C{c(-1.35, .05, -.78, -1.1, 0, -.42)} C{c(.78, -1.1, 1.35, .05, 0, .98)}z"
+    return f"M{cx - r:.1f},{cy:.1f} a{r},{r} 0 1 0 {2 * r},0 a{r},{r} 0 1 0 {-2 * r},0z"
+
+
+def _render_badge_case(stats: UserStats, opts: RenderOptions, height: int | None) -> str:
+    """War Cards: a holo-foil card holding a velvet case with eight collectible insignias, one shape and metal each."""
+    from .tcg_card import SANS, SERIF, _sparkle
+
+    tx = pick(ACH_TEXT, opts.lang)
+    values = achievement_values(stats)
+    tiers = [tier_of(values[a.key], a.limits) for a in ACHIEVEMENTS]
+    unlocked = sum(1 for t in tiers if t)
+    natural = 204
+    h = max(natural, height or 0)
+    shift = (h - natural) / 2
+    title = opts.custom_title or tx["titles"]["tcg_card"]
+    serif, sans = esc(SERIF), esc(SANS)
+    defs = ['<linearGradient id="bfoil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5F6D"/>'
+            '<stop offset=".18" stop-color="#FFC371"/><stop offset=".34" stop-color="#FFF6A5"/><stop offset=".5" stop-color="#7CF5C7"/>'
+            '<stop offset=".66" stop-color="#6EC8FF"/><stop offset=".82" stop-color="#B28CFF"/><stop offset="1" stop-color="#FF8AD8"/></linearGradient>',
+            '<linearGradient id="bshine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+            '<stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>',
+            '<radialGradient id="velvet" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2A1650"/>'
+            '<stop offset="1" stop-color="#120A24"/></radialGradient>',
+            '<radialGradient id="slot" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#0B0716"/>'
+            '<stop offset="1" stop-color="#1F1238"/></radialGradient>',
+            '<radialGradient id="borb" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#BFDBFE"/>'
+            '<stop offset=".6" stop-color="#2563EB"/><stop offset="1" stop-color="#1E1B4B"/></radialGradient>',
+            f'<clipPath id="bclip"><rect width="{W}" height="{h}" rx="18"/></clipPath>']
+    for key, (light, dark, _) in INSIGNIA.items():
+        defs.append(f'<linearGradient id="m_{key}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/>'
+                    f'<stop offset=".22" stop-color="{light}"/><stop offset=".7" stop-color="{dark}"/>'
+                    f'<stop offset="1" stop-color="{light}"/></linearGradient>')
+    parts = [f"<defs>{''.join(defs)}</defs>",
+             # holo foil frame with a moving shine, dark panel inside
+             f'<rect width="{W}" height="{h}" rx="18" fill="url(#bfoil)"/>',
+             f'<g clip-path="url(#bclip)"><g class="holo"><rect x="0" y="-20" width="220" height="{h + 40}" fill="url(#bshine)" '
+             'transform="skewX(-20)"/></g></g>',
+             f'<rect x="9" y="9" width="{W - 18}" height="{h - 18}" rx="12" fill="#141729"/>',
+             f'<rect x="9" y="9" width="{W - 18}" height="{h - 18}" rx="12" fill="none" stroke="#FDE68A" stroke-opacity=".55" stroke-width="1.5"/>']
+    # name bar, like the top of the card: title on the left, collected count in an energy orb on the right
+    top = 18 + shift
+    parts.append(f'<rect x="22" y="{top}" width="{W - 44}" height="34" rx="9" fill="#1B1530" stroke="#F59E0B" stroke-width="2"/>')
+    parts.append(f'<text x="38" y="{top + 23}" font-family="{serif}" font-size="19" font-weight="700" fill="#F8FAFC">'
+                 f'{esc(fit(title, 34))}</text>')
+    count = tx["unlocked"].format(n=unlocked, total=len(ACHIEVEMENTS))
+    parts.append(f'<text x="{W - 72}" y="{top + 22}" text-anchor="end" font-family="{sans}" font-size="11.5" fill="#CBD5E1">'
+                 f'@{esc(stats.username)} · {esc(fit(count, 30))}</text>')
+    parts.append(f'<circle class="orb" cx="{W - 46}" cy="{top + 17}" r="15" fill="url(#borb)" stroke="#BFDBFE" stroke-width="2"/>'
+                 f'<text x="{W - 46}" y="{top + 22}" text-anchor="middle" font-family="{sans}" font-size="13" font-weight="800" '
+                 f'fill="#FFFFFF">{unlocked}</text>')
+    # velvet case
+    case_y = top + 44
+    parts.append(f'<rect x="22" y="{case_y}" width="{W - 44}" height="{natural - 18 - 44 - 14}" rx="10" fill="url(#velvet)" '
+                 'stroke="#B45309" stroke-width="1.5"/>')
+    col_w = (W - 44) / len(ACHIEVEMENTS)
+    name_unit = _char_width(style_for("tcg_card", "dark"), 11.5)
+    for i, (ach, tier) in enumerate(zip(ACHIEVEMENTS, tiers)):
+        cx = round(22 + i * col_w + col_w / 2, 1)
+        cy = case_y + 33
+        light, dark, shape = INSIGNIA[ach.key]
+        g = [f'<g class="medal" style="animation-delay:{i * 0.08:.2f}s">']
+        ring = TIER_RING.get(tier, "#3B2F5C")
+        if tier == 3:
+            g.append(f'<circle class="glow" cx="{cx}" cy="{cy}" r="30" fill="#FFD54A" fill-opacity=".22"/>')
+        g.append(f'<circle cx="{cx}" cy="{cy}" r="25" fill="url(#slot)" stroke="{ring}" stroke-width="{3 if tier else 1.5}"/>')
+        path = _insignia_path(shape, cx, cy, 17)
+        if tier:
+            g.append(f'<path d="{path}" fill="url(#m_{ach.key})" stroke="{dark}" stroke-width="1.6" stroke-linejoin="round"/>')
+            g.append(f'<ellipse cx="{cx - 5}" cy="{cy - 8}" rx="6" ry="3" fill="#FFFFFF" fill-opacity=".55" transform="rotate(-30 {cx - 5} {cy - 8})"/>')
+            g.append(f'<path transform="translate({cx - 7.2:.1f} {cy - 6.2:.1f}) scale(.9)" d="{ach.glyph}" fill="#FFFFFF" '
+                     f'stroke="{dark}" stroke-width=".8" paint-order="stroke"/>')
+            if tier == 3:
+                g.append(_sparkle(cx + 18, cy - 18, 6, 0.3 + i * 0.2))
+        else:  # empty slot: the badge's silhouette, still to be won
+            g.append(f'<path d="{path}" fill="#2A2145" stroke="#4C3F73" stroke-width="1.2" stroke-dasharray="3 2"/>')
+        # tier stars under the slot
+        for p in range(3):
+            on = p < tier
+            g.append(f'<text x="{cx - 11 + p * 11:.1f}" y="{cy + 39}" text-anchor="middle" font-family="{sans}" font-size="10" '
+                     f'fill="{TIER_RING[tier] if on else "#4C3F73"}">★</text>')
+        label = tx["names"][ach.key]
+        g.append(f'<text x="{cx}" y="{cy + 55}" text-anchor="middle" font-family="{serif}" font-size="11.5" font-weight="700" '
+                 f'fill="#F8FAFC">{esc(fit(label, (col_w - 6) / name_unit))}</text>')
+        status = tx["tiers"][TIERS[tier - 1]] if tier else tx["locked"]
+        nxt = f" → {_short(ach.limits[tier])}" if tier < 3 else " ★"
+        g.append(f'<text x="{cx}" y="{cy + 68}" text-anchor="middle" font-family="{sans}" font-size="9.5" fill="#CBD5E1">'
+                 f'{esc(fit(f"{_short(values[ach.key])} {tx['units'][ach.key]}", (col_w - 4) / 5.2))}</text>')
+        g.append(f'<text x="{cx}" y="{cy + 81}" text-anchor="middle" font-family="{sans}" font-size="9.5" font-weight="700" '
+                 f'fill="{TIER_RING[tier] if tier else "#94A3B8"}">{esc(fit(status + nxt, (col_w - 4) / 5.4))}</text>')
+        g.append("</g>")
+        parts.append("".join(g))
+    # a few sparkles on the foil
+    for x, y, r, d in ((14, 30, 5, 0.0), (786, 40, 5, 0.8), (10, h - 40, 4, 1.4), (790, h - 30, 6, 0.4), (400, 5, 4, 1.1), (600, h - 5, 4, 1.8)):
+        parts.append(_sparkle(x, y, r, d))
+    style = ("@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}"
+             ".medal{animation:pop .5s cubic-bezier(.3,1.4,.6,1) both;transform-box:fill-box;transform-origin:center}"
+             "@keyframes glow{0%,100%{opacity:.35}50%{opacity:1}}.glow{animation:glow 2.4s ease-in-out infinite}"
+             ".holo{animation:holo 4s linear infinite}@keyframes holo{from{transform:translateX(-300px)}to{transform:translateX(1000px)}}"
+             ".orb{transform-box:fill-box;transform-origin:center;animation:orb 2.4s ease-in-out infinite}@keyframes orb{50%{transform:scale(1.08)}}"
+             ".tw{transform-box:fill-box;transform-origin:center;animation:tw 2.6s ease-in-out infinite both}"
+             "@keyframes tw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.55)}}")
     desc = "; ".join(f"{tx['names'][a.key]}: {tx['tiers'][TIERS[t - 1]] if t else tx['locked']}" for a, t in zip(ACHIEVEMENTS, tiers))
     return svg_document(W, h, "".join(parts), style=style, title=title, desc=desc)
 

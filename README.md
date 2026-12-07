@@ -31,7 +31,7 @@
 
 O **Git README Studio BK** transforma o seu perfil do GitHub em cards animados para o README, com a cara de um jogo ou de uma ferramenta corporativa. Você digita o usuário no estúdio, escolhe o tema, ajusta o que quiser e copia uma linha de Markdown: o card passa a se atualizar sozinho.
 
-- **12 temas**: Matrix BK, Neon Sunset, Fantasy RPG, Arcade, Tactical Ops, War Cards, Anime Hero, Football Card, Candy Pink, Fluent, Material e Minimal. Vão do terminal Matrix e do fliperama 8-bit à carta de jogador de futebol, janela de RPG clássico, carta holográfica, janela de status de caçador de anime, um painel fofo em rosa pastel, um card minimalista para recrutadores e painéis no estilo Microsoft 365 e Google. Todos têm layout completo (top 10 repositórios) e compacto, e **versão clara e escura** (`mode=light` ou `mode=dark`).
+- **12 temas**: Matrix BK, Neon Sunset, Fantasy RPG, Arcade, Tactical Ops, War Cards, Anime Hero, Football Card, Candy Pink, Fluent, Material e Minimal. Vão do terminal Matrix e do fliperama 8-bit à carta de jogador de futebol, janela de RPG clássico, carta holográfica, janela de status de caçador de anime, um painel fofo em rosa pastel, um currículo de uma página para recrutadores e painéis no estilo Microsoft 365 e Google. Todos têm layout completo (top 10 repositórios) e compacto, e **versão clara e escura** (`mode=light` ou `mode=dark`).
 - **Tudo animado ao carregar**: os números sobem contando do zero até o valor real, e as barras e os gráficos crescem. Quem tem a opção de reduzir animações no sistema vê o card já pronto, sem movimento.
 - **Minijogo de contribuições** por tema: cobrinha, corrida noturna, caça ao tesouro, defesa espacial, jogo da memória, drible, campo minado e quebra-blocos, montados sobre o seu calendário.
 - **Contatos e redes** como badges clicáveis no estilo do tema (LinkedIn, Instagram, X, YouTube, portfólio, WhatsApp, telefone, e-mail, Telegram).
@@ -106,7 +106,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | **Minimal** · `minimal · mode=light` | **Minimal** · `minimal · mode=dark` |
 |:---:|:---:|
 | <img src="docs/themes/minimal_light.png" alt="minimal · mode=light" width="400" /> | <img src="docs/themes/minimal_dark.png" alt="minimal · mode=dark" width="400" /> |
-| Minimalista, pensado para recrutadores: linguagens com porcentagem, métricas principais, atividade de 12 semanas e top 10 projetos, sem metáforas de jogo. No estúdio, abre no modo claro |  |
+| Currículo de uma página, pensado para recrutadores: nome, área e contato no topo; resumo profissional e projetos em destaque (com descrição e data de atualização) na coluna principal; competências com bolinhas de nível, indicadores e atividade na lateral. Sem metáforas de jogo. No estúdio, abre no modo claro |  |
 
 ### Modo claro em todos os temas
 
@@ -197,7 +197,7 @@ A lista completa de ids fica em [`/api/stack/catalog`](https://readme.brunokobi.
 
 ### Conquistas
 
-Oito medalhas calculadas a partir dos seus números públicos no GitHub, cada uma com três níveis (bronze, prata e ouro). O formato da medalha muda com o tema: escudo no Fantasy RPG, hexágono no Tactical Ops e no Anime Hero, losango no War Cards, quadrado no Matrix BK e no Arcade. No estúdio, **Incluir conquistas** já vem marcado.
+Oito medalhas calculadas a partir dos seus números públicos no GitHub, cada uma com três níveis (bronze, prata e ouro). O formato da medalha muda com o tema: escudo no Fantasy RPG, hexágono no Tactical Ops e no Anime Hero, insígnias colecionáveis num estojo no War Cards (cada uma com formato e metal próprios, moldura holográfica), quadrado no Matrix BK e no Arcade, troféu no Football Card. No estúdio, **Incluir conquistas** já vem marcado.
 
 | Medalha | O que conta | Bronze | Prata | Ouro |
 |---|---|---|---|---|

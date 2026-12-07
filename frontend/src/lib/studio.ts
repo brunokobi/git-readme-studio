@@ -50,7 +50,7 @@ export const FALLBACK_THEMES: ThemesResponse = {
     { id: "kawaii_pink", name: "Candy Pink", group: "cute", description: "Painel fofo em rosa pastel.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },
     { id: "fluent", name: "Fluent", group: "corporate", description: "Estilo Microsoft 365.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },
     { id: "material", name: "Material", group: "corporate", description: "Estilo Google.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },
-    { id: "minimal", name: "Minimal", group: "corporate", description: "Card minimalista para recrutadores.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },
+    { id: "minimal", name: "Minimal", group: "corporate", description: "Currículo de uma página para recrutadores.", modes: ["light", "dark"], layouts: ["compact", "full"], default_mode: "light" },
   ],
   aliases: {},
   hideable: Object.keys(HIDE_LABELS),

@@ -25,15 +25,19 @@ class Palette:
     accent: str
     on_accent: str
     heat: tuple[str, str, str, str, str]
+    brand: str = "#1F4E79"  # resume headings, headline and skill dots
 
 
 LIGHT = Palette("#FFFFFF", "#E5E7EB", "#111827", "#6B7280", "#F3F4F6", "#E5E7EB", "#1E293B", "#FFFFFF",
                 ("#EEF2F6", "#C7D2DE", "#8FA3B8", "#4B6584", "#1E293B"))
 DARK = Palette("#0D1117", "#30363D", "#E6EDF3", "#8B949E", "#161B22", "#21262D", "#E6EDF3", "#0D1117",
-               ("#161B22", "#21364D", "#2F5A85", "#4F86BF", "#9CC3EE"))
+               ("#161B22", "#21364D", "#2F5A85", "#4F86BF", "#9CC3EE"), "#79B8FF")
 
 TEXT = {
     "en": {
+        "summary_h": "PROFILE", "projects_h": "SELECTED PROJECTS", "skills_h": "SKILLS", "metrics_h": "KEY FIGURES",
+        "activity_h": "ACTIVITY", "summary": "{years} years on GitHub, {repos} public repositories and {commits} commits, with {contrib} contributions in the last year.",
+        "updated": "updated {d}",
         "languages": "LANGUAGES", "no_languages": "No language data yet", "metrics": "KEY METRICS",
         "labels": {"commits": "Commits", "prs": "Pull requests", "issues": "Issues", "stars": "Stars", "forks": "Forks",
                    "followers": "Followers", "activity": "This year", "streak": "Streak", "best": "Best streak",
@@ -50,6 +54,10 @@ TEXT = {
         "title": "GitHub profile of @{user}", "desc": "{name}: {commits} commits, {repos} repositories",
     },
     "pt": {
+        "summary_h": "RESUMO PROFISSIONAL", "projects_h": "PROJETOS EM DESTAQUE", "skills_h": "COMPETÊNCIAS",
+        "metrics_h": "INDICADORES", "activity_h": "ATIVIDADE",
+        "summary": "{years} anos no GitHub, {repos} repositórios públicos e {commits} commits, com {contrib} contribuições no último ano.",
+        "updated": "atualizado em {d}",
         "languages": "LINGUAGENS", "no_languages": "Sem dados de linguagem ainda", "metrics": "PRINCIPAIS MÉTRICAS",
         "labels": {"commits": "Commits", "prs": "Pull requests", "issues": "Issues", "stars": "Estrelas", "forks": "Forks",
                    "followers": "Seguidores", "activity": "Este ano", "streak": "Sequência", "best": "Recorde",
@@ -66,6 +74,10 @@ TEXT = {
         "title": "Perfil do GitHub de @{user}", "desc": "{name}: {commits} commits, {repos} repositórios",
     },
     "de": {
+        "summary_h": "PROFIL", "projects_h": "AUSGEWÄHLTE PROJEKTE", "skills_h": "KENNTNISSE", "metrics_h": "KENNZAHLEN",
+        "activity_h": "AKTIVITÄT",
+        "summary": "{years} Jahre auf GitHub, {repos} öffentliche Repositories und {commits} Commits, mit {contrib} Beiträgen im letzten Jahr.",
+        "updated": "aktualisiert {d}",
         "languages": "SPRACHEN", "no_languages": "Noch keine Sprachdaten", "metrics": "KENNZAHLEN",
         "labels": {"commits": "Commits", "prs": "Pull Requests", "issues": "Issues", "stars": "Sterne", "forks": "Forks",
                    "followers": "Follower", "activity": "Dieses Jahr", "streak": "Serie", "best": "Beste Serie",
@@ -82,6 +94,10 @@ TEXT = {
         "title": "GitHub-Profil von @{user}", "desc": "{name}: {commits} Commits, {repos} Repositories",
     },
     "hi": {
+        "summary_h": "सारांश", "projects_h": "चुनिंदा प्रोजेक्ट", "skills_h": "कौशल", "metrics_h": "मुख्य आँकड़े",
+        "activity_h": "गतिविधि",
+        "summary": "GitHub पर {years} वर्ष, {repos} सार्वजनिक रिपॉज़िटरी और {commits} कमिट, पिछले साल {contrib} योगदान।",
+        "updated": "अपडेट {d}",
         "languages": "भाषाएँ", "no_languages": "अभी भाषा डेटा नहीं", "metrics": "मुख्य मेट्रिक्स",
         "labels": {"commits": "कमिट", "prs": "पुल रिक्वेस्ट", "issues": "इश्यू", "stars": "स्टार", "forks": "फ़ोर्क",
                    "followers": "फ़ॉलोअर", "activity": "इस साल", "streak": "स्ट्रीक", "best": "सर्वश्रेष्ठ स्ट्रीक",
@@ -98,6 +114,9 @@ TEXT = {
         "title": "@{user} की GitHub प्रोफ़ाइल", "desc": "{name}: {commits} कमिट, {repos} रिपॉज़िटरी",
     },
     "zh": {
+        "summary_h": "个人简介", "projects_h": "精选项目", "skills_h": "技能", "metrics_h": "关键数据", "activity_h": "活动",
+        "summary": "在 GitHub 上 {years} 年，{repos} 个公开仓库、{commits} 次提交，过去一年 {contrib} 次贡献。",
+        "updated": "更新于 {d}",
         "languages": "编程语言", "no_languages": "暂无语言数据", "metrics": "关键指标",
         "labels": {"commits": "提交", "prs": "拉取请求", "issues": "议题", "stars": "星标", "forks": "复刻",
                    "followers": "关注者", "activity": "今年", "streak": "连续", "best": "最长连续", "age": "年"},
@@ -111,6 +130,9 @@ TEXT = {
         "title": "@{user} 的 GitHub 主页", "desc": "{name}：{commits} 次提交，{repos} 个仓库",
     },
     "ja": {
+        "summary_h": "概要", "projects_h": "主なプロジェクト", "skills_h": "スキル", "metrics_h": "主要指標", "activity_h": "アクティビティ",
+        "summary": "GitHub 歴 {years} 年、公開リポジトリ {repos}、コミット {commits}、過去1年の貢献 {contrib}。",
+        "updated": "更新 {d}",
         "languages": "言語", "no_languages": "言語データはまだありません", "metrics": "主要指標",
         "labels": {"commits": "コミット", "prs": "プルリクエスト", "issues": "イシュー", "stars": "スター", "forks": "フォーク",
                    "followers": "フォロワー", "activity": "今年", "streak": "連続", "best": "最長連続", "age": "年"},
@@ -180,12 +202,34 @@ def _fit(text: str | None, max_px: float, size: float, bold: bool = False) -> st
     return text.rstrip() + "…"
 
 
+def _wrap(text: str, max_px: float, size: float, lines: int) -> list[str]:
+    """Break text into at most ``lines`` lines of ``max_px``; words for spaced scripts, characters for CJK."""
+    text = " ".join((text or "").split())
+    tokens = text.split(" ") if " " in text else list(text)
+    joiner = " " if " " in text else ""
+    out: list[str] = []
+    current = ""
+    for i, token in enumerate(tokens):
+        trial = f"{current}{joiner}{token}" if current else token
+        if _px(trial, size) <= max_px:
+            current = trial
+            continue
+        out.append(current)
+        current = token
+        if len(out) == lines:
+            out[-1] = _fit(out[-1] + joiner + joiner.join(tokens[i:]), max_px, size)
+            return out
+    if current:
+        out.append(current)
+    return out[:lines]
+
+
 class MinimalTheme(Theme):
     id = "minimal"
     name = "Minimal"
     group = "corporate"
-    description = ("Card limpo e direto, pensado para recrutadores: linguagens com porcentagem, métricas principais, "
-                   "atividade das últimas 12 semanas e top 10 projetos, em tons neutros. Claro por padrão, com versão escura.")
+    description = ("Currículo de uma página, pensado para recrutadores: nome, área e contato no topo, resumo profissional, "
+                   "projetos em destaque e, na lateral, competências, indicadores e atividade. Claro por padrão, com versão escura.")
     modes = ("light", "dark")
     default_mode = "light"
     layouts = ("compact", "full")
@@ -194,271 +238,214 @@ class MinimalTheme(Theme):
     height = 440
 
     # ------------------------------------------------------------------ pieces
+    # A résumé on one page: header with name, headline and contact line; a main column (profile summary,
+    # projects written like jobs, the highlight right-aligned where a résumé puts the dates) and a tinted
+    # sidebar (skills with level dots, key figures with dotted leaders, recent activity).
 
-    def _section(self, x: float, y: float, text: str, p: Palette, lang: str, max_px: float = 420) -> str:
-        return (f'<text x="{x}" y="{y}" class="s" font-size="11" font-weight="700" fill="{p.sub}"{_ls(lang, 1.4)}>'
-                f'{esc(_fit(text, max_px, 11 if lang in NO_SPACING else 12.5, True))}</text>')
+    MAIN_X, MAIN_R = 40, 468
+    SIDE_X, SIDE_R = 508, 760
 
-    def _header(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, compact: bool) -> str:
-        w, lang = self.width, opts.lang
-        out = []
-        right = w - 40
-        pill = ""
-        if opts.show("repos"):
-            label = tx["repos"].format(n=fmt_int(stats.public_repos))
-            pw = _px(label, 12, True) + 22
-            pill = (f'<rect x="{right - pw:.1f}" y="{38 if compact else 44}" width="{pw:.1f}" height="26" rx="13" fill="{p.faint}" '
-                    f'stroke="{p.border}"/><text x="{right - pw / 2:.1f}" y="{55 if compact else 61}" text-anchor="middle" '
-                    f'class="s" font-size="12" font-weight="700" fill="{p.text}">{esc(label)}</text>')
-            right -= pw + 14
-        value_w = 0.0
-        if opts.show("commits"):
-            value = fmt_compact(stats.total_commits)
-            label = tx["commits"]
-            value_w = _px(value, 26, True) + _px(label, 12) + 8
-            out.append(f'<text x="{right}" y="{62 if compact else 68}" text-anchor="end" class="s" fill="{p.text}">'
-                       f'<tspan font-size="26" font-weight="700">{esc(value)}</tspan>'
-                       f'<tspan font-size="12" fill="{p.sub}" dx="6">{esc(label)}</tspan></text>')
-        name_room = right - value_w - 60
-        y_name = 62 if compact else 70
-        out.append(f'<text x="40" y="{y_name}" class="s" font-size="{26 if compact else 30}" font-weight="700" '
-                   f'fill="{p.text}">{esc(_fit(stats.display_name, name_room, 26 if compact else 30, True))}</text>')
-        if compact:
-            bits = [f"@{stats.username}"]
-            if stats.location:
-                bits.append(fit_units(stats.location, 26))
-            bits.append(tx["focus"].format(area=tx["areas"][archetype(stats)]))
-            out.append(f'<text x="40" y="86" class="s" font-size="13" fill="{p.sub}">'
-                       f'{esc(_fit(" · ".join(bits), w - 80, 13))}</text>')
-        out.append(pill)
-        return "".join(out)
+    def _heading(self, x: float, y: float, right: float, text: str, p: Palette, lang: str) -> str:
+        size = 11 if lang in NO_SPACING else 11.5
+        return (f'<text x="{x}" y="{y}" class="s" font-size="{size}" font-weight="700" fill="{p.brand}"{_ls(lang, 1.6)}>'
+                f'{esc(_fit(text, right - x, 12.5, True))}</text>'
+                f'<line x1="{x}" y1="{y + 7}" x2="{right}" y2="{y + 7}" stroke="{p.brand}" stroke-opacity=".35" stroke-width="1"/>')
 
-    def _languages(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, x: float, y: float, right: float,
-                   step: float, size: float) -> str:
-        out = [self._section(x, y, tx["languages"], p, opts.lang)]
-        if not opts.show("languages"):
-            out.append(f'<text x="{x}" y="{y + 30}" class="s" font-size="13" fill="{p.sub}">{esc(tx["hidden"])}</text>')
-            return "".join(out)
-        if not stats.languages:
-            out.append(f'<text x="{x}" y="{y + 30}" class="s" font-size="13" fill="{p.sub}">{esc(tx["no_languages"])}</text>')
-            return "".join(out)
+    def _header(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, compact: bool) -> tuple[str, float]:
+        w = self.width
+        out = [f'<clipPath id="mtop"><rect x="1" y="1" width="{w - 2}" height="40" rx="16"/></clipPath>'
+               f'<rect x="1" y="1" width="{w - 2}" height="6" fill="{p.brand}" clip-path="url(#mtop)"/>']
+        r = 34 if compact else 46
+        cx, cy = w - 40 - r, (30 if compact else 34) + r
+        if opts.show("avatar") and stats.avatar_b64:
+            out.append(f'<clipPath id="mav"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
+                       f'<image href="{esc(stats.avatar_b64)}" x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" '
+                       'clip-path="url(#mav)" preserveAspectRatio="xMidYMid slice"/>'
+                       f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{p.border}" stroke-width="2"/>')
+        else:  # initials in a circle, as résumé templates do without a photo
+            initials = "".join(part[0] for part in (stats.display_name or stats.username).split()[:2]).upper()
+            out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{p.faint}" stroke="{p.border}" stroke-width="2"/>'
+                       f'<text x="{cx}" y="{cy + r * .3:.1f}" text-anchor="middle" class="s" font-size="{r * .8:.0f}" '
+                       f'font-weight="700" fill="{p.brand}">{esc(initials)}</text>')
+        room = cx - r - 60
+        y = 66 if compact else 76
+        out.append(f'<text x="40" y="{y}" class="s" font-size="{28 if compact else 32}" font-weight="700" fill="{p.text}">'
+                   f'{esc(_fit(stats.display_name, room, 28 if compact else 32, True))}</text>')
+        headline = tx["areas"][archetype(stats)]
+        if opts.custom_title:
+            headline = f"{opts.custom_title} · {headline}"
+        out.append(f'<text x="40" y="{y + 25}" class="s" font-size="15" font-weight="600" fill="{p.brand}">'
+                   f'{esc(_fit(headline, room, 15, True))}</text>')
+        bits = [f"github.com/{stats.username}"]
+        if stats.location:
+            bits.append(fit_units(stats.location, 26))
+        if stats.company:
+            bits.append(fit_units(stats.company, 20))
+        if opts.show("age"):
+            bits.append(tx["years_on"].format(n=stats.account_age_years))
+        out.append(f'<text x="40" y="{y + 47}" class="s" font-size="12.5" fill="{p.sub}">{esc(_fit("  ·  ".join(bits), room, 12.5))}</text>')
+        bottom = max(y + 66, cy + r + 18)
+        out.append(f'<line x1="40" y1="{bottom}" x2="{w - 40}" y2="{bottom}" stroke="{p.border}"/>')
+        return "".join(out), bottom
+
+    def _summary(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, y: float, lines: int) -> tuple[str, float]:
+        x, right, lang = self.MAIN_X, self.MAIN_R, opts.lang
+        out = [self._heading(x, y, right, tx["summary_h"], p, lang)]
+        text = tx["summary"].format(years=stats.account_age_years, repos=fmt_int(stats.public_repos),
+                                    commits=fmt_compact(stats.total_commits), contrib=fmt_compact(stats.contributions_last_year))
+        if stats.bio:
+            text = " ".join(stats.bio.split()).rstrip(".") + ". " + text
+        ty = y + 28
+        for line in _wrap(text, right - x, 13, lines):
+            out.append(f'<text x="{x}" y="{ty}" class="s fade" font-size="13" fill="{p.text}">{esc(line)}</text>')
+            ty += 19
+        return "".join(out), ty + 6
+
+    def _projects(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, y: float, count: int,
+                  limit: float = 0) -> tuple[str, float]:
+        """Up to ``count`` projects; with ``limit``, only as many as fit above that line (at least three)."""
+        x, right, lang = self.MAIN_X, self.MAIN_R, opts.lang
+        out = [self._heading(x, y, right, tx["projects_h"], p, lang)]
+        repos = stats.top_repos[:count]
+        ty = y + 30
+        if not repos:
+            out.append(f'<text x="{x}" y="{ty}" class="s" font-size="13" fill="{p.sub}">{esc(tx["no_projects"])}</text>')
+            return "".join(out), ty + 16
+        for i, repo in enumerate(repos):
+            stars = f"★ {fmt_compact(repo.stars)}"
+            meta = [repo.primary_language or tx["other"], f"⑂ {fmt_compact(repo.forks)}"]
+            if repo.updated_at[:7].count("-") == 1:
+                yr, mo = repo.updated_at[:4], repo.updated_at[5:7]
+                meta.append(tx["updated"].format(d=f"{yr}/{mo}" if lang in ("zh", "ja") else f"{mo}/{yr}"))
+            star_w = _px(stars, 13, True)
+            block = [f'<g class="fade" style="animation-delay:{0.1 + 0.05 * i:.2f}s">',
+                     f'<circle cx="{x + 4}" cy="{ty - 4.5}" r="3.5" fill="{esc(repo.language_color)}"/>',
+                     f'<text x="{x + 14}" y="{ty}" class="s" font-size="14" font-weight="700" fill="{p.text}">'
+                     f'{esc(_fit(repo.name, right - x - 30 - star_w, 14, True))}</text>',
+                     f'<text x="{right}" y="{ty}" text-anchor="end" class="s" font-size="13" font-weight="700" fill="{p.text}">{esc(stars)}</text>',
+                     f'<text x="{x + 14}" y="{ty + 16}" class="s" font-size="11.5" font-style="italic" fill="{p.sub}">'
+                     f'{esc(_fit(" · ".join(meta), right - x - 14, 11.5))}</text>']
+            step = 56 if repo.description else 40
+            if limit and i >= 3 and ty + step - 16 > limit:
+                break
+            if repo.description:
+                block.append(f'<text x="{x + 14}" y="{ty + 33}" class="s" font-size="12.5" fill="{p.text}">'
+                             f'{esc(_fit(repo.description, right - x - 14, 12.5))}</text>')
+            block.append("</g>")
+            out.append("".join(block))
+            ty += step
+        return "".join(out), ty - 10
+
+    def _skills(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, y: float) -> tuple[str, float]:
+        x, right, lang = self.SIDE_X, self.SIDE_R, opts.lang
+        out = [self._heading(x, y, right, tx["skills_h"], p, lang)]
+        ty = y + 30
+        if not opts.show("languages") or not stats.languages:
+            note = tx["hidden"] if not opts.show("languages") else tx["no_languages"]
+            out.append(f'<text x="{x}" y="{ty}" class="s" font-size="12.5" fill="{p.sub}">{esc(_fit(note, right - x, 12.5))}</text>')
+            return "".join(out), ty + 16
+        top = max(lng.percentage for lng in stats.languages[:5]) or 1
         for i, lng in enumerate(stats.languages[:5]):
-            ry = y + 30 + i * step
-            pct = f"{lng.percentage:.0f}%"
-            out.append(
-                f'<circle cx="{x + 5}" cy="{ry - size * 0.35:.1f}" r="5" fill="{esc(lng.color)}"/>'
-                f'<text x="{x + 18}" y="{ry}" class="s" font-size="{size}" fill="{p.text}">'
-                f'{esc(_fit(lng.name, right - x - 80, size))}</text>'
-                f'<text x="{right}" y="{ry}" text-anchor="end" class="s" font-size="{size + 2}" font-weight="700" fill="{p.text}">'
-                f'{pct}</text>'
-                f'<rect x="{x}" y="{ry + 8}" width="{right - x}" height="4" rx="2" fill="{p.track}"/>'
-                f'<rect class="grow" style="animation-delay:{0.08 * i:.2f}s" x="{x}" y="{ry + 8}" '
-                f'width="{max(3.0, (right - x) * lng.percentage / 100):.1f}" height="4" rx="2" fill="{p.accent}" '
-                f'fill-opacity="{1 - i * 0.14:.2f}"/>'
-            )
-        return "".join(out)
+            level = max(1, round(5 * lng.percentage / top))
+            dots = "".join(f'<circle cx="{right - 62 + d * 13}" cy="{ty - 4.5}" r="4.2" fill="{p.brand if d < level else p.track}"/>'
+                           for d in range(5))
+            out.append(f'<g class="fade" style="animation-delay:{0.06 * i:.2f}s">'
+                       f'<text x="{x}" y="{ty}" class="s" font-size="13" font-weight="600" fill="{p.text}">'
+                       f'{esc(_fit(lng.name, right - x - 112, 13, True))}</text>'
+                       f'<text x="{right - 74}" y="{ty}" text-anchor="end" class="s" font-size="11" fill="{p.sub}">'
+                       f'{lng.percentage:.0f}%</text>{dots}</g>')
+            ty += 22
+        return "".join(out), ty - 4
 
-    def _metrics(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, x: float, y: float, right: float,
-                 cols: int, limit: int) -> str:
+    def _figures(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, y: float, limit: int) -> tuple[str, float]:
+        x, right, lang = self.SIDE_X, self.SIDE_R, opts.lang
         lb = tx["labels"]
         items = [("commits", lb["commits"], stats.total_commits), ("prs", lb["prs"], stats.total_prs),
                  ("issues", lb["issues"], stats.total_issues), ("stars", lb["stars"], stats.total_stars),
                  ("forks", lb["forks"], stats.total_forks), ("followers", lb["followers"], stats.followers),
-                 ("activity", lb["activity"], stats.contributions_last_year), ("streak", lb["streak"], stats.streak_days),
-                 ("streak", lb["best"], stats.longest_streak_days), ("age", lb["age"], stats.account_age_years)]
+                 ("repos", tx["repos"].format(n="").strip().capitalize(), stats.public_repos),
+                 ("activity", lb["activity"], stats.contributions_last_year), ("streak", lb["best"], stats.longest_streak_days)]
         items = [i for i in items if opts.show(i[0])][:limit]
-        out = [self._section(x, y, tx["metrics"], p, opts.lang)]
+        out = [self._heading(x, y, right, tx["metrics_h"], p, lang)]
+        ty = y + 30
         if not items:
-            out.append(f'<text x="{x}" y="{y + 30}" class="s" font-size="13" fill="{p.sub}">{esc(tx["hidden"])}</text>')
-            return "".join(out)
-        gap = 8
-        tw = (right - x - gap * (cols - 1)) / cols
+            out.append(f'<text x="{x}" y="{ty}" class="s" font-size="12.5" fill="{p.sub}">{esc(tx["hidden"])}</text>')
+            return "".join(out), ty + 16
         for i, (_, label, value) in enumerate(items):
-            col, row = i % cols, i // cols
-            tx_, ty = x + col * (tw + gap), y + 12 + row * 60
-            out.append(
-                f'<g class="fade" style="animation-delay:{0.04 * i:.2f}s">'
-                f'<rect x="{tx_:.1f}" y="{ty}" width="{tw:.1f}" height="52" rx="8" fill="{p.bg}" stroke="{p.border}"/>'
-                f'<text x="{tx_ + tw / 2:.1f}" y="{ty + 26}" text-anchor="middle" class="s" font-size="19" font-weight="700" '
-                f'fill="{p.text}">{esc(fmt_compact(value))}</text>'
-                f'<text x="{tx_ + tw / 2:.1f}" y="{ty + 43}" text-anchor="middle" class="s" font-size="11" fill="{p.sub}">'
-                f'{esc(_fit(label, tw - 10, 11))}</text></g>'
-            )
-        return "".join(out)
+            v = fmt_compact(value)
+            lw = _px(_fit(label, right - x - 70, 12.5), 12.5)
+            vw = _px(v, 13, True)
+            out.append(f'<g class="fade" style="animation-delay:{0.05 * i:.2f}s">'
+                       f'<text x="{x}" y="{ty}" class="s" font-size="12.5" fill="{p.sub}">{esc(_fit(label, right - x - 70, 12.5))}</text>'
+                       f'<line x1="{x + lw + 6:.1f}" y1="{ty - 3}" x2="{right - vw - 6:.1f}" y2="{ty - 3}" stroke="{p.border}" '
+                       'stroke-dasharray="1.5 3"/>'
+                       f'<text x="{right}" y="{ty}" text-anchor="end" class="s" font-size="13" font-weight="700" fill="{p.text}">{esc(v)}</text></g>')
+            ty += 21
+        return "".join(out), ty - 4
 
-    def _activity(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, x: float, y: float) -> str:
-        lang = opts.lang
-        out = [self._section(x, y, tx["activity"], p, lang, max_px=240)]
-        if not opts.show("activity"):
-            out.append(f'<text x="{x}" y="{y + 30}" class="s" font-size="13" fill="{p.sub}">{esc(tx["hidden"])}</text>')
-            return "".join(out)
-        cell, gap = 11, 3
-        gx, gy = x + 22, y + 14
-        for d in range(7):
-            out.append(f'<text x="{x}" y="{gy + d * (cell + gap) + 9}" class="s" font-size="8" fill="{p.sub}">'
-                       f'{esc(_day(d, lang))}</text>')
-            for c in range(13):
-                out.append(f'<rect x="{gx + c * (cell + gap)}" y="{gy + d * (cell + gap)}" width="{cell}" height="{cell}" '
-                           f'rx="2" fill="{p.heat[0]}"/>')
+    def _activity(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, y: float) -> tuple[str, float]:
+        x, right, lang = self.SIDE_X, self.SIDE_R, opts.lang
+        out = [self._heading(x, y, right, tx["activity_h"], p, lang)]
+        cell, gap = 13, 2.7
+        gx, gy = x, y + 20
+        grid = [[0] * 13 for _ in range(7)]
         activity = stats.recent_activity[-84:]
-        if activity and any(activity):
+        peak = max(activity) if activity else 0
+        if activity and peak:
             try:
                 end = date.fromisoformat(stats.recent_activity_end) if stats.recent_activity_end else date.today()
             except ValueError:
                 end = date.today()
             start = end - timedelta(days=len(activity) - 1)
             first_monday = start - timedelta(days=start.weekday())
-            peak = max(activity)
             for i, count in enumerate(activity):
                 day = start + timedelta(days=i)
                 col = (day - first_monday).days // 7
-                if count == 0 or col > 12:
-                    continue
-                level = min(4, 1 + int(3 * count / peak))
-                out.append(f'<rect x="{gx + col * (cell + gap)}" y="{gy + day.weekday() * (cell + gap)}" width="{cell}" '
-                           f'height="{cell}" rx="2" fill="{p.heat[level]}"/>')
-        else:
-            out.append(f'<text x="{gx + 90}" y="{gy + 52}" text-anchor="middle" class="s" font-size="12" fill="{p.sub}">'
-                       f'{esc(tx["no_activity"])}</text>')
-        totals = (list(stats.weekday_totals) + [0] * 7)[:7]
-        top = max(totals)
-        bx0 = gx + 13 * (cell + gap) + 8
-        for d, total in enumerate(totals):
-            by = gy + d * (cell + gap) + 2
-            out.append(f'<rect x="{bx0}" y="{by}" width="44" height="{cell - 4}" rx="3.5" fill="{p.track}"/>')
-            if top and total:
-                out.append(f'<rect class="grow" x="{bx0}" y="{by}" width="{max(3, 44 * total / top):.1f}" height="{cell - 4}" '
-                           f'rx="3.5" fill="{p.accent}" fill-opacity="{1 if total == top else .45}"/>')
+                if count and col <= 12:
+                    grid[day.weekday()][col] = min(4, 1 + int(3 * count / peak))
+        for d in range(7):
+            for c in range(13):
+                out.append(f'<rect x="{gx + c * (cell + gap):.1f}" y="{gy + d * (cell + gap):.1f}" width="{cell}" height="{cell}" '
+                           f'rx="2.5" fill="{p.heat[grid[d][c]] if grid[d][c] else p.bg}"/>')
         n = fmt_compact(stats.contributions_last_year)
-        line = (tx["peak"].format(day=weekday_name(totals.index(top), lang), n=n) if top
-                else tx["contrib"].format(n=n))
-        out.append(f'<text x="{x}" y="{gy + 7 * (cell + gap) + 14}" class="s" font-size="12" fill="{p.sub}">'
-                   f'{esc(_fit(line, 250, 12))}</text>')
-        return "".join(out)
-
-    def _projects(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, x: float, y: float, width: float) -> str:
-        repos = stats.top_repos[:10]
-        out = [self._section(x, y, tx["projects"], p, opts.lang, max_px=width)]
-        if not repos:
-            out.append(f'<text x="{x}" y="{y + 34}" class="s" font-size="13" fill="{p.sub}">{esc(tx["no_projects"])}</text>')
-            return "".join(out)
-        gap, rh = 28, 40
-        cw = (width - gap) / 2
-        for i, repo in enumerate(repos):
-            col, row = i // 5, i % 5
-            cx, cy = x + col * (cw + gap), y + 14 + row * rh
-            stars = f"★ {fmt_compact(repo.stars)}"
-            meta = " · ".join(b for b in (repo.primary_language or tx["other"], f"⑂ {fmt_compact(repo.forks)}") if b)
-            out.append(
-                f'<g class="fade" style="animation-delay:{0.15 + 0.04 * i:.2f}s">'
-                f'<rect x="{cx}" y="{cy + 6}" width="3" height="{rh - 12}" rx="1.5" fill="{esc(repo.language_color)}"/>'
-                f'<text x="{cx + 24}" y="{cy + 25}" text-anchor="middle" class="s" font-size="14" fill="{p.sub}">{i + 1}</text>'
-                f'<text x="{cx + 42}" y="{cy + 19}" class="s" font-size="14" font-weight="600" fill="{p.text}">'
-                f'{esc(_fit(repo.name, cw - 110, 14, True))}</text>'
-                f'<text x="{cx + 42}" y="{cy + 34}" class="s" font-size="11" fill="{p.sub}">{esc(_fit(meta, cw - 110, 11))}</text>'
-                f'<text x="{cx + cw}" y="{cy + 25}" text-anchor="end" class="s" font-size="14" font-weight="600" fill="{p.text}">'
-                f'{esc(stars)}</text>'
-                + (f'<line x1="{cx + 10}" y1="{cy + rh}" x2="{cx + cw}" y2="{cy + rh}" stroke="{p.border}"/>' if row < 4 else "")
-                + "</g>"
-            )
-        return "".join(out)
-
-    def _footer(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, y: float) -> str:
-        w = self.width
-        left = f"@{stats.username} · github.com/{stats.username}"
-        if opts.custom_title:
-            left = f"{opts.custom_title} · {left}"
-        out = []
-        bits = {}
-        if opts.show("stars"):
-            bits["stars"] = fmt_compact(stats.total_stars)
-        if opts.show("followers"):
-            bits["followers"] = fmt_compact(stats.followers)
-        pill_w = 0.0
-        if len(bits) == 2:
-            text = tx["footer"].format(**bits)
-            pill_w = _px(text, 13, True) + 32
-            out.append(f'<rect x="{w - 40 - pill_w:.1f}" y="{y - 21}" width="{pill_w:.1f}" height="32" rx="16" fill="{p.accent}"/>'
-                       f'<text x="{w - 40 - pill_w / 2:.1f}" y="{y}" text-anchor="middle" class="s" font-size="13" '
-                       f'font-weight="700" fill="{p.on_accent}">{esc(text)}</text>')
-        out.insert(0, f'<text x="40" y="{y}" class="s" font-size="12" fill="{p.sub}">'
-                      f'{esc(_fit(left, w - 100 - pill_w, 12))}</text>')
-        return "".join(out)
+        ty = gy + 7 * (cell + gap) + 14
+        out.append(f'<text x="{x}" y="{ty}" class="s" font-size="11.5" fill="{p.sub}">'
+                   f'{esc(_fit(tx["contrib"].format(n=n) if peak else tx["no_activity"], right - x, 11.5))}</text>')
+        return "".join(out), ty
 
     # ------------------------------------------------------------------ layouts
 
     def _frame(self, h: int, p: Palette) -> str:
         return f'<rect x="1" y="1" width="{self.width - 2}" height="{h - 2}" rx="16" fill="{p.bg}" stroke="{p.border}"/>'
 
-    def _render_compact(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette) -> str:
-        w, h = self.width, self.height
-        parts = [self._frame(h, p), self._header(stats, opts, tx, p, True),
-                 f'<line x1="40" y1="106" x2="{w - 40}" y2="106" stroke="{p.border}"/>',
-                 self._languages(stats, opts, tx, p, 40, 136, 370, 30, 13),
-                 self._metrics(stats, opts, tx, p, 410, 136, w - 40, 3, 6)]
-        if opts.show("top_repos"):
-            parts.append(self._section(40, 316, tx["projects_short"], p, opts.lang))
-            repos = stats.top_repos[:3]
-            if not repos:
-                parts.append(f'<text x="40" y="350" class="s" font-size="13" fill="{p.sub}">{esc(tx["no_projects"])}</text>')
-            cw = (w - 80 - 24) / 3
-            for i, repo in enumerate(repos):
-                cx = 40 + i * (cw + 12)
-                meta = f"{repo.primary_language or tx['other']} · ★ {fmt_compact(repo.stars)}"
-                parts.append(
-                    f'<g class="fade" style="animation-delay:{0.2 + 0.06 * i:.2f}s">'
-                    f'<rect x="{cx:.1f}" y="328" width="{cw:.1f}" height="54" rx="8" fill="{p.bg}" stroke="{p.border}"/>'
-                    f'<rect x="{cx:.1f}" y="328" width="4" height="54" rx="2" fill="{esc(repo.language_color)}"/>'
-                    f'<text x="{cx + 16:.1f}" y="351" class="s" font-size="14" font-weight="600" fill="{p.text}">'
-                    f'{esc(_fit(repo.name, cw - 26, 14, True))}</text>'
-                    f'<text x="{cx + 16:.1f}" y="370" class="s" font-size="11.5" fill="{p.sub}">{esc(_fit(meta, cw - 26, 11.5))}</text></g>'
-                )
-        parts.append(f'<text x="40" y="414" class="s" font-size="12" fill="{p.sub}">'
-                     f'{esc(_fit(f"github.com/{stats.username}" + (f" · {opts.custom_title}" if opts.custom_title else ""), 400, 12))}</text>')
-        if opts.show("age"):
-            parts.append(f'<text x="{w - 40}" y="414" text-anchor="end" class="s" font-size="12" fill="{p.sub}">'
-                         f'{esc(tx["years_on"].format(n=stats.account_age_years))}</text>')
-        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
+    def _resume(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette, compact: bool) -> str:
+        w = self.width
+        header, top = self._header(stats, opts, tx, p, compact)
+        y0 = top + 30
+        side, sy = self._skills(stats, opts, tx, p, y0)
+        figs, sy = self._figures(stats, opts, tx, p, sy + 24, 5 if compact else 9)
+        side += figs
+        if not compact and opts.show("activity"):
+            act, sy = self._activity(stats, opts, tx, p, sy + 24)
+            side += act
+        main, my = self._summary(stats, opts, tx, p, y0, 3)
+        if opts.show("top_repos"):  # projects fill the column down to where the sidebar ends
+            proj, my = self._projects(stats, opts, tx, p, my + 18, 3 if compact else 10, 0 if compact else sy)
+            main += proj
+        bottom = max(my, sy) + 22
+        h = int(bottom + 26)
+        panel = (f'<rect x="{self.SIDE_X - 18}" y="{top + 12}" width="{w - 40 - self.SIDE_X + 36}" height="{bottom - top - 18}" '
+                 f'rx="10" fill="{p.faint}"/>')
+        body = self._frame(h, p) + panel + header + main + side
+        return svg_document(w, h, body, style=STYLE, title=tx["title"].format(user=stats.username),
                             desc=tx["desc"].format(name=stats.display_name, commits=stats.total_commits,
                                                    repos=stats.public_repos))
 
+    def _render_compact(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette) -> str:
+        return self._resume(stats, opts, tx, p, True)
+
     def _render_full(self, stats: UserStats, opts: RenderOptions, tx: dict, p: Palette) -> str:
-        w = self.width
-        show_projects = opts.show("top_repos")
-        h = 866 if show_projects else 640
-        parts = [self._frame(h, p), self._header(stats, opts, tx, p, False)]
-        # photo + focus line
-        ax, ay, asz = 40, 96, 236
-        parts.append(f'<rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="12" fill="{p.faint}"/>')
-        if opts.show("avatar") and stats.avatar_b64:
-            parts.append(f'<clipPath id="mav"><rect x="{ax}" y="{ay}" width="{asz}" height="{asz}" rx="12"/></clipPath>'
-                         f'<image href="{esc(stats.avatar_b64)}" x="{ax}" y="{ay}" width="{asz}" height="{asz}" '
-                         'clip-path="url(#mav)" preserveAspectRatio="xMidYMid slice"/>')
-        else:
-            cx, cy, r = ax + asz / 2, ay + asz / 2, asz * 0.32
-            parts.append(f'<polygon points="{cx},{cy - r} {cx + r},{cy} {cx},{cy + r} {cx - r},{cy}" fill="none" '
-                         f'stroke="{p.border}" stroke-width="2.5"/><circle cx="{cx}" cy="{cy}" r="{r * .45:.1f}" fill="{p.border}"/>')
-        focus = tx["focus"].format(area=tx["areas"][archetype(stats)])
-        where = f"@{stats.username}" + (f" · {fit_units(stats.location, 22)}" if stats.location else "")
-        parts.append(f'<text x="{ax}" y="{ay + asz + 26}" class="s" font-size="14" font-weight="600" fill="{p.text}">'
-                     f'{esc(_fit(focus, asz, 14, True))}</text>'
-                     f'<text x="{ax}" y="{ay + asz + 46}" class="s" font-size="12.5" fill="{p.sub}">{esc(_fit(where, asz, 12.5))}</text>')
-        # languages + bio
-        bx, right = 310, w - 40
-        parts.append(self._languages(stats, opts, tx, p, bx, 112, right, 44, 15))
-        if stats.bio:
-            parts.append(f'<text x="{bx}" y="{ay + asz + 26}" class="s" font-size="13.5" font-style="italic" fill="{p.sub}">'
-                         f'“{esc(_fit(stats.bio, right - bx - 20, 13.5))}”</text>')
-        parts.append(self._activity(stats, opts, tx, p, ax, 410))
-        parts.append(self._metrics(stats, opts, tx, p, bx, 410, right, 5, 10))
-        if show_projects:
-            parts.append(f'<line x1="40" y1="562" x2="{w - 40}" y2="562" stroke="{p.border}"/>')
-            parts.append(self._projects(stats, opts, tx, p, 40, 594, w - 80))
-        parts.append(f'<line x1="40" y1="{h - 62}" x2="{w - 40}" y2="{h - 62}" stroke="{p.border}"/>')
-        parts.append(self._footer(stats, opts, tx, p, h - 30))
-        return svg_document(w, h, "".join(parts), style=STYLE, title=tx["title"].format(user=stats.username),
-                            desc=tx["desc"].format(name=stats.display_name, commits=stats.total_commits,
-                                                   repos=stats.public_repos))
+        return self._resume(stats, opts, tx, p, False)
 
     # ------------------------------------------------------------------ API
 
