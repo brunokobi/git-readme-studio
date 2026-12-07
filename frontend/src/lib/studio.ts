@@ -118,6 +118,19 @@ export function newsUrl(opts: Pick<CardOptions, "theme" | "mode" | "newsLimit" |
   return `${base}/api/news?${params}`;
 }
 
+export const MAX_STACK = 30;
+
+export function stackUrl(opts: Pick<CardOptions, "theme" | "mode" | "lang" | "stack">, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
+  const params = new URLSearchParams({ items: opts.stack.join(","), theme: opts.theme });
+  if (opts.lang && opts.lang !== "pt") params.set("lang", opts.lang);
+  if (supportsLight(theme) && opts.mode === "light") params.set("mode", "light");
+  return `${base}/api/stack?${params}`;
+}
+
+export function achievementsUrl(opts: Omit<CardOptions, "user"> & { user?: string }, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
+  return opts.user ? `${base}/api/achievements?${snakeParams(opts, theme)}` : `${base}/api/demo/achievements?${snakeParams(opts, theme)}`;
+}
+
 export function visitorUrl(themeId: string, mode: string, lang = "pt"): string {
   const params = new URLSearchParams({ theme: themeId, mode });
   if (lang !== "pt") params.set("lang", lang);
@@ -216,6 +229,8 @@ export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined,
   const card = `[![${s.statsAlt(opts.user)}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
   const parts = [card];
   if (opts.snake) parts.push(`![${s.gameAlt(opts.user)}](${snakeUrl(opts, theme)})`);
+  if (opts.stack.length) parts.push(`![${s.stackAlt}](${stackUrl(opts, theme)})`);
+  if (opts.achievements) parts.push(`![${s.achievementsAlt(opts.user)}](${achievementsUrl(opts, theme)})`);
   if (opts.news) parts.push(`[![${s.newsAlt}](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
   const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
   if (badges.length) parts.push(badges.map((b) => `[![${b.label}](${b.src})](${b.href})`).join(" "));
@@ -235,6 +250,12 @@ export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: 
     "  </a>",
     ...(opts.snake
       ? ["  <br />", `  <img src="${snakeUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.gameAlt(opts.user)}" width="800" />`]
+      : []),
+    ...(opts.stack.length
+      ? ["  <br />", `  <img src="${stackUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.stackAlt}" width="800" />`]
+      : []),
+    ...(opts.achievements
+      ? ["  <br />", `  <img src="${achievementsUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.achievementsAlt(opts.user)}" width="800" />`]
       : []),
     ...(opts.news
       ? ["  <br />", `  <a href="${NEWS_PAGE}"><img src="${newsUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.newsAlt}" width="800" /></a>`]
@@ -259,6 +280,35 @@ export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: 
   ].join("\n");
 }
 
+/** A whole profile README.md: greeting, one section per card, contacts and the "made with" badge. */
+export function readmeSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText = PT.snippet, labels: ContactText = PT.contactText): string {
+  const r = s.readme;
+  const amp = (url: string) => url.replace(/&/g, "&amp;");
+  const img = (src: string, alt: string, href?: string) => {
+    const tag = `<img src="${amp(src)}" alt="${alt}" width="800" />`;
+    return href ? `<a href="${amp(href)}">${tag}</a>` : tag;
+  };
+  const section = (title: string, body: string) => `## ${title}\n\n<p align="center">\n  ${body}\n</p>`;
+  const out = [
+    `<h1 align="center">${r.hello(opts.user)}</h1>`,
+    `<p align="center">${r.intro}</p>`,
+    section(r.sections.stats, img(cardUrl(opts, theme), s.statsAlt(opts.user), `https://github.com/${opts.user}`)),
+  ];
+  if (opts.snake) out.push(section(r.sections.game, img(snakeUrl(opts, theme), s.gameAlt(opts.user))));
+  if (opts.stack.length) out.push(section(r.sections.stack, img(stackUrl(opts, theme), s.stackAlt)));
+  if (opts.achievements) out.push(section(r.sections.achievements, img(achievementsUrl(opts, theme), s.achievementsAlt(opts.user))));
+  if (opts.news) out.push(section(r.sections.news, img(newsUrl(opts, theme), s.newsAlt, NEWS_PAGE)));
+  const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
+  if (badges.length) {
+    out.push(section(r.sections.contacts, badges.map((b) => `<a href="${amp(b.href)}"><img src="${amp(b.src)}" alt="${b.label}" height="40" /></a>`).join("\n  ")));
+  }
+  if (opts.madeWith) {
+    const made = madeWithBadge(opts, theme, s);
+    out.push(`---\n\n<p align="center">\n  <a href="${made.href}"><img src="${amp(made.src)}" alt="${made.alt}" height="40" /></a>\n</p>`);
+  }
+  return out.join("\n\n") + "\n";
+}
+
 function yamlQuote(value: string): string {
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
@@ -275,6 +325,8 @@ export function actionsSnippet(opts: CardOptions, theme: ThemeInfo | undefined, 
   const readme = opts.snake ? "![GitHub stats](./stats.svg)  +  ![Mini-game](./snake.svg)" : "![GitHub stats](./stats.svg)";
   const badgeLines = contactBadges(opts, theme, PUBLIC_BASE, labels).map((b) => `# [![${b.label}](${b.src})](${b.href})`);
   if (opts.news) badgeLines.unshift(`# [![${s.newsAlt}](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
+  if (opts.achievements) badgeLines.unshift(`# ![${s.achievementsAlt(opts.user)}](${achievementsUrl(opts, theme)})`);
+  if (opts.stack.length) badgeLines.unshift(`# ![${s.stackAlt}](${stackUrl(opts, theme)})`);
   if (opts.madeWith) {
     const made = madeWithBadge(opts, theme, s);
     badgeLines.push(`# [![${made.alt}](${made.src})](${made.href})`);
@@ -327,6 +379,9 @@ export function readUrlState(): Partial<CardOptions> {
   if (q.get("news") === "1") state.news = true;
   if (q.get("news") === "0") state.news = false;
   if (q.get("made") === "0") state.madeWith = false;
+  if (q.get("ach") === "0") state.achievements = false;
+  const stack = (q.get("stack") ?? "").split(",").map((p) => p.trim().toLowerCase()).filter((p) => /^[a-z0-9]{1,20}$/.test(p));
+  if (stack.length) state.stack = [...new Set(stack)].slice(0, MAX_STACK);
   const limit = Number(q.get("news_limit"));
   if (NEWS_LIMITS.includes(limit)) state.newsLimit = limit;
   const contacts: Contacts = {};
@@ -350,6 +405,8 @@ export function writeUrlState(opts: CardOptions, lang: Lang = "pt"): void {
   if (!opts.snake) params.set("snake", "0");
   if (!opts.news) params.set("news", "0");  // AI news is on by default
   if (!opts.madeWith) params.set("made", "0");  // so is the "made with" badge
+  if (!opts.achievements) params.set("ach", "0");  // and the achievements card
+  if (opts.stack.length) params.set("stack", opts.stack.join(","));
   if (opts.news && opts.newsLimit !== 5) params.set("news_limit", String(opts.newsLimit));
   for (const { kind } of CONTACTS) if (opts.contacts[kind]?.trim()) params.set(`c_${kind}`, opts.contacts[kind]!.trim());
   window.history.replaceState(null, "", `${window.location.pathname}?${params}`);

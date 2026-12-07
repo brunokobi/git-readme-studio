@@ -36,6 +36,13 @@ export interface Messages {
   gameHint: string;
   madeWithLabel: string;
   madeWithHint: string;
+  stackLabel: string;
+  stackOptional: string;
+  stackHint: string;
+  stackClear: string;
+  stackCategories: Record<string, string>;
+  achievementsLabel: string;
+  achievementsHint: string;
   newsLabel: string;
   newsHint: string;
   top: (n: number) => string;
@@ -54,6 +61,8 @@ export interface Messages {
     card: string;
     game: string;
     news: string;
+    stack: string;
+    achievements: string;
     sample: (what: string) => string;
     ofUser: (what: string, user: string) => string;
     live: (what: string) => string;
@@ -61,7 +70,7 @@ export interface Messages {
     generating: string;
     serverError: string;
   };
-  exporter: { copy: string; copied: string; needUser: string; hints: Record<ExportFormat, string> };
+  exporter: { copy: string; copied: string; needUser: string; readmeTab: string; hints: Record<ExportFormat, string> };
   radar: { title: string; alt: string; before: string; strong: string; after: string };
   footer: { privacy: string; sponsor: string; code: string; portfolio: string; rights: string };
   snippet: {
@@ -73,6 +82,13 @@ export interface Messages {
     liveImages: string;
     /** text of the "made with" badge appended to the snippets (left part of the badge) */
     madeWith: string;
+    stackAlt: string;
+    achievementsAlt: (user: string) => string;
+    readme: {
+      hello: (user: string) => string;
+      intro: string;
+      sections: { stats: string; game: string; stack: string; achievements: string; news: string; contacts: string };
+    };
   };
 }
 
@@ -96,6 +112,21 @@ const pt: Messages = {
   gameHint: "Um joguinho animado em cima do seu calendário de contribuições. Cada tema tem o seu: cobrinha, corrida, quebra-blocos, campo minado…",
   madeWithLabel: "Incluir selo “feito com”",
   madeWithHint: "Um selo pequeno no fim do código, no estilo do tema, que leva quem visita o seu perfil até este estúdio.",
+  stackLabel: "Stack",
+  stackOptional: "(opcional, até 30)",
+  stackHint: "Clique nas tecnologias que você usa: elas viram um card no estilo do tema.",
+  stackClear: "Limpar",
+  stackCategories: {
+    lang: "Linguagens",
+    front: "Frontend e mobile",
+    back: "Backend",
+    data: "Bancos de dados",
+    cloud: "Nuvem e DevOps",
+    ai: "Dados e IA",
+    tools: "Ferramentas",
+  },
+  achievementsLabel: "Incluir conquistas",
+  achievementsHint: "Oito medalhas de bronze, prata e ouro calculadas a partir dos seus números públicos no GitHub: sequência, estrelas, commits, seguidores…",
   newsLabel: "Incluir notícias de IA",
   newsHint: "As notícias de IA mais importantes do momento, no estilo do tema. Vêm de brunokobi.tech/news e se atualizam sozinhas a cada 30 min.",
   top: (n) => `Top ${n}`,
@@ -128,6 +159,8 @@ const pt: Messages = {
     card: "Card",
     game: "Minijogo",
     news: "Notícias de IA",
+    stack: "Stack",
+    achievements: "Conquistas",
     sample: (w) => `${w} com um perfil de exemplo`,
     ofUser: (w, u) => `${w} de @${u}`,
     live: (w) => `${w}, ao vivo`,
@@ -139,10 +172,12 @@ const pt: Messages = {
     copy: "Copiar",
     copied: "Copiado!",
     needUser: "Carregue um usuário do GitHub para gerar o código.",
+    readmeTab: "README pronto",
     hints: {
       markdown: "Cole no README.md do repositório do seu perfil (usuario/usuario). Atualiza sozinho.",
       html: "Mesmo card, centralizado. Também vai no README.md.",
       actions: "Sem depender deste servidor: o GitHub gera o SVG uma vez por dia no seu repositório. Não precisa de token.",
+      readme: "Um README.md completo, com saudação e seções, para colar de uma vez no repositório do seu perfil (usuario/usuario).",
     },
   },
   radar: {
@@ -167,6 +202,20 @@ const pt: Messages = {
     useInReadme: "No README.md use:",
     liveImages: "Imagens ao vivo (cole também no README.md):",
     madeWith: "feito com",
+    stackAlt: "Minha stack",
+    achievementsAlt: (u) => `Conquistas de @${u}`,
+    readme: {
+      hello: (u) => `Olá, eu sou @${u} 👋`,
+      intro: "Bem-vindo ao meu perfil do GitHub!",
+      sections: {
+        stats: "📊 Estatísticas",
+        game: "🎮 Minijogo",
+        stack: "🧰 Stack",
+        achievements: "🏆 Conquistas",
+        news: "📰 Notícias de IA",
+        contacts: "📫 Contato",
+      },
+    },
   },
 };
 
@@ -190,6 +239,21 @@ const en: Messages = {
   gameHint: "A small animated game on top of your contribution calendar. Each theme has its own: snake, racing, breakout, minesweeper…",
   madeWithLabel: "Include “made with” badge",
   madeWithHint: "A small badge at the end of the code, in the theme's style, that takes visitors of your profile to this studio.",
+  stackLabel: "Stack",
+  stackOptional: "(optional, up to 30)",
+  stackHint: "Click the technologies you use: they become a card in the theme's style.",
+  stackClear: "Clear",
+  stackCategories: {
+    lang: "Languages",
+    front: "Frontend & mobile",
+    back: "Backend",
+    data: "Databases",
+    cloud: "Cloud & DevOps",
+    ai: "Data & AI",
+    tools: "Tools",
+  },
+  achievementsLabel: "Include achievements",
+  achievementsHint: "Eight bronze, silver and gold medals worked out from your public GitHub numbers: streak, stars, commits, followers…",
   newsLabel: "Include AI news",
   newsHint: "The most important AI news right now, in the theme's style. They come from brunokobi.tech/news and refresh every 30 min.",
   top: (n) => `Top ${n}`,
@@ -222,6 +286,8 @@ const en: Messages = {
     card: "Card",
     game: "Mini-game",
     news: "AI news",
+    stack: "Stack",
+    achievements: "Achievements",
     sample: (w) => `${w} with a sample profile`,
     ofUser: (w, u) => `${w} for @${u}`,
     live: (w) => `${w}, live`,
@@ -233,10 +299,12 @@ const en: Messages = {
     copy: "Copy",
     copied: "Copied!",
     needUser: "Load a GitHub username to generate the code.",
+    readmeTab: "Full README",
     hints: {
       markdown: "Paste it into the README.md of your profile repository (username/username). It updates by itself.",
       html: "Same card, centered. It also goes into README.md.",
       actions: "No dependency on this server: GitHub renders the SVG once a day in your repository. No token needed.",
+      readme: "A complete README.md, with a greeting and sections, to paste at once into your profile repository (username/username).",
     },
   },
   radar: {
@@ -261,6 +329,20 @@ const en: Messages = {
     useInReadme: "In README.md use:",
     liveImages: "Live images (paste them into README.md too):",
     madeWith: "made with",
+    stackAlt: "My stack",
+    achievementsAlt: (u) => `Achievements of @${u}`,
+    readme: {
+      hello: (u) => `Hi, I'm @${u} 👋`,
+      intro: "Welcome to my GitHub profile!",
+      sections: {
+        stats: "📊 Stats",
+        game: "🎮 Mini-game",
+        stack: "🧰 Stack",
+        achievements: "🏆 Achievements",
+        news: "📰 AI news",
+        contacts: "📫 Contact",
+      },
+    },
   },
 };
 
@@ -284,6 +366,21 @@ const hi: Messages = {
   gameHint: "आपके कंट्रीब्यूशन कैलेंडर पर एक छोटा एनिमेटेड गेम। हर थीम का अपना गेम है: स्नेक, रेसिंग, ब्रेकआउट, माइनस्वीपर…",
   madeWithLabel: "“इससे बनाया गया” बैज जोड़ें",
   madeWithHint: "कोड के अंत में थीम की शैली में एक छोटा बैज, जो आपकी प्रोफ़ाइल देखने वालों को इस स्टूडियो तक ले जाता है।",
+  stackLabel: "स्टैक",
+  stackOptional: "(वैकल्पिक, 30 तक)",
+  stackHint: "जिन तकनीकों का आप इस्तेमाल करते हैं उन पर क्लिक करें: वे थीम की शैली में एक कार्ड बन जाती हैं।",
+  stackClear: "साफ़ करें",
+  stackCategories: {
+    lang: "भाषाएँ",
+    front: "फ्रंटएंड और मोबाइल",
+    back: "बैकएंड",
+    data: "डेटाबेस",
+    cloud: "क्लाउड और DevOps",
+    ai: "डेटा और AI",
+    tools: "टूल",
+  },
+  achievementsLabel: "उपलब्धियाँ जोड़ें",
+  achievementsHint: "आपके सार्वजनिक GitHub आँकड़ों से बने कांस्य, रजत और स्वर्ण के आठ पदक: स्ट्रीक, स्टार, कमिट, फ़ॉलोअर…",
   newsLabel: "AI समाचार जोड़ें",
   newsHint: "इस समय की सबसे अहम AI ख़बरें, थीम की शैली में। ये brunokobi.tech/news से आती हैं और हर 30 मिनट में अपने-आप अपडेट होती हैं।",
   top: (n) => `टॉप ${n}`,
@@ -316,6 +413,8 @@ const hi: Messages = {
     card: "कार्ड",
     game: "मिनी-गेम",
     news: "AI समाचार",
+    stack: "स्टैक",
+    achievements: "उपलब्धियाँ",
     sample: (w) => `उदाहरण प्रोफ़ाइल के साथ ${w}`,
     ofUser: (w, u) => `@${u} का ${w}`,
     live: (w) => `${w}, लाइव`,
@@ -327,10 +426,12 @@ const hi: Messages = {
     copy: "कॉपी करें",
     copied: "कॉपी हो गया!",
     needUser: "कोड बनाने के लिए कोई GitHub यूज़रनेम लोड करें।",
+    readmeTab: "पूरा README",
     hints: {
       markdown: "इसे अपनी प्रोफ़ाइल रिपॉज़िटरी (username/username) की README.md में पेस्ट करें। यह अपने-आप अपडेट होता है।",
       html: "वही कार्ड, बीच में। यह भी README.md में जाता है।",
       actions: "इस सर्वर पर निर्भर नहीं: GitHub आपकी रिपॉज़िटरी में दिन में एक बार SVG बनाता है। टोकन की ज़रूरत नहीं।",
+      readme: "अभिवादन और सेक्शन के साथ एक पूरा README.md, जिसे एक बार में अपनी प्रोफ़ाइल रिपॉज़िटरी (username/username) में पेस्ट करें।",
     },
   },
   radar: {
@@ -355,6 +456,20 @@ const hi: Messages = {
     useInReadme: "README.md में लिखें:",
     liveImages: "लाइव इमेज (इन्हें भी README.md में पेस्ट करें):",
     madeWith: "इससे बनाया गया",
+    stackAlt: "मेरा स्टैक",
+    achievementsAlt: (u) => `@${u} की उपलब्धियाँ`,
+    readme: {
+      hello: (u) => `नमस्ते, मैं @${u} हूँ 👋`,
+      intro: "मेरी GitHub प्रोफ़ाइल पर आपका स्वागत है!",
+      sections: {
+        stats: "📊 आँकड़े",
+        game: "🎮 मिनी-गेम",
+        stack: "🧰 स्टैक",
+        achievements: "🏆 उपलब्धियाँ",
+        news: "📰 AI समाचार",
+        contacts: "📫 संपर्क",
+      },
+    },
   },
 };
 
@@ -378,6 +493,21 @@ const zh: Messages = {
   gameHint: "在你的贡献日历上运行的小动画游戏。每个主题都有自己的游戏：贪吃蛇、赛车、打砖块、扫雷……",
   madeWithLabel: "包含“制作工具”徽章",
   madeWithHint: "代码末尾的一个主题风格小徽章，把访问你主页的人带到这个工作室。",
+  stackLabel: "技术栈",
+  stackOptional: "（可选，最多 30 项）",
+  stackHint: "点击你使用的技术：它们会变成一张主题风格的卡片。",
+  stackClear: "清空",
+  stackCategories: {
+    lang: "编程语言",
+    front: "前端与移动端",
+    back: "后端",
+    data: "数据库",
+    cloud: "云与 DevOps",
+    ai: "数据与 AI",
+    tools: "工具",
+  },
+  achievementsLabel: "包含成就",
+  achievementsHint: "根据你在 GitHub 上的公开数据计算出的八枚铜、银、金奖章：连续天数、星标、提交、关注者……",
   newsLabel: "包含 AI 新闻",
   newsHint: "当前最重要的 AI 新闻，采用主题风格。来自 brunokobi.tech/news，每 30 分钟自动更新。",
   top: (n) => `前 ${n}`,
@@ -410,6 +540,8 @@ const zh: Messages = {
     card: "卡片",
     game: "小游戏",
     news: "AI 新闻",
+    stack: "技术栈",
+    achievements: "成就",
     sample: (w) => `${w}（示例资料）`,
     ofUser: (w, u) => `@${u} 的${w}`,
     live: (w) => `${w} · 实时`,
@@ -421,10 +553,12 @@ const zh: Messages = {
     copy: "复制",
     copied: "已复制！",
     needUser: "加载一个 GitHub 用户名以生成代码。",
+    readmeTab: "完整 README",
     hints: {
       markdown: "粘贴到你主页仓库（用户名/用户名）的 README.md 中，会自动更新。",
       html: "同一张卡片，居中显示。同样放在 README.md 中。",
       actions: "不依赖本服务器：GitHub 每天在你的仓库中生成一次 SVG。无需令牌。",
+      readme: "一份完整的 README.md，带问候语和各个部分，一次性粘贴到你的主页仓库（用户名/用户名）。",
     },
   },
   radar: {
@@ -449,6 +583,20 @@ const zh: Messages = {
     useInReadme: "在 README.md 中使用：",
     liveImages: "实时图片（也粘贴到 README.md 中）：",
     madeWith: "制作工具",
+    stackAlt: "我的技术栈",
+    achievementsAlt: (u) => `@${u} 的成就`,
+    readme: {
+      hello: (u) => `你好，我是 @${u} 👋`,
+      intro: "欢迎来到我的 GitHub 主页！",
+      sections: {
+        stats: "📊 统计",
+        game: "🎮 小游戏",
+        stack: "🧰 技术栈",
+        achievements: "🏆 成就",
+        news: "📰 AI 新闻",
+        contacts: "📫 联系方式",
+      },
+    },
   },
 };
 
@@ -472,6 +620,21 @@ const ja: Messages = {
   gameHint: "コントリビューションカレンダーの上で動く小さなアニメーションゲーム。テーマごとに違います: スネーク、レース、ブロック崩し、マインスイーパー…",
   madeWithLabel: "「作成ツール」バッジを追加",
   madeWithHint: "コードの最後に入るテーマ風の小さなバッジ。プロフィールを見た人をこのスタジオへ案内します。",
+  stackLabel: "技術スタック",
+  stackOptional: "（任意・最大 30）",
+  stackHint: "使っている技術をクリック: テーマのスタイルのカードになります。",
+  stackClear: "クリア",
+  stackCategories: {
+    lang: "言語",
+    front: "フロントエンド・モバイル",
+    back: "バックエンド",
+    data: "データベース",
+    cloud: "クラウド・DevOps",
+    ai: "データ・AI",
+    tools: "ツール",
+  },
+  achievementsLabel: "実績を追加",
+  achievementsHint: "GitHub の公開データから計算する、ブロンズ・シルバー・ゴールドの 8 つのメダル: 連続記録、スター、コミット、フォロワー…",
   newsLabel: "AI ニュースを追加",
   newsHint: "今いちばん重要な AI ニュースをテーマのスタイルで表示。brunokobi.tech/news から取得し、30 分ごとに自動更新されます。",
   top: (n) => `トップ ${n}`,
@@ -504,6 +667,8 @@ const ja: Messages = {
     card: "カード",
     game: "ミニゲーム",
     news: "AI ニュース",
+    stack: "技術スタック",
+    achievements: "実績",
     sample: (w) => `${w}（サンプルプロフィール）`,
     ofUser: (w, u) => `@${u} の${w}`,
     live: (w) => `${w}・ライブ`,
@@ -515,10 +680,12 @@ const ja: Messages = {
     copy: "コピー",
     copied: "コピーしました！",
     needUser: "コードを生成するには GitHub ユーザー名を読み込んでください。",
+    readmeTab: "完成版 README",
     hints: {
       markdown: "プロフィール用リポジトリ（ユーザー名/ユーザー名）の README.md に貼り付けてください。自動で更新されます。",
       html: "同じカードを中央寄せで表示。これも README.md に入れます。",
       actions: "このサーバーに依存しません: GitHub があなたのリポジトリで 1 日 1 回 SVG を生成します。トークン不要。",
+      readme: "あいさつとセクション入りの README.md 一式。プロフィール用リポジトリ（ユーザー名/ユーザー名）にそのまま貼り付けます。",
     },
   },
   radar: {
@@ -543,6 +710,20 @@ const ja: Messages = {
     useInReadme: "README.md ではこう書きます:",
     liveImages: "ライブ画像（これも README.md に貼り付け）:",
     madeWith: "作成ツール",
+    stackAlt: "技術スタック",
+    achievementsAlt: (u) => `@${u} の実績`,
+    readme: {
+      hello: (u) => `こんにちは、@${u} です 👋`,
+      intro: "私の GitHub プロフィールへようこそ！",
+      sections: {
+        stats: "📊 統計",
+        game: "🎮 ミニゲーム",
+        stack: "🧰 技術スタック",
+        achievements: "🏆 実績",
+        news: "📰 AI ニュース",
+        contacts: "📫 連絡先",
+      },
+    },
   },
 };
 
@@ -566,6 +747,21 @@ const de: Messages = {
   gameHint: "Ein kleines animiertes Spiel auf deinem Beitragskalender. Jedes Theme hat sein eigenes: Snake, Rennen, Breakout, Minesweeper…",
   madeWithLabel: "„erstellt mit“-Badge einbinden",
   madeWithHint: "Ein kleines Badge am Ende des Codes im Stil des Themes, das Besucher deines Profils zu diesem Studio führt.",
+  stackLabel: "Stack",
+  stackOptional: "(optional, bis zu 30)",
+  stackHint: "Klick auf die Technologien, die du nutzt: Sie werden zu einer Karte im Stil des Themes.",
+  stackClear: "Leeren",
+  stackCategories: {
+    lang: "Sprachen",
+    front: "Frontend & Mobile",
+    back: "Backend",
+    data: "Datenbanken",
+    cloud: "Cloud & DevOps",
+    ai: "Daten & KI",
+    tools: "Werkzeuge",
+  },
+  achievementsLabel: "Erfolge einbinden",
+  achievementsHint: "Acht Medaillen in Bronze, Silber und Gold, berechnet aus deinen öffentlichen GitHub-Zahlen: Streak, Sterne, Commits, Follower…",
   newsLabel: "KI-News einbinden",
   newsHint: "Die wichtigsten KI-News im Moment, im Stil des Themes. Sie kommen von brunokobi.tech/news und aktualisieren sich alle 30 Minuten.",
   top: (n) => `Top ${n}`,
@@ -598,6 +794,8 @@ const de: Messages = {
     card: "Karte",
     game: "Minispiel",
     news: "KI-News",
+    stack: "Stack",
+    achievements: "Erfolge",
     sample: (w) => `${w} mit Beispielprofil`,
     ofUser: (w, u) => `${w} von @${u}`,
     live: (w) => `${w}, live`,
@@ -609,10 +807,12 @@ const de: Messages = {
     copy: "Kopieren",
     copied: "Kopiert!",
     needUser: "Lade einen GitHub-Benutzernamen, um den Code zu erzeugen.",
+    readmeTab: "Fertige README",
     hints: {
       markdown: "In die README.md deines Profil-Repositorys (name/name) einfügen. Aktualisiert sich von selbst.",
       html: "Dieselbe Karte, zentriert. Kommt ebenfalls in die README.md.",
       actions: "Ohne diesen Server: GitHub erzeugt das SVG einmal am Tag in deinem Repository. Kein Token nötig.",
+      readme: "Eine komplette README.md mit Begrüßung und Abschnitten, die du auf einmal in dein Profil-Repository (name/name) einfügst.",
     },
   },
   radar: {
@@ -637,6 +837,20 @@ const de: Messages = {
     useInReadme: "In der README.md verwenden:",
     liveImages: "Live-Bilder (ebenfalls in die README.md einfügen):",
     madeWith: "erstellt mit",
+    stackAlt: "Mein Stack",
+    achievementsAlt: (u) => `Erfolge von @${u}`,
+    readme: {
+      hello: (u) => `Hallo, ich bin @${u} 👋`,
+      intro: "Willkommen auf meinem GitHub-Profil!",
+      sections: {
+        stats: "📊 Statistiken",
+        game: "🎮 Minispiel",
+        stack: "🧰 Stack",
+        achievements: "🏆 Erfolge",
+        news: "📰 KI-News",
+        contacts: "📫 Kontakt",
+      },
+    },
   },
 };
 

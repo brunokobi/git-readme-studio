@@ -4,11 +4,15 @@ import LivePreview from "./components/LivePreview";
 import ThemeSelector from "./components/ThemeSelector";
 import LevelGuide from "./components/LevelGuide";
 import VisitorRadar from "./components/VisitorRadar";
+import StackPicker from "./components/StackPicker";
 import { LANGS, isLang, useI18n } from "./i18n";
 import {
   CONTACTS,
   FALLBACK_THEMES,
+  achievementsUrl,
   actionsSnippet,
+  readmeSnippet,
+  stackUrl,
   cardUrl,
   contactBadges,
   demoSnakeUrl,
@@ -28,7 +32,7 @@ import {
   visitorUrl,
   writeUrlState,
 } from "./lib/studio";
-import type { CardOptions, ContactKind, Contacts, ExportFormat, Layout, Mode, ThemesResponse } from "./types";
+import type { CardOptions, ContactKind, Contacts, ExportFormat, Layout, Mode, StackCatalog, ThemesResponse } from "./types";
 
 const initial = readUrlState();
 
@@ -61,6 +65,9 @@ export default function App() {
   const [news, setNews] = useState(initial.news ?? true);  // AI news on by default
   const [newsLimit, setNewsLimit] = useState(initial.newsLimit ?? 5);
   const [madeWith, setMadeWith] = useState(initial.madeWith ?? true);  // "made with" badge on by default
+  const [achievements, setAchievements] = useState(initial.achievements ?? true);  // achievements card on by default
+  const [stack, setStack] = useState<string[]>(initial.stack ?? []);
+  const [stackCatalog, setStackCatalog] = useState<StackCatalog | null>(null);
   const [contactInput, setContactInput] = useState<Contacts>(initial.contacts ?? {});
 
   useEffect(() => {
@@ -68,30 +75,37 @@ export default function App() {
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((data: ThemesResponse) => setCatalog(data))
       .catch(() => undefined); // keep the built-in list
+    fetch("/api/stack/catalog")
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data: StackCatalog) => setStackCatalog(data))
+      .catch(() => undefined);
   }, []);
 
   const themeInfo = catalog.themes.find((t) => t.id === (catalog.aliases[theme] ?? theme)) ?? catalog.themes[0];
   const title = useDebounced(customTitle, 450);
   const contacts = useDebounced(contactInput, 500);
-  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, madeWith, lang, contacts };
+  const options: CardOptions = { user, theme: themeInfo.id, mode, hide, customTitle: title, layout, snake, news, newsLimit, madeWith, stack, achievements, lang, contacts };
 
   useEffect(() => {
     writeUrlState(options, lang);
-  }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, madeWith, contacts, lang]);
+  }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, madeWith, stack, achievements, contacts, lang]);
 
   const previewSrc = user ? cardUrl(options, themeInfo, "") : demoUrl(options, themeInfo);
   const badges = contactBadges(options, themeInfo, "", t.contactText);
   const setContact = (kind: ContactKind, value: string) => setContactInput((c) => ({ ...c, [kind]: value }));
   const newsSrc = newsUrl(options, themeInfo, "");
   const made = madeWithBadge(options, themeInfo, t.snippet, "");
+  const stackSrc = stackUrl(options, themeInfo, "");
+  const achievementsSrc = achievementsUrl(options, themeInfo, "");
   const snakeSrc = user ? snakeUrl(options, themeInfo, "") : demoSnakeUrl(options, themeInfo);
   const snippets: Record<ExportFormat, string> = useMemo(
     () => ({
       markdown: user ? markdownSnippet(options, themeInfo, t.snippet, t.contactText) : "",
       html: user ? htmlSnippet(options, themeInfo, t.snippet, t.contactText) : "",
       actions: user ? actionsSnippet(options, themeInfo, t.snippet, t.contactText) : "",
+      readme: user ? readmeSnippet(options, themeInfo, t.snippet, t.contactText) : "",
     }),
-    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, madeWith, contacts, t, lang],
+    [user, themeInfo, mode, hide, title, layout, snake, news, newsLimit, madeWith, stack, achievements, contacts, t, lang],
   );
 
   const onLoadProfile = (event: FormEvent) => {
@@ -289,6 +303,18 @@ export default function App() {
               <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-slate-500">
                 <input
                   type="checkbox"
+                  checked={achievements}
+                  onChange={(e) => setAchievements(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-emerald-500"
+                />
+                <span>
+                  <span className="block text-sm text-white">{t.achievementsLabel}</span>
+                  <span className="block text-xs text-slate-400">{t.achievementsHint}</span>
+                </span>
+              </label>
+              <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-slate-500">
+                <input
+                  type="checkbox"
                   checked={madeWith}
                   onChange={(e) => setMadeWith(e.target.checked)}
                   className="mt-0.5 h-4 w-4 accent-emerald-500"
@@ -299,6 +325,8 @@ export default function App() {
                 </span>
               </label>
             </div>
+
+            <StackPicker catalog={stackCatalog} selected={stack} onChange={setStack} />
 
             <details className="group rounded-lg border border-slate-700 p-3" open={Object.values(contactInput).some(Boolean)}>
               <summary className="cursor-pointer select-none text-sm text-white">
@@ -365,6 +393,8 @@ export default function App() {
           <LivePreview src={previewSrc} isSample={!user} username={user} />
           <LevelGuide themeId={themeInfo.id} />
           {snake && <LivePreview src={snakeSrc} isSample={!user} username={user} kind="snake" />}
+          {stack.length > 0 && <LivePreview src={stackSrc} isSample={false} username={user} kind="stack" />}
+          {achievements && <LivePreview src={achievementsSrc} isSample={!user} username={user} kind="achievements" />}
           {news && <LivePreview src={newsSrc} isSample={false} username={user} kind="news" />}
           {(badges.length > 0 || madeWith) && (
             <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">

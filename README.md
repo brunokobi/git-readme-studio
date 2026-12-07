@@ -183,6 +183,39 @@ As manchetes vêm do painel [brunokobi.tech/news](https://brunokobi.tech/news), 
 
 <img src="docs/themes/news.png" alt="Card de notícias de IA em cada tema" width="820" />
 
+### Stack (opcional)
+
+Um card com as **tecnologias que você usa**, agrupadas (linguagens, frontend, backend, bancos de dados, nuvem, dados e IA, ferramentas), no estilo do tema. No estúdio, abra **Stack** e clique nas tecnologias (até 30); a ordem dos cliques é a ordem no card. Cada tecnologia aparece com o nome e uma sigla na cor dela, sem logotipos. Não depende do seu usuário do GitHub.
+
+```markdown
+![Minha stack](https://readme.brunokobi.tech/api/stack?items=python,typescript,react,fastapi,postgresql,docker&theme=anime)
+```
+
+A lista completa de ids fica em [`/api/stack/catalog`](https://readme.brunokobi.tech/api/stack/catalog).
+
+<img src="docs/themes/stack.png" alt="Card de stack no tema Anime Hero" width="720" />
+
+### Conquistas
+
+Oito medalhas calculadas a partir dos seus números públicos no GitHub, cada uma com três níveis (bronze, prata e ouro). O formato da medalha muda com o tema: escudo no Fantasy RPG, hexágono no Tactical Ops e no Anime Hero, losango no War Cards, quadrado no Matrix BK e no Arcade. No estúdio, **Incluir conquistas** já vem marcado.
+
+| Medalha | O que conta | Bronze | Prata | Ouro |
+|---|---|---|---|---|
+| Em chamas | melhor sequência de dias com contribuição | 7 | 30 | 100 |
+| Estrelado | estrelas recebidas | 10 | 100 | 1.000 |
+| Mão na massa | commits | 100 | 1.000 | 5.000 |
+| Colaborador | pull requests | 10 | 100 | 500 |
+| Poliglota | linguagens no top 5 | 2 | 3 | 5 |
+| Veterano | anos no GitHub | 1 | 5 | 10 |
+| Influente | seguidores | 10 | 100 | 1.000 |
+| Constante | dias com contribuição nos últimos 12 meses | 50 | 150 | 300 |
+
+```markdown
+![Conquistas](https://readme.brunokobi.tech/api/achievements?user=SEU_USUARIO&theme=rpg)
+```
+
+<img src="docs/themes/achievements.png" alt="Card de conquistas no tema Fantasy RPG" width="720" />
+
 Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
 
 ---
@@ -197,9 +230,9 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 
 1. Abra o estúdio: **<https://readme.brunokobi.tech>**.
 2. Digite o seu usuário do GitHub e clique em **Carregar perfil**.
-3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e mantenha **Incluir minijogo**, **Incluir notícias de IA** e **Incluir selo “feito com”** (todos já vêm marcados) e, se quiser, adicione os seus contatos.
-4. Na aba **Markdown**, clique em **Copiar**.
-5. No GitHub, abra `seu-usuario/seu-usuario` → `README.md` → ícone de lápis (**Edit**), cole a linha onde quiser o card e clique em **Commit changes**.
+3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e mantenha **Incluir minijogo**, **Incluir notícias de IA**, **Incluir conquistas** e **Incluir selo “feito com”** (todos já vêm marcados) e, se quiser, escolha a sua **Stack** e adicione os seus contatos.
+4. Na aba **README pronto**, clique em **Copiar**: ela traz um `README.md` inteiro, com saudação e uma seção para cada card. Se você já tem um README e só quer os cards, use a aba **Markdown**.
+5. No GitHub, abra `seu-usuario/seu-usuario` → `README.md` → ícone de lápis (**Edit**), cole o conteúdo (ou só as linhas dos cards, onde quiser) e clique em **Commit changes**.
 
 Pronto: o card aparece no seu perfil e se atualiza sozinho (os dados ficam em cache por algumas horas).
 
@@ -376,6 +409,11 @@ Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 6
 | `GET /api/demo?theme=` | Card com um perfil de exemplo, sem chamar o GitHub. |
 | `GET /api/demo/game?theme=` | Minijogo com o perfil de exemplo. |
 | `GET /api/badge?kind=&value=&theme=` | Badge de contato (LinkedIn, WhatsApp, e-mail...) no estilo do tema. |
+| `GET /api/stack?items=&theme=` | Card de stack com as tecnologias escolhidas (ids separados por vírgula, até 30). |
+| `GET /api/stack/catalog` | Lista de tecnologias e categorias que o card de stack conhece. |
+| `GET /api/achievements?user=&theme=` | Card de conquistas: oito medalhas de bronze, prata e ouro. |
+| `GET /api/demo/achievements?theme=` | Card de conquistas com o perfil de exemplo. |
+| `GET /api/made-with?theme=` | Selo "feito com Git README Studio BK" no estilo do tema. |
 | `GET /api/news?theme=&mode=&limit=` | Top notícias de IA (1 a 10, padrão 5) no estilo do tema. Se o feed cair, mostra a última lista boa ou um aviso no tema. |
 | `GET /api/demo/news?theme=` | Card de notícias com manchetes de exemplo, sem rede. |
 | `GET /api/visitor.svg?theme=` | Badge com a cidade aproximada de quem abre a página. |

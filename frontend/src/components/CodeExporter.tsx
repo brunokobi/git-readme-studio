@@ -8,6 +8,7 @@ interface Props {
 }
 
 const TABS: { id: ExportFormat; label: string }[] = [
+  { id: "readme", label: "" },  // label is translated (m.exporter.readmeTab)
   { id: "markdown", label: "Markdown" },
   { id: "html", label: "HTML" },
   { id: "actions", label: "GitHub Actions" },
@@ -32,7 +33,7 @@ async function copyText(text: string): Promise<boolean> {
 }
 
 export default function CodeExporter({ snippets, disabled }: Props) {
-  const [tab, setTab] = useState<ExportFormat>("markdown");
+  const [tab, setTab] = useState<ExportFormat>("readme");
   const [copied, setCopied] = useState<ExportFormat | null>(null);
   const { t: m } = useI18n();
 
@@ -58,7 +59,7 @@ export default function CodeExporter({ snippets, disabled }: Props) {
               tab === t.id ? "bg-slate-800 text-white" : "text-slate-400 hover:text-slate-200"
             }`}
           >
-            {t.label}
+            {t.id === "readme" ? m.exporter.readmeTab : t.label}
           </button>
         ))}
         <button

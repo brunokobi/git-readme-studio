@@ -5,13 +5,13 @@ interface Props {
   src: string;
   isSample: boolean;
   username: string;
-  kind?: "card" | "snake" | "news";
+  kind?: "card" | "snake" | "news" | "stack" | "achievements";
 }
 
 export default function LivePreview({ src, isSample, username, kind = "card" }: Props) {
   const { t } = useI18n();
   const p = t.preview;
-  const what = kind === "snake" ? p.game : kind === "news" ? p.news : p.card;
+  const what = { card: p.card, snake: p.game, news: p.news, stack: p.stack, achievements: p.achievements }[kind];
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
@@ -23,7 +23,7 @@ export default function LivePreview({ src, isSample, username, kind = "card" }: 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[repeating-conic-gradient(#000_0%_25%,#03120a_0%_50%)] bg-[length:24px_24px] p-3 sm:p-5">
       <div className="mb-3 flex items-center justify-between text-xs text-slate-400">
-        <span>{kind === "news" ? p.live(what) : isSample ? p.sample(what) : p.ofUser(what, username)}</span>
+        <span>{kind === "news" ? p.live(what) : kind === "stack" ? what : isSample ? p.sample(what) : p.ofUser(what, username)}</span>
         {loading && !failed && <span className="animate-pulse text-emerald-300">{p.generating}</span>}
       </div>
       {failed ? (

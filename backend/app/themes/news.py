@@ -151,13 +151,17 @@ def _scanlines(h: int, st: BadgeStyle) -> str:
 
 
 def _squad_board(h: int, st: BadgeStyle) -> str:
-    """Checkered frame with a green outline around a dark pitch-green panel (football)."""
+    """Checkered frame with a green outline around a dark pitch-green panel, plus the red LIVE box (football)."""
+    return _squad_panel(h, st) + f'<rect x="{W - PAD - 92}" y="22" width="92" height="22" rx="3" fill="#DC2626"/>'
+
+
+def _squad_panel(h: int, st: BadgeStyle) -> str:
+    """Checkered frame with a green outline around a dark pitch-green panel (football), without the LIVE box."""
     return ('<defs><pattern id="nchk" width="16" height="16" patternUnits="userSpaceOnUse">'
             '<rect width="16" height="16" fill="#0A0F0C"/><rect width="8" height="8" fill="#121A15"/>'
             '<rect x="8" y="8" width="8" height="8" fill="#121A15"/></pattern></defs>'
             f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="url(#nchk)" stroke="#22C55E" stroke-opacity=".55" stroke-width="2"/>'
-            f'<rect x="12" y="12" width="{W - 24}" height="{h - 24}" rx="10" fill="#0B1F14" stroke="#22C55E" stroke-opacity=".7" stroke-width="1.5"/>'
-            f'<rect x="{W - PAD - 92}" y="22" width="92" height="22" rx="3" fill="#DC2626"/>')
+            f'<rect x="12" y="12" width="{W - 24}" height="{h - 24}" rx="10" fill="#0B1F14" stroke="#22C55E" stroke-opacity=".7" stroke-width="1.5"/>')
 
 
 def _pitch(h: int, st: BadgeStyle) -> str:
@@ -309,7 +313,8 @@ def _marker(theme_id: str, skin: Skin, i: int, item: NewsItem, y: float, st: Bad
             f'fill="{color}">{esc(text)}</text>')
 
 
-def _frame(theme_id: str, st: BadgeStyle, skin: Skin, h: int, title: str, subtitle: str, lang: str) -> list[str]:
+def _frame(theme_id: str, st: BadgeStyle, skin: Skin, h: int, title: str, subtitle: str, lang: str,
+           live_badge: bool = True) -> list[str]:
     tx = pick(TEXT, lang)
     font = esc(st.font)
     shape = "rounded" if st.shape == "pill" else st.shape  # a pill this tall would turn into an ellipse
@@ -327,7 +332,7 @@ def _frame(theme_id: str, st: BadgeStyle, skin: Skin, h: int, title: str, subtit
     letter = ' letter-spacing="1.5"' if spaced else ""
     # room up to the LIVE badge (football: up to the red box), in text units of the 19px title
     unit = _char_width(st, 19) + (1.5 if spaced else 0)
-    title = fit(title, (W - 2 * PAD - 120) / unit)
+    title = fit(title, (W - 2 * PAD - (120 if live_badge else 20)) / unit)
     parts.append(f'<text x="{PAD}" y="36" font-family="{font}" font-size="19" font-weight="800" fill="{title_color}"{letter}>'
                  f'{esc(title)}</text>')
     if skin.cursor:
@@ -335,7 +340,9 @@ def _frame(theme_id: str, st: BadgeStyle, skin: Skin, h: int, title: str, subtit
         parts.append(f'<rect class="blink" x="{cx:.1f}" y="21" width="10" height="18" fill="{st.accent}"/>')
     parts.append(f'<text x="{PAD}" y="56" font-family="{font}" font-size="11.5" fill="{st.sub}">{esc(fit(subtitle, 110))}</text>')
     live = fit(tx["live"], 9)
-    if theme_id == "football_manager":
+    if not live_badge:
+        pass
+    elif theme_id == "football_manager":
         parts.append(f'<text x="{W - PAD - 46}" y="37" text-anchor="middle" font-family="{font}" font-size="11" '
                      f'font-weight="800" fill="#FFFFFF"{_spacing(lang, "1.5")}>{esc(live)}</text>')
     else:

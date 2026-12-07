@@ -36,8 +36,17 @@ export interface CardOptions {
   newsLimit: number;
   /** "made with" badge at the end of the snippets (on by default) */
   madeWith: boolean;
+  /** technology ids for the stack card, in the order picked (empty = no stack card) */
+  stack: string[];
+  /** achievements card (on by default) */
+  achievements: boolean;
   lang: string;
   contacts: Contacts;
 }
 
-export type ExportFormat = "markdown" | "html" | "actions";
+export type ExportFormat = "markdown" | "html" | "actions" | "readme";
+
+export interface StackCatalog {
+  categories: string[];
+  techs: { id: string; name: string; category: string }[];
+}

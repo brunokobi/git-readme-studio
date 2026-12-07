@@ -21,6 +21,7 @@ from .themes import ALIASES, HIDEABLE, THEMES, build_options, finish, get_theme
 from .themes.contacts import KINDS, render_badge, render_made_with
 from .themes.games import game_name, render_game
 from .themes.news import render_news, render_news_error
+from .themes.panels import catalog as stack_catalog, parse_stack, render_achievements, render_stack
 from .news_service import NewsUnavailable, get_news, sample_news
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -205,6 +206,58 @@ async def made_with(
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, lang=lang)
     return _svg(finish(render_made_with(chosen.id, opts.mode, opts.lang), chosen.id, opts.mode), max_age=86400)
+
+
+@app.get("/api/stack/catalog")
+async def stack_catalog_route() -> dict:
+    """Technologies the stack card knows, grouped by category (the studio builds its picker from this)."""
+    return stack_catalog()
+
+
+@app.api_route("/api/stack", methods=["GET", "HEAD"])
+async def stack(
+    items: str | None = Query(None, max_length=600, description="Comma-separated technology ids, e.g. python,react,docker"),
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
+    custom_title: str | None = Query(None, max_length=40),
+) -> Response:
+    """Stack card: the technologies the person picked, as tiles in the style of the theme. Needs no GitHub call."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode, None, custom_title, None, lang)
+    return _svg(finish(render_stack(parse_stack(items), chosen.id, opts), chosen.id, opts.mode, signed="panel"), max_age=86400)
+
+
+@app.api_route("/api/achievements", methods=["GET", "HEAD"])
+async def achievements(
+    request: Request,
+    user: str = Query(..., max_length=39, description="GitHub username"),
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
+    custom_title: str | None = Query(None, max_length=40),
+) -> Response:
+    """Achievements card: eight medals (bronze, silver, gold) worked out from the public GitHub numbers."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode, None, custom_title, None, lang)
+    stats = await _lookup(request, user, chosen, opts)
+    if isinstance(stats, Response):
+        return stats
+    return _svg(finish(render_achievements(stats, chosen.id, opts), chosen.id, opts.mode, signed="panel"),
+                max_age=settings.card_max_age)
+
+
+@app.api_route("/api/demo/achievements", methods=["GET", "HEAD"])
+async def demo_achievements(
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
+    custom_title: str | None = Query(None, max_length=40),
+) -> Response:
+    """Achievements card with the fixed sample profile (studio preview), never calls GitHub."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode, None, custom_title, None, lang)
+    return _svg(finish(render_achievements(sample_stats(), chosen.id, opts), chosen.id, opts.mode, signed="panel"), max_age=3600)
 
 
 @app.api_route("/api/news", methods=["GET", "HEAD"])
