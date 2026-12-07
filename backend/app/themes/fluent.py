@@ -9,6 +9,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from ..i18n import fmt_date, pick, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import (
     SANS, RenderOptions, Theme, esc, fmt_compact, fmt_int, fmt_month, star_points, svg_document,
 )
@@ -488,8 +489,8 @@ class FluentTheme(Theme):
         meta = " · ".join(p for p in (f"@{stats.username}", stats.location, stats.company) if p)
         budget = bx1 - 16 - name_x
         out.append(
-            f'<text x="{name_x}" y="{cy - 3:.1f}" class="f t" font-size="{name_px}" font-weight="600">'
-            f'{esc(_fit(stats.display_name, budget, name_px, True))}</text>'
+            f'<text x="{name_x}" y="{cy - 3:.1f}" class="f t"{fit_name(name_of(stats), budget, name_px, bold=True)} font-weight="600">'
+            f'{esc(name_of(stats))}</text>'
             f'<text x="{name_x}" y="{cy + 16:.1f}" class="f sb" font-size="12">{esc(_fit(meta, budget, 12))}</text>'
         )
         out.append(

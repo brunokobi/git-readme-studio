@@ -9,6 +9,7 @@ from datetime import date, timedelta
 
 from ..i18n import pick, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import (
     RenderOptions, Theme, esc, fmt_compact, fmt_int, nice_ceiling, star_points, svg_document,
 )
@@ -377,7 +378,7 @@ class MaterialTheme(Theme):
         out.append(self._wordmark(title, 58, 40, 22))
         rest = budget - tw - 8
         if rest > 40:
-            out.append(f'<text x="{58 + tw + 7:.1f}" y="40" class="g sb" font-size="20">{esc(_fit(stats.username, rest, 20))}</text>')
+            out.append(f'<text x="{58 + tw + 7:.1f}" y="40" class="g sb"{fit_name(stats.username, rest, 20)}>{esc(stats.username)}</text>')
         # search pill
         sw = w - 120 - search_x
         out.append(
@@ -436,7 +437,7 @@ class MaterialTheme(Theme):
         meta = " · ".join(p for p in parts if p)
         room = chip_x - 24 - 28
         out.append(
-            f'<text x="24" y="{y - 12:.1f}" class="g t" font-size="22">{esc(_fit(stats.display_name or stats.username, room, 22))}</text>'
+            f'<text x="24" y="{y - 12:.1f}" class="g t"{fit_name(name_of(stats), room, 22)}>{esc(name_of(stats))}</text>'
             f'<text x="24" y="{y + 9:.1f}" class="g sb" font-size="13">{esc(_fit(meta, room, 13))}</text>'
         )
         return "".join(out)

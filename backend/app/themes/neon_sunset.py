@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ..i18n import fit, is_wide, pick, text_units, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import (
     SANS, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, polar, segments, star_points,
     svg_document, truncate, wanted_level, wedge_path,
@@ -420,7 +421,7 @@ class NeonSunsetTheme(Theme):
         handle = " · ".join(p for p in (f"@{stats.username}", stats.location) if p)
         parts.append(
             f'<text x="{name_x}" y="36" class="s p" font-size="10" font-weight="700"{_ls(opts.lang, 3)}>{esc(fit(tag, 30))}</text>'
-            f'<text x="{name_x}" y="66" class="d w" font-size="26" filter="url(#glow)">{esc(fit(stats.display_name, 24))}</text>'
+            f'<text x="{name_x}" y="66" class="d w"{fit_name(name_of(stats), 560 - name_x, 26, bold=True)} filter="url(#glow)">{esc(name_of(stats))}</text>'
             f'<text x="{name_x}" y="86" class="s c" font-size="12" font-weight="600">{esc(fit(handle, 50))}</text>'
         )
         parts.append(self._wanted(stats, tx, lang))
@@ -682,7 +683,7 @@ class NeonSunsetTheme(Theme):
         handle = " · ".join(p for p in (f"@{stats.username}", stats.location, stats.company) if p)
         parts.append(
             f'<text x="{name_x}" y="36" class="s p" font-size="10" font-weight="700"{_ls(opts.lang, 3)}>{esc(fit(tag, 30))}</text>'
-            f'<text x="{name_x}" y="66" class="d w" font-size="26" filter="url(#glow)">{esc(fit(stats.display_name, 24))}</text>'
+            f'<text x="{name_x}" y="66" class="d w"{fit_name(name_of(stats), 560 - name_x, 26, bold=True)} filter="url(#glow)">{esc(name_of(stats))}</text>'
             f'<text x="{name_x}" y="86" class="s c" font-size="12" font-weight="600">{esc(fit(handle, 56))}</text>'
         )
         parts.append(self._wanted(stats, tx, lang))

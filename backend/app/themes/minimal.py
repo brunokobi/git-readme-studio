@@ -11,7 +11,7 @@ from datetime import date, timedelta
 from ..i18n import fit as fit_units
 from ..i18n import is_wide, pick, weekday_name
 from ..models import UserStats
-from .base import SANS, RenderOptions, Theme, archetype, esc, fmt_compact, fmt_int, svg_document
+from .base import SANS, RenderOptions, Theme, archetype, esc, fit_name, fmt_compact, fmt_int, name_of, svg_document
 
 
 @dataclass(frozen=True)
@@ -269,8 +269,8 @@ class MinimalTheme(Theme):
                        f'font-weight="700" fill="{p.brand}">{esc(initials)}</text>')
         room = cx - r - 60
         y = 66 if compact else 76
-        out.append(f'<text x="40" y="{y}" class="s" font-size="{28 if compact else 32}" font-weight="700" fill="{p.text}">'
-                   f'{esc(_fit(stats.display_name, room, 28 if compact else 32, True))}</text>')
+        out.append(f'<text x="40" y="{y}" class="s"{fit_name(name_of(stats), room, 28 if compact else 32, bold=True)} '
+                   f'font-weight="700" fill="{p.text}">{esc(name_of(stats))}</text>')
         headline = tx["areas"][archetype(stats)]
         if opts.custom_title:
             headline = f"{opts.custom_title} · {headline}"

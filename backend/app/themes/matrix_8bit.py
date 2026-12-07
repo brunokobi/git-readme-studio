@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from ..i18n import fit, is_wide, pick, text_units, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of  # never cut the owner's name or login
 from .base import (
     MONO, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, pixel_frame, seeded_rng, segments,
     svg_document, truncate,
@@ -317,6 +318,21 @@ def _badge(text: str, right: int, y: int) -> str:
     )
 
 
+
+def _identity(tx: dict, stats: UserStats, text_x: float, w: float, y: float, sub_cls: str) -> str:
+    """Prompt line with the full @login and the line under it with the full name: both shrink to fit, never cut.
+    Location and company give way first."""
+    room = w - 150 - text_x  # up to the UFO
+    header = f"> {tx['sys_user']} // @{stats.username}"
+    size = min(18.0, 18 * (room - 16) / _mono_w(header, 18))
+    out = (f'<text x="{text_x}" y="{y}" class="m g" font-size="{size:.1f}" font-weight="700">{esc(header)}</text>'
+           f'<rect class="blink" x="{text_x + _mono_w(header, size) + 4:.1f}" y="{y - 14}" width="10" height="17" fill="{GREEN}"/>')
+    bits = [name_of(stats)] + [p for p in (stats.location, stats.company) if p]
+    while len(bits) > 1 and _mono_w(" · ".join(bits), 13) > room:
+        bits.pop()
+    sub = " · ".join(bits)
+    return out + f'<text x="{text_x}" y="{y + 22}" class="m {sub_cls}"{fit_name(sub, room, 13, mono=True)}>{esc(sub)}</text>'
+
 class Matrix8BitTheme(Theme):
     id = "matrix_8bit"
     name = "Matrix BK"
@@ -353,13 +369,7 @@ class Matrix8BitTheme(Theme):
                 f'<rect x="40" y="30" width="52" height="52" fill="none" stroke="{GREEN}" stroke-width="2"/>'
             )
             text_x = 108
-        header = f"> {tx['sys_user']} // @{truncate(stats.username, 28)}"
-        parts.append(
-            f'<text x="{text_x}" y="54" class="m g" font-size="18" font-weight="700">{esc(header)}</text>'
-            f'<rect class="blink" x="{text_x + _mono_w(header, 18) + 4:.1f}" y="40" width="10" height="17" fill="{GREEN}"/>'
-        )
-        sub = " · ".join(p for p in (stats.display_name, stats.location, stats.company) if p)
-        parts.append(f'<text x="{text_x}" y="76" class="m mid" font-size="13">{esc(truncate(sub, 52))}</text>')
+        parts.append(_identity(tx, stats, text_x, w, 54, "mid"))
         parts.append(_ufo(opts.custom_title or "BK", w - 44, 28, px=4.5, beam=30))
         parts.append(f'<line x1="40" y1="96" x2="{w - 40}" y2="96" stroke="{DARK}" stroke-width="2" stroke-dasharray="6 4"/>')
 
@@ -453,13 +463,7 @@ class Matrix8BitTheme(Theme):
                 f'<rect x="40" y="30" width="70" height="70" fill="none" stroke="{GREEN}" stroke-width="2"/>'
             )
             text_x = 126
-        header = f"> {tx['sys_user']} // @{truncate(stats.username, 28)}"
-        out.append(
-            f'<text x="{text_x}" y="52" class="m g" font-size="18" font-weight="700">{esc(header)}</text>'
-            f'<rect class="blink" x="{text_x + _mono_w(header, 18) + 4:.1f}" y="38" width="10" height="17" fill="{GREEN}"/>'
-        )
-        sub = " · ".join(p for p in (stats.display_name, stats.location, stats.company) if p)
-        out.append(f'<text x="{text_x}" y="74" class="m lt" font-size="13">{esc(truncate(sub, 52))}</text>')
+        out.append(_identity(tx, stats, text_x, w, 52, "lt"))
         if stats.bio:
             out.append(f'<text x="{text_x}" y="94" class="m mid" font-size="12"># {esc(truncate(stats.bio, 66))}</text>')
         out.append(_ufo(opts.custom_title or "BK", w - 44, 28, px=5, beam=44))

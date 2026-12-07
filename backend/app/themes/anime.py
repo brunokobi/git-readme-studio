@@ -11,6 +11,7 @@ import math
 from ..i18n import fit as fit_units
 from ..i18n import pick
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import SANS, RenderOptions, archetype, esc, fmt_compact, fmt_int, log_score, svg_document
 from .rpg import level_info
 from .tcg_card import NO_SPACING, SERIF, TcgCardTheme, _fit, _ls, _text_px
@@ -36,6 +37,10 @@ STYLE = (
     "@keyframes flick{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(1.08) skewX(-4deg)}}"
     ".glow{animation:glow 2.6s ease-in-out infinite alternate both}@keyframes glow{from{opacity:1}to{opacity:.55}}"
     ".rise{animation:rise 4s ease-in-out infinite alternate both}@keyframes rise{to{transform:translateY(-5px);opacity:.8}}"
+    # black smoke behind the portrait: puffs rise, swell and fade through a fixed turbulence field, so they churn
+    ".puff{transform-box:fill-box;transform-origin:center;animation:puff 6s linear infinite}"
+    "@keyframes puff{0%{transform:translate(0,0) scale(.55);opacity:0}18%{opacity:.95}"
+    "100%{transform:translate(var(--dx),-170px) scale(1.9);opacity:0}}"
     ".barshine{animation:barshine 4.5s ease-in-out infinite}"
     "@keyframes barshine{0%,50%{transform:skewX(-20deg) translateX(0)}100%{transform:skewX(-20deg) translateX(1100px)}}"
     ".spin{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}"
@@ -374,6 +379,36 @@ def _shadow_defs() -> str:
     )
 
 
+def _black_smoke(cx: float, cy: float, rx: float, ry: float) -> str:
+    """Thick black smoke boiling up from behind the portrait: a dark cloud at its base and puffs that keep rising
+    around the frame. Without motion (reduced motion) the puffs simply sit there as still smoke."""
+    puffs = []
+    # around the oval (fx, fy in radii), puff radius: thickest at the base and the sides, thinning to the top
+    spots = ((-1.2, .75, 30), (-1.3, .35, 28), (-1.25, -.1, 26), (-1.15, -.55, 22), (-.9, -.9, 18),
+             (1.2, .75, 30), (1.3, .35, 28), (1.25, -.1, 26), (1.15, -.55, 22), (.9, -.9, 18),
+             (-.8, 1.05, 32), (-.3, 1.15, 30), (.3, 1.15, 30), (.8, 1.05, 32), (0, 1.1, 26),
+             (-1.05, 1.0, 24), (1.05, 1.0, 24), (-1.35, .6, 20), (1.35, .6, 20))
+    for i, (fx, fy, r) in enumerate(spots):
+        x, y = cx + rx * fx, cy + ry * fy
+        dx = (-1 if fx < 0 else 1) * (14 + abs(fx) * 16) if fx else (10 if i % 2 else -10)
+        fill = "#000000" if i % 3 else "#07030E"
+        puffs.append(f'<circle class="puff" style="--dx:{dx:.0f}px;animation-delay:{-i * 0.37:.2f}s;'
+                     f'animation-duration:{5 + (i % 4) * 0.7:.1f}s" cx="{x:.1f}" cy="{y:.1f}" r="{r * 1.35:.0f}" fill="{fill}"/>')
+    base = (f'<ellipse cx="{cx}" cy="{cy + ry * 1.02:.1f}" rx="{rx * 1.1:.1f}" ry="{ry * .22:.1f}" fill="#000" opacity=".85"/>')
+    # violet backlight, so the black smoke reads as a silhouette against it
+    light = (f'<ellipse cx="{cx}" cy="{cy + ry * .1:.1f}" rx="{rx * 1.75:.1f}" ry="{ry * 1.45:.1f}" fill="url(#bglow)"/>')
+    return (
+        '<defs><radialGradient id="bglow"><stop offset="0" stop-color="#A855F7" stop-opacity=".95"/>'
+        '<stop offset=".55" stop-color="#7C3AED" stop-opacity=".6"/><stop offset="1" stop-color="#4C1D95" stop-opacity="0"/>'
+        '</radialGradient></defs>' + light +
+        '<defs><filter id="bsmoke" x="-50%" y="-50%" width="200%" height="200%">'
+        '<feTurbulence type="fractalNoise" baseFrequency="0.016 0.022" numOctaves="3" seed="4" result="n"/>'
+        '<feDisplacementMap in="SourceGraphic" in2="n" scale="42" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+        '<feGaussianBlur in="d" stdDeviation="4.5"/></filter></defs>'
+        f'<g filter="url(#bsmoke)">{base}{"".join(puffs)}</g>'
+    )
+
+
 def _tendril(x0: float, y0: float, x1: float, y1: float, sway: float, width: float, color: str, opacity: float) -> str:
     mx, my = (x0 + x1) / 2, (y0 + y1) / 2
     return (f'<path d="M{x0:.1f},{y0:.1f} Q{mx + sway:.1f},{my:.1f} {x1:.1f},{y1:.1f}" fill="none" stroke="{color}" '
@@ -443,7 +478,7 @@ class AnimeTheme(TcgCardTheme):
     name = "Anime Hero"
     group = "games"
     description = ("Janela de status de caçador, no estilo dos animes de subir de nível: janelas holográficas azuis, "
-                   "portal dimensional, sombras saindo da foto e rank de caçador S, A ou B. "
+                   "portal dimensional, fumaça preta subindo atrás da foto, sombras saindo dela e rank de caçador S, A ou B. "
                    "layout=full traz habilidades, missão diária e portais (top 10).")
     layouts = ("compact", "full")
     width = 800
@@ -461,6 +496,7 @@ class AnimeTheme(TcgCardTheme):
                    + f'<clipPath id="av"><ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/></clipPath>'
                    + f'<clipPath id="pw"><rect x="{x + 2}" y="{y + 42}" width="{w - 4}" height="{h - 44}"/></clipPath>'
                    + '<g clip-path="url(#pw)" opacity=".85">' + _shadows(ax, ay, asz, "back") + "</g>"
+                   + '<g clip-path="url(#pw)">' + _black_smoke(cx, cy, rx, ry) + "</g>"
                    + f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#05020C"/>')
         if opts.show("avatar") and stats.avatar_b64:
             out.append(f'<image href="{esc(stats.avatar_b64)}" x="{cx - rx}" y="{cy - ry}" width="{2 * rx}" height="{2 * ry}" '
@@ -503,8 +539,10 @@ class AnimeTheme(TcgCardTheme):
             ry = y + 66 + i * 21
             out.append(f'<text x="{lx}" y="{ry}" class="s dim" font-size="9.5" font-weight="800"{_ls(lang, 1)}>'
                        f'{esc(_fit(label, 70, 9.5))}</text>'
-                       f'<text x="{lx + 70}" y="{ry}" class="s ink" font-size="13" font-weight="700" filter="url(#nglow)">'
-                       f'{esc(_fit(value, x1 - lx - 74, 13))}</text>')
+                       f'<text x="{lx + 70}" y="{ry}" class="s ink"'
+                       + (fit_name(value, x1 - lx - 74, 13, bold=True) + ' font-weight="700" filter="url(#nglow)">' + esc(" ".join(value.split()))
+                          if i == 0 else f' font-size="13" font-weight="700" filter="url(#nglow)">{esc(_fit(value, x1 - lx - 74, 13))}')
+                       + '</text>')
         # HP / MP tubes and fatigue, in their own box
         by = y + 126
         out.append(_frame_box(x0, by, x1 - x0, 44))

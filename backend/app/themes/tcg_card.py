@@ -5,7 +5,7 @@ from ..i18n import fit as fit_units
 from ..i18n import is_wide, pick, text_units, weekday_name
 from ..models import UserStats
 from .base import (
-    SANS, RenderOptions, Theme, archetype, esc, fmt_compact, fmt_int, svg_document,
+    SANS, RenderOptions, Theme, archetype, esc, fit_name, fmt_compact, fmt_int, name_of, svg_document,
 )
 
 SERIF = "'Palatino Linotype','Book Antiqua',Palatino,Georgia,'Times New Roman',serif"
@@ -356,7 +356,7 @@ def _repo_rarity(stars: int) -> str:
 
 def _set_line(tx: dict, tier: str, stats: UserStats, limit: int) -> str:
     return (f"{tx['rarity'][tier].upper()} · GH-{stats.account_age_years:02d}{tx['year_code']} · "
-            f"@{fit_units(stats.username, limit)}")
+            f"@{stats.username}")
 
 
 class TcgCardTheme(Theme):
@@ -397,7 +397,7 @@ class TcgCardTheme(Theme):
             f'<rect x="30" y="28" width="{w - 60}" height="44" rx="10" fill="#000" fill-opacity=".35" stroke="url(#gold)" stroke-width="2.5"/>'
             f'<rect x="30" y="28" width="{w - 60}" height="44" rx="10" fill="url(#metal)" fill-opacity=".14"/>'
             + _sparkle(w - 230, 40, 8, 0.3) + _sparkle(w - 262, 60, 5, 1.2) + _sparkle(w - 196, 66, 4, 0.7)
-            + f'<text x="46" y="58" class="r ink" font-size="23" font-weight="700">{esc(_fit(stats.display_name, 520, 23))}</text>'
+            + f'<text x="46" y="58" class="r ink"{fit_name(name_of(stats), 520, 23, bold=True)} font-weight="700">{esc(name_of(stats))}</text>'
         )
         if opts.show("commits"):
             parts.append(
@@ -432,7 +432,8 @@ class TcgCardTheme(Theme):
         parts.append(
             f'<polygon points="{ax + asz - 18},{ay + 10} {ax + asz - 6},{ay + 22} {ax + asz - 18},{ay + 34} {ax + asz - 30},{ay + 22}" '
             f'fill="{accent}" stroke="{light}" stroke-width="1.5"/>'
-            f'<text x="{ax}" y="{h - 34}" class="s dim" font-size="10"{_ls(lang, 1)}>{esc(_set_line(tx, tier, stats, 18))}</text>'
+            f'<text x="{ax}" y="{h - 34}" class="s dim"{fit_name(_set_line(tx, tier, stats, 18), asz + 4, 10)}{_ls(lang, 1)}>'
+            f'{esc(_set_line(tx, tier, stats, 18))}</text>'
         )
 
         # Abilities ------------------------------------------------------------
@@ -508,7 +509,7 @@ class TcgCardTheme(Theme):
             f'<rect x="30" y="28" width="{w - 60}" height="48" rx="10" fill="#000" fill-opacity=".35" stroke="url(#gold)" stroke-width="2.5"/>'
             f'<rect x="30" y="28" width="{w - 60}" height="48" rx="10" fill="url(#metal)" fill-opacity=".14"/>'
             + _sparkle(w - 230, 40, 8, 0.3) + _sparkle(w - 262, 60, 5, 1.2) + _sparkle(w - 196, 66, 4, 0.7)
-            + f'<text x="46" y="60" class="r ink" font-size="24" font-weight="700">{esc(_fit(stats.display_name, 520, 24))}</text>'
+            + f'<text x="46" y="60" class="r ink"{fit_name(name_of(stats), 520, 24, bold=True)} font-weight="700">{esc(name_of(stats))}</text>'
         )
         if opts.show("commits"):
             parts.append(
@@ -585,7 +586,8 @@ class TcgCardTheme(Theme):
         fy = h - 52
         parts.append(f'<line x1="36" y1="{fy - 24}" x2="{w - 36}" y2="{fy - 24}" stroke="{accent}" stroke-opacity=".25"/>')
         parts.append(
-            f'<text x="40" y="{fy}" class="s dim" font-size="10"{_ls(lang, 1)}>{esc(_set_line(tx, tier, stats, 22))}</text>'
+            f'<text x="40" y="{fy}" class="s dim"{fit_name(_set_line(tx, tier, stats, 22), 420, 10)}{_ls(lang, 1)}>'
+            f'{esc(_set_line(tx, tier, stats, 22))}</text>'
         )
         text = self._pt_box(stats, opts, tx)
         if text:

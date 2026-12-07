@@ -86,7 +86,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | **Anime Hero** · `anime` | **Anime Hero** · `anime · layout=compact` |
 |:---:|:---:|
 | <img src="docs/themes/anime.png" alt="anime" width="400" /> | <img src="docs/themes/anime_compact.png" alt="anime · layout=compact" width="400" /> |
-| Janela de status de caçador: barras neon violeta em cima e embaixo com um brilho correndo, foto oval com sombras saindo da moldura, selo de rank (S, A ou B), nível, HP/MP, fadiga, atributos com ícones, habilidades com nível, missão diária e portais top 10 com rank. Sem avatar, aparece um herói encapuzado original de olhos brilhantes | O mesmo caçador no layout compacto: jogador e status lado a lado |
+| Janela de status de caçador: barras neon violeta em cima e embaixo com um brilho correndo, foto oval com fumaça preta animada subindo por trás e sombras saindo da moldura, selo de rank (S, A ou B), nível, HP/MP, fadiga, atributos com ícones, habilidades com nível, missão diária e portais top 10 com rank. Sem avatar, aparece um herói encapuzado original de olhos brilhantes | O mesmo caçador no layout compacto: jogador e status lado a lado |
 
 | **Candy Pink** · `kawaii_pink` · `mode=light` | **Candy Pink** · `kawaii_pink` · `mode=dark` |
 |:---:|:---:|

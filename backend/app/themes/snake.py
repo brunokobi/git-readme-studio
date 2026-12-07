@@ -12,6 +12,7 @@ from datetime import date, timedelta
 
 from ..i18n import fit, pick, text_units
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import MONO, SANS, RenderOptions, esc, fmt_int, svg_document
 
 # HUD strings shared by the snake and every mini-game in games.py.
@@ -215,8 +216,9 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
     tx = hud(opts.lang)
     title = opts.custom_title or tx["title"]
     header = (
-        f'<text x="{left}" y="34" font-size="15" font-weight="700" fill="{pal.text}">'
-        f'{esc(fit(title.upper(), 20))} <tspan fill="{pal.sub}" font-weight="400">// @{esc(fit(stats.username, 24))}</tspan></text>'
+        f'<text x="{left}" y="34"{fit_name(f"{fit(title.upper(), 20)} // @{stats.username}", right - left - 150, 15, bold=True)} '
+        f'font-weight="700" fill="{pal.text}">'
+        f'{esc(fit(title.upper(), 20))} <tspan fill="{pal.sub}" font-weight="400">// @{esc(stats.username)}</tspan></text>'
         f'<text x="{right}" y="34" text-anchor="end" font-size="12" fill="{pal.sub}">'
         f'{esc(tx["contributions"].format(n=fmt_int(total), w=len(stats.calendar) // 7))}</text>'
     )

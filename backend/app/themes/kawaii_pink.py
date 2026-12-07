@@ -13,6 +13,7 @@ from datetime import date, timedelta
 
 from ..i18n import pick, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import SANS, RenderOptions, Theme, esc, fmt_compact, fmt_int, svg_document
 
 SCRIPT = "'Brush Script MT','Segoe Script','Lucida Handwriting',cursive"
@@ -622,9 +623,10 @@ class KawaiiPinkTheme(Theme):
         min_size = 30 if big else 26
         while size > min_size and _text_w(name, size, script=True) > room - 10:
             size -= 2
-        name = _fit(name, room - 10, size, script=True)
+        squeeze = (f' textLength="{room - 10:.0f}" lengthAdjust="spacingAndGlyphs"'
+                   if _text_w(name, size, script=True) > room - 10 else "")  # never cut the name: squeeze it
         ny = y + h * (0.62 if big else 0.64)
-        common = f'x="{right:.1f}" y="{ny:.1f}" text-anchor="end" class="sc" font-size="{size}" font-weight="700"'
+        common = f'x="{right:.1f}" y="{ny:.1f}" text-anchor="end" class="sc" font-size="{size}" font-weight="700"{squeeze}'
         out.append(
             f'<text {common} fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" '
             f'stroke-opacity="{.95 if pal is LIGHT else .18}" filter="url(#kpSh)">{esc(name)}</text>'

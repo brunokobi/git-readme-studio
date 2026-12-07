@@ -23,6 +23,7 @@ from dataclasses import dataclass
 
 from ..i18n import fit, pick, text_units, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import MONO, RenderOptions, esc, fmt_int, svg_document
 from .snake import SnakePalette, _grid, hud, legend, palette_for, plan_path, render_snake
 
@@ -252,13 +253,13 @@ def _frame(b: Board, h: float, cp: Copy, lang: str, legend_on: bool = True, extr
     title = fit(cp.title.upper(), 22)
     right = fit(cp.right, 40)
     # the username gets what is left between the title (15px bold) and the counter (12px)
-    room = W - 2 * MARGIN - text_units(title) * 9.2 - text_units(right) * 6.8 - 40
-    user = fit(b.stats.username, max(6, min(24, int(room / 8.2))))
+    user = b.stats.username
+    head = fit_name(f"{title} // @{user}", W - 2 * MARGIN - text_units(right) * 6.8 - 24, 15, bold=True)
     out = [
         f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="{pal.bg}" stroke="{pal.border}" stroke-width="2"/>',
         extra_bg,
         f'<g font-family="{esc(pal.font)}">',
-        f'<text x="{MARGIN}" y="34" font-size="15" font-weight="700" fill="{pal.text}">{esc(title)} '
+        f'<text x="{MARGIN}" y="34"{head} font-weight="700" fill="{pal.text}">{esc(title)} '
         f'<tspan fill="{pal.sub}" font-weight="400">// @{esc(user)}</tspan></text>'
         f'<text x="{W - MARGIN}" y="34" text-anchor="end" font-size="12" fill="{pal.sub}">{esc(right)}</text>',
     ]
@@ -404,15 +405,15 @@ def _rpg_frame(b: Board, h: float, cp: Copy) -> list[str]:
 
     title = fit(cp.title.upper(), 22)
     right = fit(cp.right, 40)
-    room = W - 2 * MARGIN - 20 - text_units(title) * 10 - text_units(right) * 7 - 40
-    user = fit(b.stats.username, max(6, min(24, int(room / 8.6))))
+    user = b.stats.username
+    head = fit_name(f"{title} // @{user}", W - 2 * MARGIN - 20 - text_units(right) * 7 - 24, 17, bold=True)
     font = esc(b.pal.font)
     return [
         RPG_DEFS, _window(W, h, scale=0.8),
         f'<g font-family="{font}">',
-        f'<text x="{MARGIN + 11.5}" y="{37.5}" font-size="17" font-weight="700" fill="#060A24" fill-opacity=".75">'
+        f'<text x="{MARGIN + 11.5}" y="{37.5}"{head} font-weight="700" fill="#060A24" fill-opacity=".75">'
         f'{esc(title)} // @{esc(user)}</text>'
-        f'<text x="{MARGIN + 10}" y="36" font-size="17" font-weight="700" fill="#FFFFFF">{esc(title)} '
+        f'<text x="{MARGIN + 10}" y="36"{head} font-weight="700" fill="#FFFFFF">{esc(title)} '
         f'<tspan fill="{CREAM}" font-weight="400">// @{esc(user)}</tspan></text>',
         _shadow_text(W - MARGIN - 10, 36, right, 'text-anchor="end" font-size="13"', CREAM),
         _shadow_text(MARGIN + 10, h - 22, fit(cp.footer, 100), 'font-size="12" font-style="italic"', CREAM),

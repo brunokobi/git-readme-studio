@@ -14,6 +14,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from ..i18n import fit, is_wide, pick, text_units, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import (
     ARCHETYPES, SANS, RenderOptions, Theme, archetype, esc, fmt_compact, fmt_int, log_score, star_points, svg_document,
     truncate,
@@ -683,13 +684,12 @@ class FootballManagerTheme(Theme):
                 f'<circle cx="{cx}" cy="{y + 82}" r="30"/>'
                 f'<path d="M{cx - 64},{y + 186} Q{cx - 60},{y + 124} {cx},{y + 120} Q{cx + 60},{y + 124} {cx + 64},{y + 186} Z"/></g>'
             )
-        name = fit(stats.display_name.upper(), 22)
+        name = name_of(stats).upper()
         units = text_units(name)
         size = 22 if units <= 12 else 18 if units <= 16 else 14
-        if _text_px(name, size) > w - 36:  # very wide glyphs: keep the name on the card
-            name = _fit(name, w - 36, size)
+        name_attrs = fit_name(name, w - 36, size, bold=True)  # whole name, smaller or squeezed if long
         out.append(
-            f'<text x="{x + w / 2}" y="{y + 214}" text-anchor="middle" class="s" font-size="{size}" font-weight="800"'
+            f'<text x="{x + w / 2}" y="{y + 214}" text-anchor="middle" class="s"{name_attrs} font-weight="800"'
             f'{_ls(.5, lang)} fill="{ink}">{esc(name)}</text>'
             f'<line x1="{x + 30}" y1="{y + 228}" x2="{x + w - 30}" y2="{y + 228}" stroke="{ink}" stroke-opacity=".35"/>'
             f'<line x1="{x + w / 2}" y1="{y + 238}" x2="{x + w / 2}" y2="{y + 320}" stroke="{ink}" stroke-opacity=".35"/>'
@@ -799,7 +799,8 @@ class FootballManagerTheme(Theme):
         where = f" · {fit(stats.location, 26)}" if stats.location else ""
         return (
             f'<text x="330" y="52" class="s ink" font-size="20" font-weight="800"{_ls(1.5, lang)}>{esc(title)}</text>'
-            f'<text x="330" y="72" class="s dim" font-size="12">@{esc(truncate(stats.username, 24))}{esc(where)}</text>'
+            f'<text x="330" y="72" class="s dim"{fit_name(f"@{stats.username}{where}", (w - 34) - badge_px - 40 - 330, 12)}>'
+            f'@{esc(stats.username)}{esc(where)}</text>'
             f'<circle class="live" cx="{w - 34 - badge_px - 10:.1f}" cy="47" r="4" fill="{GREEN}"/>'
             f'<text x="{w - 34}" y="51" text-anchor="end" class="s gr" font-size="10" font-weight="700"{_ls(1.5, lang)}>{esc(badge)}</text>'
         )

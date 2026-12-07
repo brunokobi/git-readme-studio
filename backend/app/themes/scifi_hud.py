@@ -8,6 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 from ..i18n import fit as fit_units
 from ..i18n import is_wide, pick, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import MONO, SANS, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, segments, svg_document
 
 AMBER = "#F28C28"
@@ -412,17 +413,23 @@ class SciFiHudTheme(Theme):
         title = fit_units((opts.custom_title or tx["visor"]).upper(), 24)
         line = f"{title} / {tx['command']} // {tx['team']}"
         spacing = 0 if lang in NO_SPACING else 1 / 0.62
-        name = fit(stats.display_name, w - 40 - right_px - name_x - 120, 26, mono=False)
-        name_px = _px(name, 26, mono=False)
-        agent = f"{tx['agent']}_{fit_units(stats.username, 18).upper()}"
-        agent_room = w - 40 - right_px - (name_x + name_px + 12)
+        name = name_of(stats)
+        agent = f"{tx['agent']}_{stats.username.upper()}"
+        full_room = w - 40 - right_px - name_x
+        agent_px = _px(agent, 12, mono=True) + 4
+        if _px(name, 26, mono=False) + 12 + agent_px <= full_room:  # both fit whole
+            name_room, agent_room = full_room - agent_px - 12, agent_px
+        else:  # the agent tag gives way, the name keeps all the room (never cut)
+            name_room, agent_room = full_room, 0
+        name_attrs = fit_name(name, name_room, 26, bold=True)
+        name_px = min(_px(name, 26, mono=False), name_room)
         status = f"{tx['status']} // "
         parts.append(
             f'<text x="{name_x}" y="46" class="m tl" font-size="11" font-weight="700"{_ls(lang, 1)}>'
             f'{esc(fit(line, w - 40 - right_px - name_x, 11 + spacing))}</text>'
-            f'<text x="{name_x}" y="80" class="s a" font-size="26" font-weight="700" filter="url(#glow)">{esc(name)}</text>'
+            f'<text x="{name_x}" y="80" class="s a"{name_attrs} font-weight="700" filter="url(#glow)">{esc(name)}</text>'
             + (f'<text x="{name_x + name_px + 12:.1f}" y="78" class="m as" font-size="12" font-weight="700">'
-               f'{esc(fit(agent, agent_room, 12))}</text>' if agent_room > 60 else "")
+               f'{esc(agent)}</text>' if agent_room else "")
             + _insignia(rank, w - 40 - right_px + 14 + 34, 56, rank_color)
             + f'<text x="{w - 40 - right_px + 14 + 74:.1f}" y="50" class="m tl" font-size="9" font-weight="700"{_ls(lang, 1)}>{esc(tx["rank"])}</text>'
             f'<text x="{w - 40 - right_px + 14 + 74:.1f}" y="70" class="s" font-size="{rank_size}" font-weight="800" fill="{rank_color}" '

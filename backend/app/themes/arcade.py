@@ -2,6 +2,7 @@ from datetime import date, timedelta
 
 from ..i18n import fit, pick, text_units, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import MONO, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, svg_document, truncate
 
 BG = "#0B0E2D"
@@ -437,7 +438,8 @@ class ArcadeTheme(Theme):
         w = self.width
         tx = pick(TEXT, opts.lang)
         return (
-            f'<text x="{x}" y="{y}" class="m c" font-size="15">1UP  @{esc(truncate(stats.username, 20).upper())}</text>'
+            f'<text x="{x}" y="{y}" class="m c"{fit_name(f"1UP  @{stats.username}".upper(), 330, 15, mono=True)}>'
+            f'1UP  @{esc(stats.username.upper())}</text>'
             f'<text x="{w - 34}" y="{y}" text-anchor="end" class="m w" font-size="15">{esc(tx["score"])} '
             f'<tspan class="y">{score_of(stats):09d}</tspan></text>'
         )

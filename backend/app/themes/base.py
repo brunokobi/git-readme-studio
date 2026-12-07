@@ -82,6 +82,54 @@ def truncate(text: str | None, limit: int) -> str:
     return text if len(text) <= limit else text[: max(1, limit - 1)].rstrip() + "…"
 
 
+def name_width(text: str, size: float, *, bold: bool = False, mono: bool = False) -> float:
+    """Generous estimate of a line's width in px (better wide than short: a name must never spill out)."""
+    import unicodedata
+
+    from ..i18n import is_wide
+
+    em = 0.0
+    for ch in text:
+        if unicodedata.category(ch) == "Mn":
+            continue
+        if is_wide(ch):
+            em += 1.0
+        elif mono:
+            em += 0.62
+        elif "\u0900" <= ch <= "\u097f":
+            em += 0.72
+        elif ch in "MWmw@%#&":
+            em += 0.92
+        elif ch in "iljI.,:;'|!() ":
+            em += 0.32
+        elif ch.isupper() or ch.isdigit():
+            em += 0.7
+        else:
+            em += 0.58
+    return em * size * (1.08 if bold else 1)
+
+
+def fit_name(text: str | None, room: float, size: float, *, bold: bool = False, mono: bool = False,
+             floor: float = 0.55) -> str:
+    """Attributes that keep a person's name (or login) whole in ``room`` px: the font shrinks down to
+    ``floor`` x ``size`` and, past that, textLength squeezes the letters. Never cuts the name.
+    Returns ' font-size="..."' (plus textLength/lengthAdjust when needed) for the <text> element."""
+    text = " ".join((text or "").split())
+    width = name_width(text, size, bold=bold, mono=mono)
+    if width <= room:
+        return f' font-size="{size:g}"'
+    new = max(size * floor, size * room / width)
+    attrs = f' font-size="{new:.1f}"'
+    if name_width(text, new, bold=bold, mono=mono) > room:
+        attrs += f' textLength="{room:.0f}" lengthAdjust="spacingAndGlyphs"'
+    return attrs
+
+
+def name_of(stats: UserStats) -> str:
+    """The owner's name as written on a card: the display name, or the login when there is none."""
+    return " ".join((stats.display_name or stats.username or "").split()) or stats.username
+
+
 def fmt_int(value: int) -> str:
     return f"{value:,}"
 

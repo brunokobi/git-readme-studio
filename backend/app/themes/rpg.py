@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from ..i18n import fit as fit_units
 from ..i18n import is_wide, pick, weekday_name
 from ..models import UserStats
+from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import (
     SANS, RenderOptions, Theme, archetype, esc, fmt_compact, fmt_int, log_score, pixel_frame, svg_document,
     truncate,
@@ -611,7 +612,7 @@ class RpgTheme(Theme):
         room = w - 70 - name_x - text_px(xp_text, 12) - text_px(level_line + " • ", 16)
         tail = f" • {fit(epithet, room, 16)}" if epithet and room > 60 else ""
         parts.append(
-            _shadow_text(name_x, 70, fit(stats.display_name, top_room, 30), 'class="r" font-size="30" font-weight="700"')
+            _shadow_text(name_x, 70, name_of(stats), 'class="r"' + fit_name(name_of(stats), top_room, 30, bold=True) + ' font-weight="700"')
             + _shadow_text(name_x, 96, level_line + tail, 'class="r" font-size="16"', HEAD_GOLD)
         )
         # HP (contributions in the last year) and MP (current streak against the record)
