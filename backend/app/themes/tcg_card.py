@@ -777,3 +777,4 @@ class TcgCardTheme(Theme):
             + f'<text x="58" y="38" class="r ink" font-size="15" font-weight="700">{esc(_fit(text, w - 80, 13))}</text>'
         )
         return svg_document(w, h, body, style=STYLE, title=text)
+

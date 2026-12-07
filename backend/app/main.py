@@ -20,6 +20,8 @@ from .sample import sample_stats
 from .models import UserStats
 from .themes import ALIASES, HIDEABLE, THEMES, build_options, finish, get_theme
 from .themes.compose import compose
+from .themes.effects import sign
+from .themes.shells import shell_for
 from .themes.contacts import KINDS, render_badge, render_made_with
 from .themes.games import game_name, render_game
 from .themes.news import render_news, render_news_error
@@ -303,7 +305,7 @@ async def demo_news(
 
 async def _profile_svg(stats: UserStats, chosen, opts, *, game: bool, ach: bool, stack: str | None, news: int, live_news: bool) -> str:
     """Every card the person picked, composed into one image (card, mini-game + achievements side by side, stack,
-    news). Only the last card carries the studio's address, so it reads as one picture."""
+    news), as one card."""
     tid = chosen.id
     rows: list[list[tuple[str, str]]] = [[(chosen.render(stats, opts), "card")]]
     half: list[tuple[str, str]] = []
@@ -324,9 +326,12 @@ async def _profile_svg(stats: UserStats, chosen, opts, *, game: bool, ach: bool,
             feed = None  # leave the news out rather than break the whole image
         if feed:
             rows.append([(render_news(feed, tid, opts, news), "news")])
-    last = rows[-1][-1]
-    finished = [[finish(item[0], tid, opts.mode, signed=item[1] if item is last else "") for item in row] for row in rows]
-    return compose(finished, f"GitHub profile of {stats.username}", f"{stats.display_name} (@{stats.username}) on GitHub")
+    # One card, whatever was picked: a single frame in the theme's style goes around everything, each card loses
+    # its own border (cropped) and sits inside as a section, and the whole image is signed once, on the frame.
+    title, desc = f"GitHub profile of {stats.username}", f"{stats.display_name} (@{stats.username}) on GitHub"
+    shell, insets = shell_for(tid, opts.mode, stats, native_light="light" in chosen.modes)
+    cropped = [[(finish(svg, tid, opts.mode), insets[kind]) for svg, kind in row] for row in rows]
+    return sign(compose(cropped, title, desc, shell=shell), shell.sign_color, ("center", shell.pad / 2 - 2.5))
 
 
 @app.api_route("/api/profile", methods=["GET", "HEAD"])

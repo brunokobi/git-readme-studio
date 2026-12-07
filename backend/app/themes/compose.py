@@ -9,6 +9,8 @@ references to them get a per-card prefix, and its styles then only reach its own
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
+from dataclasses import dataclass
 
 from .base import esc
 
@@ -60,39 +62,65 @@ def scope(svg: str, prefix: str) -> str:
     return svg
 
 
-def _nest(svg: str, prefix: str, x: float, y: float, w: float, h: float) -> str:
+@dataclass(frozen=True)
+class Shell:
+    """One frame around every card, for themes where the whole profile should read as a single card: each card
+    is then cropped by its ``inset`` (its own border goes) and sits inside as a rounded section."""
+    pad: float  # from the image edge to the sections
+    back: Callable[[int, int], str]  # drawn under the sections (width, height)
+    front: Callable[[int, int], str] = lambda w, h: ""  # drawn over them (a light sweep, say)
+    gap: float = 10
+    radius: float = 12
+    sign_color: str = "#8B949E"  # the studio's address, written once on the frame
+
+
+Card = str | tuple[str, float]  # an SVG, or (SVG, inset to crop when it sits inside a shell)
+
+
+def _crop(card: Card, shell: Shell | None) -> tuple[str, float, float, float]:
+    svg, inset = (card, 0.0) if isinstance(card, str) else card
+    if shell is None:
+        inset = 0.0
+    w, h = size(svg)
+    return svg, inset, w - 2 * inset, h - 2 * inset
+
+
+def _nest(svg: str, prefix: str, x: float, y: float, w: float, h: float, inset: float = 0, radius: float = 0) -> str:
     width, height = size(svg)
     inner = _TITLE.sub("", scope(svg, prefix), count=2)
-    root = f'<svg x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" viewBox="0 0 {width:g} {height:g}">'
-    return _ROOT.sub(lambda m: root, inner, count=1)
+    box = f"{inset:g} {inset:g} {width - 2 * inset:g} {height - 2 * inset:g}"
+    root = f'<svg x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" viewBox="{box}">'
+    nested = _ROOT.sub(lambda m: root, inner, count=1)
+    if not radius:
+        return nested
+    return (f'<clipPath id="{prefix}k"><rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{radius:g}"/></clipPath>'
+            f'<g clip-path="url(#{prefix}k)">{nested}</g>')
 
 
-def compose(rows: list[list[str]], title: str, desc: str = "") -> str:
+def compose(rows: list[list[Card]], title: str, desc: str = "", shell: Shell | None = None) -> str:
     """Stack the rows top to bottom; a row with two cards shows them side by side at half width."""
+    pad = shell.pad if shell else 0
+    gap = shell.gap if shell else GAP
+    radius = shell.radius if shell else 0
+    inner = WIDTH - 2 * pad
     parts: list[str] = []
-    y = 0.0
+    y = float(pad)
     n = 0
     for row in rows:
-        cards = [svg for svg in row if svg]
+        cards = [_crop(card, shell) for card in row if card]
         if not cards:
             continue
-        if len(cards) == 1:
-            w, h = size(cards[0])
-            scaled = h * WIDTH / w
-            parts.append(_nest(cards[0], f"c{n}", 0, y, WIDTH, scaled))
-            n += 1
-            y += scaled + GAP
-            continue
-        half = (WIDTH - GAP) / 2
+        slot = inner if len(cards) == 1 else (inner - gap) / 2
         heights = []
-        for i, svg in enumerate(cards[:2]):
-            w, h = size(svg)
-            scaled = h * half / w
+        for i, (svg, inset, w, h) in enumerate(cards[:2]):
+            scaled = h * slot / w
             heights.append(scaled)
-            parts.append(_nest(svg, f"c{n}", i * (half + GAP), y, half, scaled))
+            parts.append(_nest(svg, f"c{n}", pad + i * (slot + gap), y, slot, scaled, inset, radius))
             n += 1
-        y += max(heights) + GAP
-    height = max(1, round(y - GAP))
+        y += max(heights) + gap
+    height = max(1, round(y - gap + pad))
+    back = shell.back(WIDTH, height) if shell else ""
+    front = shell.front(WIDTH, height) if shell else ""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}" '
             f'role="img" aria-labelledby="t d"><title id="t">{esc(title)}</title><desc id="d">{esc(desc or title)}</desc>'
-            f'{"".join(parts)}</svg>')
+            f'{back}{"".join(parts)}{front}</svg>')

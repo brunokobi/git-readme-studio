@@ -224,7 +224,7 @@ No código gerado pelo estúdio, **todos os cards viram uma imagem só**: o card
 [![Meu perfil](https://readme.brunokobi.tech/api/profile?user=SEU_USUARIO&theme=neon_sunset&stack=python,react,docker&news=3)](https://github.com/SEU_USUARIO)
 ```
 
-Parâmetros além dos do card: `game=0` tira o minijogo, `ach=0` tira as conquistas, `stack=` recebe os ids da stack e `news=` o número de notícias (0 a 10, padrão 0). Se o feed de notícias cair, a imagem sai sem elas em vez de quebrar. Cada card continua animado dentro da imagem.
+Parâmetros além dos do card: `game=0` tira o minijogo, `ach=0` tira as conquistas, `stack=` recebe os ids da stack e `news=` o número de notícias (0 a 10, padrão 0). Se o feed de notícias cair, a imagem sai sem elas em vez de quebrar. Cada card continua animado dentro da imagem. Em todos os temas, a imagem é sempre **um card só**, seja qual for a combinação escolhida (com ou sem minijogo, conquistas, stack ou notícias): uma única moldura no estilo do tema envolve tudo, cada parte perde a borda própria e aparece como uma seção dentro dela, e a assinatura vai uma vez só, na moldura. No War Cards, a moldura é a holográfica, no metal da raridade.
 
 Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
 
