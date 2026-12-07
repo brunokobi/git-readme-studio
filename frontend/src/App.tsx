@@ -392,9 +392,13 @@ export default function App() {
         <section className="min-w-0 space-y-6">
           <LivePreview src={previewSrc} isSample={!user} username={user} />
           <LevelGuide themeId={themeInfo.id} />
-          {snake && <LivePreview src={snakeSrc} isSample={!user} username={user} kind="snake" />}
+          {(snake || achievements) && (
+            <div className={`grid gap-6 ${snake && achievements ? "xl:grid-cols-2" : "xl:mx-auto xl:w-1/2"}`}>
+              {snake && <LivePreview src={snakeSrc} isSample={!user} username={user} kind="snake" />}
+              {achievements && <LivePreview src={achievementsSrc} isSample={!user} username={user} kind="achievements" />}
+            </div>
+          )}
           {stack.length > 0 && <LivePreview src={stackSrc} isSample={false} username={user} kind="stack" />}
-          {achievements && <LivePreview src={achievementsSrc} isSample={!user} username={user} kind="achievements" />}
           {news && <LivePreview src={newsSrc} isSample={false} username={user} kind="news" />}
           {(badges.length > 0 || madeWith) && (
             <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">

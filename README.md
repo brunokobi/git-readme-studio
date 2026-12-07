@@ -216,6 +216,8 @@ Oito medalhas calculadas a partir dos seus números públicos no GitHub, cada um
 
 <img src="docs/themes/achievements.png" alt="Card de conquistas no tema Fantasy RPG" width="720" />
 
+No código gerado pelo estúdio, o minijogo e as conquistas ficam **lado a lado, cada um com metade da largura** (`width="49%"`). As oito medalhas ficam numa linha só, e o card de conquistas tem sempre a mesma altura do minijogo do tema, então os dois ficam do mesmo tamanho.
+
 Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
 
 ---

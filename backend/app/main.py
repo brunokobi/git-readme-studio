@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -208,6 +209,12 @@ async def made_with(
     return _svg(finish(render_made_with(chosen.id, opts.mode, opts.lang), chosen.id, opts.mode), max_age=86400)
 
 
+def _game_height(stats: UserStats, theme_id: str, opts) -> int | None:
+    """Height of the theme's mini-game, so the achievements card beside it (both at half width) lines up."""
+    match = re.search(r'height="(\d+)"', render_game(stats, theme_id, opts))
+    return int(match.group(1)) if match else None
+
+
 @app.get("/api/stack/catalog")
 async def stack_catalog_route() -> dict:
     """Technologies the stack card knows, grouped by category (the studio builds its picker from this)."""
@@ -243,8 +250,8 @@ async def achievements(
     stats = await _lookup(request, user, chosen, opts)
     if isinstance(stats, Response):
         return stats
-    return _svg(finish(render_achievements(stats, chosen.id, opts), chosen.id, opts.mode, signed="panel"),
-                max_age=settings.card_max_age)
+    svg = render_achievements(stats, chosen.id, opts, height=_game_height(stats, chosen.id, opts))
+    return _svg(finish(svg, chosen.id, opts.mode, signed="panel"), max_age=settings.card_max_age)
 
 
 @app.api_route("/api/demo/achievements", methods=["GET", "HEAD"])
@@ -257,7 +264,9 @@ async def demo_achievements(
     """Achievements card with the fixed sample profile (studio preview), never calls GitHub."""
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, None, custom_title, None, lang)
-    return _svg(finish(render_achievements(sample_stats(), chosen.id, opts), chosen.id, opts.mode, signed="panel"), max_age=3600)
+    stats = sample_stats()
+    svg = render_achievements(stats, chosen.id, opts, height=_game_height(stats, chosen.id, opts))
+    return _svg(finish(svg, chosen.id, opts.mode, signed="panel"), max_age=3600)
 
 
 @app.api_route("/api/news", methods=["GET", "HEAD"])

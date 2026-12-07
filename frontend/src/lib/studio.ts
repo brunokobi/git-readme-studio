@@ -225,12 +225,27 @@ export function madeWithBadge(
   };
 }
 
+/** Mini-game and achievements at half width (49% each), side by side: [src, alt] pairs in that order. */
+export const HALF_WIDTH = "49%";
+
+function halfCards(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText): { src: string; alt: string }[] {
+  const out: { src: string; alt: string }[] = [];
+  if (opts.snake) out.push({ src: snakeUrl(opts, theme), alt: s.gameAlt(opts.user) });
+  if (opts.achievements) out.push({ src: achievementsUrl(opts, theme), alt: s.achievementsAlt(opts.user) });
+  return out;
+}
+
+function halfTags(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText): string {
+  return halfCards(opts, theme, s)
+    .map((c) => `<img src="${c.src.replace(/&/g, "&amp;")}" alt="${c.alt}" width="${HALF_WIDTH}" align="top" />`)
+    .join(" ");
+}
+
 export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText = PT.snippet, labels: ContactText = PT.contactText): string {
   const card = `[![${s.statsAlt(opts.user)}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
   const parts = [card];
-  if (opts.snake) parts.push(`![${s.gameAlt(opts.user)}](${snakeUrl(opts, theme)})`);
+  if (opts.snake || opts.achievements) parts.push(`<p align="center">${halfTags(opts, theme, s)}</p>`);
   if (opts.stack.length) parts.push(`![${s.stackAlt}](${stackUrl(opts, theme)})`);
-  if (opts.achievements) parts.push(`![${s.achievementsAlt(opts.user)}](${achievementsUrl(opts, theme)})`);
   if (opts.news) parts.push(`[![${s.newsAlt}](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
   const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
   if (badges.length) parts.push(badges.map((b) => `[![${b.label}](${b.src})](${b.href})`).join(" "));
@@ -248,14 +263,9 @@ export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: 
     `  <a href="https://github.com/${opts.user}">`,
     `    <img src="${cardUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.statsAlt(opts.user)}" width="800" />`,
     "  </a>",
-    ...(opts.snake
-      ? ["  <br />", `  <img src="${snakeUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.gameAlt(opts.user)}" width="800" />`]
-      : []),
+    ...(opts.snake || opts.achievements ? ["  <br />", `  ${halfTags(opts, theme, s)}`] : []),
     ...(opts.stack.length
       ? ["  <br />", `  <img src="${stackUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.stackAlt}" width="800" />`]
-      : []),
-    ...(opts.achievements
-      ? ["  <br />", `  <img src="${achievementsUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.achievementsAlt(opts.user)}" width="800" />`]
       : []),
     ...(opts.news
       ? ["  <br />", `  <a href="${NEWS_PAGE}"><img src="${newsUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.newsAlt}" width="800" /></a>`]
@@ -294,9 +304,11 @@ export function readmeSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s
     `<p align="center">${r.intro}</p>`,
     section(r.sections.stats, img(cardUrl(opts, theme), s.statsAlt(opts.user), `https://github.com/${opts.user}`)),
   ];
-  if (opts.snake) out.push(section(r.sections.game, img(snakeUrl(opts, theme), s.gameAlt(opts.user))));
+  if (opts.snake || opts.achievements) {
+    const title = [opts.snake && r.sections.game, opts.achievements && r.sections.achievements].filter(Boolean).join(" · ");
+    out.push(section(title, halfTags(opts, theme, s)));
+  }
   if (opts.stack.length) out.push(section(r.sections.stack, img(stackUrl(opts, theme), s.stackAlt)));
-  if (opts.achievements) out.push(section(r.sections.achievements, img(achievementsUrl(opts, theme), s.achievementsAlt(opts.user))));
   if (opts.news) out.push(section(r.sections.news, img(newsUrl(opts, theme), s.newsAlt, NEWS_PAGE)));
   const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
   if (badges.length) {

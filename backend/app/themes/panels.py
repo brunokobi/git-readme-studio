@@ -433,19 +433,21 @@ def _medal(theme_id: str, cx: float, cy: float, r: float, fill: str, edge: str) 
     return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}" stroke="{edge}" stroke-width="2"/>'
 
 
-ACH_COLS = 4
-ACH_ROW = 132
+ACH_COLS = 8  # one row: the card sits next to the mini-game, at half width
+ACH_ROW = 108
 
 
-def render_achievements(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
+def render_achievements(stats: UserStats, theme_id: str, opts: RenderOptions, height: int | None = None) -> str:
+    """Eight medals in one row. ``height`` stretches the card (content centred) to match the mini-game beside it."""
     st = style_for(theme_id, opts.mode)
     tx = pick(ACH_TEXT, opts.lang)
     lang = opts.lang
     font = esc(st.font)
     pad = _inner_pad(theme_id)
     values = achievement_values(stats)
-    rows = (len(ACHIEVEMENTS) + ACH_COLS - 1) // ACH_COLS
-    h = HEAD + 12 + rows * ACH_ROW + FOOT + (10 if theme_id in ("football_manager", "kawaii_pink") else 0)
+    natural = HEAD + 2 + ACH_ROW + 16 + (10 if theme_id in ("football_manager", "kawaii_pink") else 0)
+    h = max(natural, height or 0)
+    shift = (h - natural) / 2
     title = opts.custom_title or tx["titles"].get(theme_id) or tx["title"]
     skin = _skin(theme_id, "achievements")
     if skin.title:
@@ -456,12 +458,12 @@ def render_achievements(stats: UserStats, theme_id: str, opts: RenderOptions) ->
     col_w = (W - 2 * pad) / ACH_COLS
     light = opts.mode == "light" and theme_id in ("fluent", "material", "kawaii_pink", "minimal")
     retro = theme_id in ("matrix_8bit",)
-    name_size = 13 if st.font != MONO else 12
+    name_size = 11 if st.font == MONO or st.upper else 12
+    name_unit = _char_width(st, name_size) * (1.2 if st.upper and st.font != MONO else 1)  # capitals are wider
     for i, (ach, tier) in enumerate(zip(ACHIEVEMENTS, tiers)):
-        col, row = i % ACH_COLS, i // ACH_COLS
-        cx = pad + col * col_w + col_w / 2
-        top = HEAD + 12 + row * ACH_ROW
-        cy = top + 34
+        cx = pad + i * col_w + col_w / 2
+        top = HEAD + 2 + shift
+        cy = top + 28
         value = values[ach.key]
         if tier:
             name = TIERS[tier - 1]
@@ -476,27 +478,26 @@ def render_achievements(stats: UserStats, theme_id: str, opts: RenderOptions) ->
             opacity = ' opacity=".35"'
         g = [f'<g class="medal" style="animation-delay:{i * 0.08:.2f}s">', f"<g{opacity}>"]
         if tier == 3 and not retro:
-            g.append(f'<circle class="glow" cx="{cx}" cy="{cy}" r="31" fill="{fill}" fill-opacity=".18"/>')
-        g.append(_medal(theme_id, cx, cy, 24, fill, edge))
-        g.append(f'<path transform="translate({cx - 12} {cy - 12}) scale(1.5)" d="{ach.glyph}" fill="{glyph_color}"/>')
+            g.append(f'<circle class="glow" cx="{cx:.1f}" cy="{cy}" r="28" fill="{fill}" fill-opacity=".18"/>')
+        g.append(_medal(theme_id, round(cx, 1), cy, 22, fill, edge))
+        g.append(f'<path transform="translate({cx - 10.8:.1f} {cy - 10.8}) scale(1.35)" d="{ach.glyph}" fill="{glyph_color}"/>')
         g.append("</g>")
-        # three pips: how many tiers are done
-        for p in range(3):
-            px = cx - 14 + p * 14
+        for p in range(3):  # three pips: how many tiers are done
+            px = cx - 12 + p * 12
             on = p < tier
-            g.append(f'<circle cx="{px}" cy="{top + 70}" r="3.6" fill="{fill if on else "none"}" stroke="{edge if on else st.border}" '
+            g.append(f'<circle cx="{px:.1f}" cy="{top + 58}" r="3.2" fill="{fill if on else "none"}" stroke="{edge if on else st.border}" '
                      f'stroke-opacity="{1 if on else .6}"/>')
         label = tx["names"][ach.key]
-        g.append(f'<text x="{cx}" y="{top + 92}" text-anchor="middle" font-family="{font}" font-size="{name_size}" font-weight="700" '
-                 f'fill="{st.text}">{esc(fit(label.upper() if st.upper else label, (col_w - 10) / _char_width(st, name_size)))}</text>')
-        unit = tx["units"][ach.key]
-        g.append(f'<text x="{cx}" y="{top + 108}" text-anchor="middle" font-family="{font}" font-size="11" fill="{st.sub}">'
-                 f'{esc(fit(f"{_short(value)} {unit}", (col_w - 8) / _char_width(st, 11)))}</text>')
+        width = col_w - 6
+        g.append(f'<text x="{cx:.1f}" y="{top + 77}" text-anchor="middle" font-family="{font}" font-size="{name_size}" font-weight="700" '
+                 f'fill="{st.text}">{esc(fit(label.upper() if st.upper else label, (width - 4) / name_unit))}</text>')
+        g.append(f'<text x="{cx:.1f}" y="{top + 91}" text-anchor="middle" font-family="{font}" font-size="10" fill="{st.sub}">'
+                 f'{esc(fit(f"{_short(value)} {tx['units'][ach.key]}", width / _char_width(st, 10)))}</text>')
         status = tx["tiers"][TIERS[tier - 1]] if tier else tx["locked"]
-        nxt = tx["next"].format(v=_short(ach.limits[tier])) if tier < 3 else tx["max"]
+        nxt = f" → {_short(ach.limits[tier])}" if tier < 3 else " ★"
         tier_color = (TIER_COLORS[TIERS[tier - 1]][1 if light else 0] if tier and not retro else st.accent if tier else st.sub)
-        g.append(f'<text x="{cx}" y="{top + 123}" text-anchor="middle" font-family="{font}" font-size="10.5" font-weight="700" '
-                 f'fill="{tier_color}">{esc(fit(f"{status} · {nxt}", (col_w - 8) / _char_width(st, 10.5)))}</text>')
+        g.append(f'<text x="{cx:.1f}" y="{top + 105}" text-anchor="middle" font-family="{font}" font-size="10" font-weight="700" '
+                 f'fill="{tier_color}">{esc(fit(status + nxt, width / _char_width(st, 10)))}</text>')
         g.append("</g>")
         parts.append("".join(g))
     style = ("@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}"
