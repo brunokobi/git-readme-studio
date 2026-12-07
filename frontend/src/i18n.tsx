@@ -84,11 +84,6 @@ export interface Messages {
     madeWith: string;
     stackAlt: string;
     achievementsAlt: (user: string) => string;
-    readme: {
-      hello: (user: string) => string;
-      intro: string;
-      sections: { stats: string; game: string; stack: string; achievements: string; news: string; contacts: string };
-    };
   };
 }
 
@@ -177,7 +172,7 @@ const pt: Messages = {
       markdown: "Cole no README.md do repositório do seu perfil (usuario/usuario). Atualiza sozinho.",
       html: "Mesmo card, centralizado. Também vai no README.md.",
       actions: "Sem depender deste servidor: o GitHub gera o SVG uma vez por dia no seu repositório. Não precisa de token.",
-      readme: "Um README.md completo, com saudação e seções, para colar de uma vez no repositório do seu perfil (usuario/usuario).",
+      readme: "O README.md inteiro, como uma imagem só com tudo o que você escolheu, para colar de uma vez no repositório do seu perfil (usuario/usuario).",
     },
   },
   radar: {
@@ -204,18 +199,6 @@ const pt: Messages = {
     madeWith: "feito com",
     stackAlt: "Minha stack",
     achievementsAlt: (u) => `Conquistas de @${u}`,
-    readme: {
-      hello: (u) => `Olá, eu sou @${u} 👋`,
-      intro: "Bem-vindo ao meu perfil do GitHub!",
-      sections: {
-        stats: "📊 Estatísticas",
-        game: "🎮 Minijogo",
-        stack: "🧰 Stack",
-        achievements: "🏆 Conquistas",
-        news: "📰 Notícias de IA",
-        contacts: "📫 Contato",
-      },
-    },
   },
 };
 
@@ -304,7 +287,7 @@ const en: Messages = {
       markdown: "Paste it into the README.md of your profile repository (username/username). It updates by itself.",
       html: "Same card, centered. It also goes into README.md.",
       actions: "No dependency on this server: GitHub renders the SVG once a day in your repository. No token needed.",
-      readme: "A complete README.md, with a greeting and sections, to paste at once into your profile repository (username/username).",
+      readme: "The whole README.md, as one single image with everything you picked, to paste at once into your profile repository (username/username).",
     },
   },
   radar: {
@@ -331,18 +314,6 @@ const en: Messages = {
     madeWith: "made with",
     stackAlt: "My stack",
     achievementsAlt: (u) => `Achievements of @${u}`,
-    readme: {
-      hello: (u) => `Hi, I'm @${u} 👋`,
-      intro: "Welcome to my GitHub profile!",
-      sections: {
-        stats: "📊 Stats",
-        game: "🎮 Mini-game",
-        stack: "🧰 Stack",
-        achievements: "🏆 Achievements",
-        news: "📰 AI news",
-        contacts: "📫 Contact",
-      },
-    },
   },
 };
 
@@ -431,7 +402,7 @@ const hi: Messages = {
       markdown: "इसे अपनी प्रोफ़ाइल रिपॉज़िटरी (username/username) की README.md में पेस्ट करें। यह अपने-आप अपडेट होता है।",
       html: "वही कार्ड, बीच में। यह भी README.md में जाता है।",
       actions: "इस सर्वर पर निर्भर नहीं: GitHub आपकी रिपॉज़िटरी में दिन में एक बार SVG बनाता है। टोकन की ज़रूरत नहीं।",
-      readme: "अभिवादन और सेक्शन के साथ एक पूरा README.md, जिसे एक बार में अपनी प्रोफ़ाइल रिपॉज़िटरी (username/username) में पेस्ट करें।",
+      readme: "पूरा README.md, आपकी चुनी हर चीज़ के साथ एक ही इमेज के रूप में, जिसे एक बार में अपनी प्रोफ़ाइल रिपॉज़िटरी (username/username) में पेस्ट करें।",
     },
   },
   radar: {
@@ -458,18 +429,6 @@ const hi: Messages = {
     madeWith: "इससे बनाया गया",
     stackAlt: "मेरा स्टैक",
     achievementsAlt: (u) => `@${u} की उपलब्धियाँ`,
-    readme: {
-      hello: (u) => `नमस्ते, मैं @${u} हूँ 👋`,
-      intro: "मेरी GitHub प्रोफ़ाइल पर आपका स्वागत है!",
-      sections: {
-        stats: "📊 आँकड़े",
-        game: "🎮 मिनी-गेम",
-        stack: "🧰 स्टैक",
-        achievements: "🏆 उपलब्धियाँ",
-        news: "📰 AI समाचार",
-        contacts: "📫 संपर्क",
-      },
-    },
   },
 };
 
@@ -558,7 +517,7 @@ const zh: Messages = {
       markdown: "粘贴到你主页仓库（用户名/用户名）的 README.md 中，会自动更新。",
       html: "同一张卡片，居中显示。同样放在 README.md 中。",
       actions: "不依赖本服务器：GitHub 每天在你的仓库中生成一次 SVG。无需令牌。",
-      readme: "一份完整的 README.md，带问候语和各个部分，一次性粘贴到你的主页仓库（用户名/用户名）。",
+      readme: "完整的 README.md：把你选的所有内容合成一张图片，一次性粘贴到你的主页仓库（用户名/用户名）。",
     },
   },
   radar: {
@@ -585,18 +544,6 @@ const zh: Messages = {
     madeWith: "制作工具",
     stackAlt: "我的技术栈",
     achievementsAlt: (u) => `@${u} 的成就`,
-    readme: {
-      hello: (u) => `你好，我是 @${u} 👋`,
-      intro: "欢迎来到我的 GitHub 主页！",
-      sections: {
-        stats: "📊 统计",
-        game: "🎮 小游戏",
-        stack: "🧰 技术栈",
-        achievements: "🏆 成就",
-        news: "📰 AI 新闻",
-        contacts: "📫 联系方式",
-      },
-    },
   },
 };
 
@@ -685,7 +632,7 @@ const ja: Messages = {
       markdown: "プロフィール用リポジトリ（ユーザー名/ユーザー名）の README.md に貼り付けてください。自動で更新されます。",
       html: "同じカードを中央寄せで表示。これも README.md に入れます。",
       actions: "このサーバーに依存しません: GitHub があなたのリポジトリで 1 日 1 回 SVG を生成します。トークン不要。",
-      readme: "あいさつとセクション入りの README.md 一式。プロフィール用リポジトリ（ユーザー名/ユーザー名）にそのまま貼り付けます。",
+      readme: "選んだものをすべて 1 枚の画像にまとめた README.md 一式。プロフィール用リポジトリ（ユーザー名/ユーザー名）にそのまま貼り付けます。",
     },
   },
   radar: {
@@ -712,18 +659,6 @@ const ja: Messages = {
     madeWith: "作成ツール",
     stackAlt: "技術スタック",
     achievementsAlt: (u) => `@${u} の実績`,
-    readme: {
-      hello: (u) => `こんにちは、@${u} です 👋`,
-      intro: "私の GitHub プロフィールへようこそ！",
-      sections: {
-        stats: "📊 統計",
-        game: "🎮 ミニゲーム",
-        stack: "🧰 技術スタック",
-        achievements: "🏆 実績",
-        news: "📰 AI ニュース",
-        contacts: "📫 連絡先",
-      },
-    },
   },
 };
 
@@ -812,7 +747,7 @@ const de: Messages = {
       markdown: "In die README.md deines Profil-Repositorys (name/name) einfügen. Aktualisiert sich von selbst.",
       html: "Dieselbe Karte, zentriert. Kommt ebenfalls in die README.md.",
       actions: "Ohne diesen Server: GitHub erzeugt das SVG einmal am Tag in deinem Repository. Kein Token nötig.",
-      readme: "Eine komplette README.md mit Begrüßung und Abschnitten, die du auf einmal in dein Profil-Repository (name/name) einfügst.",
+      readme: "Die ganze README.md als ein einziges Bild mit allem, was du gewählt hast, auf einmal in dein Profil-Repository (name/name) einzufügen.",
     },
   },
   radar: {
@@ -839,18 +774,6 @@ const de: Messages = {
     madeWith: "erstellt mit",
     stackAlt: "Mein Stack",
     achievementsAlt: (u) => `Erfolge von @${u}`,
-    readme: {
-      hello: (u) => `Hallo, ich bin @${u} 👋`,
-      intro: "Willkommen auf meinem GitHub-Profil!",
-      sections: {
-        stats: "📊 Statistiken",
-        game: "🎮 Minispiel",
-        stack: "🧰 Stack",
-        achievements: "🏆 Erfolge",
-        news: "📰 KI-News",
-        contacts: "📫 Kontakt",
-      },
-    },
   },
 };
 

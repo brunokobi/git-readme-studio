@@ -19,6 +19,7 @@ from .github_service import GitHubError, RateLimited, UserNotFound
 from .sample import sample_stats
 from .models import UserStats
 from .themes import ALIASES, HIDEABLE, THEMES, build_options, finish, get_theme
+from .themes.compose import compose
 from .themes.contacts import KINDS, render_badge, render_made_with
 from .themes.games import game_name, render_game
 from .themes.news import render_news, render_news_error
@@ -298,6 +299,80 @@ async def demo_news(
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, None, custom_title, None, lang)
     return _svg(finish(render_news(sample_news(), chosen.id, opts, limit), chosen.id, opts.mode, signed="news"), max_age=3600)
+
+
+async def _profile_svg(stats: UserStats, chosen, opts, *, game: bool, ach: bool, stack: str | None, news: int, live_news: bool) -> str:
+    """Every card the person picked, composed into one image (card, mini-game + achievements side by side, stack,
+    news). Only the last card carries the studio's address, so it reads as one picture."""
+    tid = chosen.id
+    rows: list[list[tuple[str, str]]] = [[(chosen.render(stats, opts), "card")]]
+    half: list[tuple[str, str]] = []
+    if game:
+        half.append((render_game(stats, tid, opts), "game"))
+    if ach:
+        height = _game_height(stats, tid, opts) if game else None
+        half.append((render_achievements(stats, tid, opts, height=height), "panel"))
+    if half:
+        rows.append(half)
+    items = parse_stack(stack)
+    if items:
+        rows.append([(render_stack(items, tid, opts), "panel")])
+    if news:
+        try:
+            feed = await get_news() if live_news else sample_news()
+        except NewsUnavailable:
+            feed = None  # leave the news out rather than break the whole image
+        if feed:
+            rows.append([(render_news(feed, tid, opts, news), "news")])
+    last = rows[-1][-1]
+    finished = [[finish(item[0], tid, opts.mode, signed=item[1] if item is last else "") for item in row] for row in rows]
+    return compose(finished, f"GitHub profile of {stats.username}", f"{stats.display_name} (@{stats.username}) on GitHub")
+
+
+@app.api_route("/api/profile", methods=["GET", "HEAD"])
+async def profile(
+    request: Request,
+    user: str = Query(..., max_length=39, description="GitHub username"),
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
+    hide: str | None = Query(None, max_length=200),
+    custom_title: str | None = Query(None, max_length=40),
+    layout: str | None = Query(None, pattern="^(compact|full)$"),
+    game: bool = Query(True, description="Mini-game beside the achievements"),
+    ach: bool = Query(True, description="Achievements card"),
+    stack: str | None = Query(None, max_length=600, description="Comma-separated technology ids"),
+    news: int = Query(0, ge=0, le=10, description="AI headlines to show (0 = none)"),
+) -> Response:
+    """The whole profile README as one image: the cards picked in the studio, composed into a single SVG."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode, hide, custom_title, layout, lang)
+    stats = await _lookup(request, user, chosen, opts)
+    if isinstance(stats, Response):
+        return stats
+    svg = await _profile_svg(stats, chosen, opts, game=game, ach=ach, stack=stack, news=news, live_news=True)
+    max_age = min(settings.card_max_age, settings.news_cache_seconds) if news else settings.card_max_age
+    return _svg(svg, max_age=max_age)
+
+
+@app.api_route("/api/demo/profile", methods=["GET", "HEAD"])
+async def demo_profile(
+    theme: str | None = Query(None),
+    mode: str | None = Query(None, pattern="^(dark|light)$"),
+    lang: str | None = Query(None, pattern=LANG_PATTERN),
+    hide: str | None = Query(None, max_length=200),
+    custom_title: str | None = Query(None, max_length=40),
+    layout: str | None = Query(None, pattern="^(compact|full)$"),
+    game: bool = Query(True),
+    ach: bool = Query(True),
+    stack: str | None = Query(None, max_length=600),
+    news: int = Query(0, ge=0, le=10),
+) -> Response:
+    """The single-image profile with the fixed sample profile and sample news (studio preview), never calls GitHub."""
+    chosen = get_theme(theme, settings.default_theme)
+    opts = build_options(mode, hide, custom_title, layout, lang)
+    svg = await _profile_svg(sample_stats(), chosen, opts, game=game, ach=ach, stack=stack, news=news, live_news=False)
+    return _svg(svg, max_age=3600)
 
 
 @app.api_route("/api/visitor.svg", methods=["GET", "HEAD"])

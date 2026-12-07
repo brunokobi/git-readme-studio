@@ -9,23 +9,18 @@ import { LANGS, isLang, useI18n } from "./i18n";
 import {
   CONTACTS,
   FALLBACK_THEMES,
-  achievementsUrl,
   actionsSnippet,
   readmeSnippet,
-  stackUrl,
-  cardUrl,
+  profileUrl,
+  demoProfileUrl,
   contactBadges,
-  demoSnakeUrl,
   madeWithBadge,
-  newsUrl,
   NEWS_LIMITS,
-  demoUrl,
   htmlSnippet,
   isValidUsername,
   markdownSnippet,
   normalizeUsername,
   readUrlState,
-  snakeUrl,
   supportsFull,
   supportsLight,
   defaultMode,
@@ -90,14 +85,11 @@ export default function App() {
     writeUrlState(options, lang);
   }, [user, themeInfo.id, mode, hide, title, layout, snake, news, newsLimit, madeWith, stack, achievements, contacts, lang]);
 
-  const previewSrc = user ? cardUrl(options, themeInfo, "") : demoUrl(options, themeInfo);
+  // One image with every card picked, the same one the README gets
+  const previewSrc = user ? profileUrl(options, themeInfo, "") : demoProfileUrl(options, themeInfo);
   const badges = contactBadges(options, themeInfo, "", t.contactText);
   const setContact = (kind: ContactKind, value: string) => setContactInput((c) => ({ ...c, [kind]: value }));
-  const newsSrc = newsUrl(options, themeInfo, "");
   const made = madeWithBadge(options, themeInfo, t.snippet, "");
-  const stackSrc = stackUrl(options, themeInfo, "");
-  const achievementsSrc = achievementsUrl(options, themeInfo, "");
-  const snakeSrc = user ? snakeUrl(options, themeInfo, "") : demoSnakeUrl(options, themeInfo);
   const snippets: Record<ExportFormat, string> = useMemo(
     () => ({
       markdown: user ? markdownSnippet(options, themeInfo, t.snippet, t.contactText) : "",
@@ -392,14 +384,6 @@ export default function App() {
         <section className="min-w-0 space-y-6">
           <LivePreview src={previewSrc} isSample={!user} username={user} />
           <LevelGuide themeId={themeInfo.id} />
-          {(snake || achievements) && (
-            <div className={`grid gap-6 ${snake && achievements ? "xl:grid-cols-2" : "xl:mx-auto xl:w-1/2"}`}>
-              {snake && <LivePreview src={snakeSrc} isSample={!user} username={user} kind="snake" />}
-              {achievements && <LivePreview src={achievementsSrc} isSample={!user} username={user} kind="achievements" />}
-            </div>
-          )}
-          {stack.length > 0 && <LivePreview src={stackSrc} isSample={false} username={user} kind="stack" />}
-          {news && <LivePreview src={newsSrc} isSample={false} username={user} kind="news" />}
           {(badges.length > 0 || madeWith) && (
             <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
               {badges.length > 0 && (

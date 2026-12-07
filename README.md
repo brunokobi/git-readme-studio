@@ -216,7 +216,15 @@ Oito medalhas calculadas a partir dos seus números públicos no GitHub, cada um
 
 <img src="docs/themes/achievements.png" alt="Card de conquistas no tema Fantasy RPG" width="720" />
 
-No código gerado pelo estúdio, o minijogo e as conquistas ficam **lado a lado, cada um com metade da largura** (`width="49%"`). As oito medalhas ficam numa linha só, e o card de conquistas tem sempre a mesma altura do minijogo do tema, então os dois ficam do mesmo tamanho.
+### Tudo numa imagem só
+
+No código gerado pelo estúdio, **todos os cards viram uma imagem só**: o card principal, o minijogo e as conquistas lado a lado (cada um com metade da largura e a mesma altura), a stack e as notícias, empilhados num único SVG de 800 px, sem títulos nem divisórias entre eles. Só os badges de contato e o selo “feito com” ficam à parte, logo abaixo, porque cada um leva o seu próprio link.
+
+```markdown
+[![Meu perfil](https://readme.brunokobi.tech/api/profile?user=SEU_USUARIO&theme=neon_sunset&stack=python,react,docker&news=3)](https://github.com/SEU_USUARIO)
+```
+
+Parâmetros além dos do card: `game=0` tira o minijogo, `ach=0` tira as conquistas, `stack=` recebe os ids da stack e `news=` o número de notícias (0 a 10, padrão 0). Se o feed de notícias cair, a imagem sai sem elas em vez de quebrar. Cada card continua animado dentro da imagem.
 
 Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
 
@@ -233,7 +241,7 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 1. Abra o estúdio: **<https://readme.brunokobi.tech>**.
 2. Digite o seu usuário do GitHub e clique em **Carregar perfil**.
 3. Escolha o tema na galeria. Se quiser, ajuste o modo claro/escuro, um título ou assinatura (ex.: `BK`), oculte métricas e mantenha **Incluir minijogo**, **Incluir notícias de IA**, **Incluir conquistas** e **Incluir selo “feito com”** (todos já vêm marcados) e, se quiser, escolha a sua **Stack** e adicione os seus contatos.
-4. Na aba **README pronto**, clique em **Copiar**: ela traz um `README.md` inteiro, com saudação e uma seção para cada card. Se você já tem um README e só quer os cards, use a aba **Markdown**.
+4. Na aba **README pronto**, clique em **Copiar**: ela traz o `README.md` inteiro, com tudo numa imagem só e os badges embaixo. Se você já tem um README e só quer encaixar a imagem, use a aba **Markdown**.
 5. No GitHub, abra `seu-usuario/seu-usuario` → `README.md` → ícone de lápis (**Edit**), cole o conteúdo (ou só as linhas dos cards, onde quiser) e clique em **Commit changes**.
 
 Pronto: o card aparece no seu perfil e se atualiza sozinho (os dados ficam em cache por algumas horas).
@@ -415,6 +423,8 @@ Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 6
 | `GET /api/stack/catalog` | Lista de tecnologias e categorias que o card de stack conhece. |
 | `GET /api/achievements?user=&theme=` | Card de conquistas: oito medalhas de bronze, prata e ouro. |
 | `GET /api/demo/achievements?theme=` | Card de conquistas com o perfil de exemplo. |
+| `GET /api/profile?user=&theme=&game=&ach=&stack=&news=` | O perfil inteiro numa imagem só: card, minijogo e conquistas lado a lado, stack e notícias. |
+| `GET /api/demo/profile?theme=` | A mesma imagem com o perfil e as notícias de exemplo, sem rede. |
 | `GET /api/made-with?theme=` | Selo "feito com Git README Studio BK" no estilo do tema. |
 | `GET /api/news?theme=&mode=&limit=` | Top notícias de IA (1 a 10, padrão 5) no estilo do tema. Se o feed cair, mostra a última lista boa ou um aviso no tema. |
 | `GET /api/demo/news?theme=` | Card de notícias com manchetes de exemplo, sem rede. |

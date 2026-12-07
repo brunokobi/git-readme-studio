@@ -225,28 +225,29 @@ export function madeWithBadge(
   };
 }
 
-/** Mini-game and achievements at half width (49% each), side by side: [src, alt] pairs in that order. */
-export const HALF_WIDTH = "49%";
-
-function halfCards(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText): { src: string; alt: string }[] {
-  const out: { src: string; alt: string }[] = [];
-  if (opts.snake) out.push({ src: snakeUrl(opts, theme), alt: s.gameAlt(opts.user) });
-  if (opts.achievements) out.push({ src: achievementsUrl(opts, theme), alt: s.achievementsAlt(opts.user) });
-  return out;
+/** Query for the single-image profile: the card options plus the extra cards picked in the studio. */
+function profileParams(opts: Omit<CardOptions, "user"> & { user?: string }, theme: ThemeInfo | undefined): URLSearchParams {
+  const params = cardParams({ ...opts, user: opts.user ?? "" }, theme, !!opts.user);
+  if (!opts.snake) params.set("game", "0");
+  if (!opts.achievements) params.set("ach", "0");
+  if (opts.stack.length) params.set("stack", opts.stack.join(","));
+  if (opts.news) params.set("news", String(opts.newsLimit));
+  return params;
 }
 
-function halfTags(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText): string {
-  return halfCards(opts, theme, s)
-    .map((c) => `<img src="${c.src.replace(/&/g, "&amp;")}" alt="${c.alt}" width="${HALF_WIDTH}" align="top" />`)
-    .join(" ");
+/** The whole profile (card, mini-game + achievements, stack, news) as one SVG, so the README shows one picture. */
+export function profileUrl(opts: CardOptions, theme: ThemeInfo | undefined, base = PUBLIC_BASE): string {
+  return `${base}/api/profile?${profileParams(opts, theme)}`;
 }
+
+export function demoProfileUrl(opts: Omit<CardOptions, "user">, theme: ThemeInfo | undefined): string {
+  return `/api/demo/profile?${profileParams(opts, theme)}`;
+}
+
+const amp = (url: string) => url.replace(/&/g, "&amp;");
 
 export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText = PT.snippet, labels: ContactText = PT.contactText): string {
-  const card = `[![${s.statsAlt(opts.user)}](${cardUrl(opts, theme)})](https://github.com/${opts.user})`;
-  const parts = [card];
-  if (opts.snake || opts.achievements) parts.push(`<p align="center">${halfTags(opts, theme, s)}</p>`);
-  if (opts.stack.length) parts.push(`![${s.stackAlt}](${stackUrl(opts, theme)})`);
-  if (opts.news) parts.push(`[![${s.newsAlt}](${newsUrl(opts, theme)})](${NEWS_PAGE})`);
+  const parts = [`[![${s.statsAlt(opts.user)}](${profileUrl(opts, theme)})](https://github.com/${opts.user})`];
   const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
   if (badges.length) parts.push(badges.map((b) => `[![${b.label}](${b.src})](${b.href})`).join(" "));
   if (opts.madeWith) {
@@ -256,69 +257,22 @@ export function markdownSnippet(opts: CardOptions, theme: ThemeInfo | undefined,
   return parts.join("\n\n");
 }
 
+/** One centred block: the profile image, then the contact badges and the "made with" badge right under it. */
 export function htmlSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText = PT.snippet, labels: ContactText = PT.contactText): string {
   const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
+  const made = madeWithBadge(opts, theme, s);
   return [
     '<p align="center">',
-    `  <a href="https://github.com/${opts.user}">`,
-    `    <img src="${cardUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.statsAlt(opts.user)}" width="800" />`,
-    "  </a>",
-    ...(opts.snake || opts.achievements ? ["  <br />", `  ${halfTags(opts, theme, s)}`] : []),
-    ...(opts.stack.length
-      ? ["  <br />", `  <img src="${stackUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.stackAlt}" width="800" />`]
-      : []),
-    ...(opts.news
-      ? ["  <br />", `  <a href="${NEWS_PAGE}"><img src="${newsUrl(opts, theme).replace(/&/g, "&amp;")}" alt="${s.newsAlt}" width="800" /></a>`]
-      : []),
+    `  <a href="https://github.com/${opts.user}"><img src="${amp(profileUrl(opts, theme))}" alt="${s.statsAlt(opts.user)}" width="800" /></a>`,
+    ...(badges.length ? ["  <br />", ...badges.map((b) => `  <a href="${amp(b.href)}"><img src="${amp(b.src)}" alt="${b.label}" height="40" /></a>`)] : []),
+    ...(opts.madeWith ? ["  <br />", `  <a href="${made.href}"><img src="${amp(made.src)}" alt="${made.alt}" height="40" /></a>`] : []),
     "</p>",
-    ...(badges.length
-      ? [
-          '<p align="center">',
-          ...badges.map(
-            (b) => `  <a href="${b.href.replace(/&/g, "&amp;")}"><img src="${b.src.replace(/&/g, "&amp;")}" alt="${b.label}" height="40" /></a>`,
-          ),
-          "</p>",
-        ]
-      : []),
-    ...(opts.madeWith
-      ? [
-          '<p align="center">',
-          `  <a href="${STUDIO_URL}"><img src="${madeWithBadge(opts, theme, s).src.replace(/&/g, "&amp;")}" alt="${madeWithBadge(opts, theme, s).alt}" height="40" /></a>`,
-          "</p>",
-        ]
-      : []),
   ].join("\n");
 }
 
-/** A whole profile README.md: greeting, one section per card, contacts and the "made with" badge. */
+/** The whole profile README.md: nothing but the single image and the badges, ready to paste as the file. */
 export function readmeSnippet(opts: CardOptions, theme: ThemeInfo | undefined, s: SnippetText = PT.snippet, labels: ContactText = PT.contactText): string {
-  const r = s.readme;
-  const amp = (url: string) => url.replace(/&/g, "&amp;");
-  const img = (src: string, alt: string, href?: string) => {
-    const tag = `<img src="${amp(src)}" alt="${alt}" width="800" />`;
-    return href ? `<a href="${amp(href)}">${tag}</a>` : tag;
-  };
-  const section = (title: string, body: string) => `## ${title}\n\n<p align="center">\n  ${body}\n</p>`;
-  const out = [
-    `<h1 align="center">${r.hello(opts.user)}</h1>`,
-    `<p align="center">${r.intro}</p>`,
-    section(r.sections.stats, img(cardUrl(opts, theme), s.statsAlt(opts.user), `https://github.com/${opts.user}`)),
-  ];
-  if (opts.snake || opts.achievements) {
-    const title = [opts.snake && r.sections.game, opts.achievements && r.sections.achievements].filter(Boolean).join(" · ");
-    out.push(section(title, halfTags(opts, theme, s)));
-  }
-  if (opts.stack.length) out.push(section(r.sections.stack, img(stackUrl(opts, theme), s.stackAlt)));
-  if (opts.news) out.push(section(r.sections.news, img(newsUrl(opts, theme), s.newsAlt, NEWS_PAGE)));
-  const badges = contactBadges(opts, theme, PUBLIC_BASE, labels);
-  if (badges.length) {
-    out.push(section(r.sections.contacts, badges.map((b) => `<a href="${amp(b.href)}"><img src="${amp(b.src)}" alt="${b.label}" height="40" /></a>`).join("\n  ")));
-  }
-  if (opts.madeWith) {
-    const made = madeWithBadge(opts, theme, s);
-    out.push(`---\n\n<p align="center">\n  <a href="${made.href}"><img src="${amp(made.src)}" alt="${made.alt}" height="40" /></a>\n</p>`);
-  }
-  return out.join("\n\n") + "\n";
+  return htmlSnippet(opts, theme, s, labels) + "\n";
 }
 
 function yamlQuote(value: string): string {
