@@ -24,6 +24,7 @@ INSETS: dict[str, dict[str, float | tuple[float, float, float]]] = {
     "tcg_card": {"card": 16, "panel": 11, "news": 9},
     "football_manager": {"card": 14},
     "kawaii_pink": {"card": 18, "game": 8, "panel": 14, "news": 14},
+    "anime": {"card": (34, 48, 48)},  # the neon bars and pillars move out to the shell
     "fluent": {"card": 1},
     "material": {"card": 1},
     "minimal": {"card": 2},
@@ -153,6 +154,60 @@ def _tactical(mode: str):
                 + "".join(screw(x, y, (i * 37) % 180) for i, (x, y) in enumerate(heads)))
 
     return Shell(pad=shell.pad, back=back, front=front, radius=shell.radius, sign_color=shell.sign_color)
+
+
+def _anime(mode: str):
+    """Anime Hero: the main card's frame wraps the whole profile. The violet neon bars, with their band of light
+    sweeping along, run across the top and the bottom, and the blue tech pillars down both sides; behind every
+    section black and violet smoke drifts and curls like living shadow. The cards lose their own frames."""
+    from .anime import NIGHT, _neon_bar
+
+    def smoke(w: int, h: int) -> str:
+        blobs = []
+        n = max(28, int(h / 26))
+        for i in range(n):
+            k = (i * 2654435761) % 4294967296 / 4294967296
+            j = (i * 40503 + 7) % 65536 / 65536
+            side = i % 3
+            x = (j * 46) if side == 0 else (w - j * 46) if side == 1 else 30 + j * (w - 60)
+            y = 20 + k * (h - 40)
+            r = 26 + (i % 5) * 9
+            dark = i % 2 == 0
+            fill, op = ("#000000", .9) if dark else (("#6D28D9", .7) if i % 4 == 1 else ("#A855F7", .5))
+            dx = (-1 if x < w / 2 else 1) * (10 + (i % 4) * 6)
+            blobs.append(f'<ellipse class="ans" style="--dx:{dx}px;animation-delay:-{k * 9:.2f}s;animation-duration:{8 + j * 5:.2f}s" '
+                         f'cx="{x:.0f}" cy="{y:.0f}" rx="{r * 1.4:.0f}" ry="{r:.0f}" fill="{fill}" fill-opacity="{op}"/>')
+        return f'<g filter="url(#ansmoke)">{"".join(blobs)}</g>'
+
+    def back(w: int, h: int) -> str:
+        pillars = "".join(
+            f'<path d="M{x},50 h{d * 10} l{d * 8},12 V{h - 62} l{-d * 8},12 h{-d * 10} Z" fill="#0C1030" stroke="#3B82F6" '
+            'stroke-opacity=".55"/>'
+            f'<line x1="{x + d * 7}" y1="70" x2="{x + d * 7}" y2="{h - 70}" stroke="#60A5FA" stroke-opacity=".45" stroke-width="1.5"/>'
+            for x, d in ((12, 1), (w - 12, -1)))
+        return ("<style>.barshine{animation:barshine 4.5s ease-in-out infinite}"
+                "@keyframes barshine{0%,50%{transform:skewX(-20deg) translateX(0)}100%{transform:skewX(-20deg) translateX(1100px)}}"
+                ".ans{transform-box:fill-box;transform-origin:center;animation:ans 10s ease-in-out infinite alternate}"
+                "@keyframes ans{0%{transform:translate(0,14px) scale(.9);opacity:.55}"
+                "100%{transform:translate(var(--dx),-26px) scale(1.15);opacity:1}}</style>"
+                '<defs><linearGradient id="vbar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6D28D9"/>'
+                '<stop offset=".5" stop-color="#C026D3"/><stop offset="1" stop-color="#7C3AED"/></linearGradient>'
+                '<linearGradient id="bsheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
+                '<stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+                '<filter id="vglow" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="3.5" result="b"/>'
+                '<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+                '<filter id="ansmoke" x="-20%" y="-20%" width="140%" height="140%">'
+                '<feTurbulence type="fractalNoise" baseFrequency="0.014 0.03" numOctaves="2" seed="9" result="n"/>'
+                '<feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+                '<feGaussianBlur in="d" stdDeviation="6"/></filter>'
+                '<radialGradient id="anhaze" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#4C1D95" stop-opacity=".45"/>'
+                '<stop offset="1" stop-color="#4C1D95" stop-opacity="0"/></radialGradient>'
+                f'<clipPath id="anclip"><rect width="{w}" height="{h}" rx="12"/></clipPath></defs>'
+                f'<rect width="{w}" height="{h}" rx="12" fill="{NIGHT}"/>'
+                f'<g clip-path="url(#anclip)"><rect width="{w}" height="{h}" fill="url(#anhaze)"/>{smoke(w, h)}</g>'
+                + pillars + _neon_bar(w, 22) + _neon_bar(w, h - 22, flip=True))
+
+    return Shell(pad=44, back=back, gap=16, radius=10, sign_color="#F5E9FF")
 
 
 def _football(mode: str):
@@ -352,6 +407,8 @@ def shell_for(theme_id: str, mode: str, stats: UserStats, native_light: bool) ->
         shell = _neon(mode)
     elif theme_id == "scifi_hud":
         shell = _tactical(mode)
+    elif theme_id == "anime":
+        shell = _anime(mode)
     elif theme_id == "kawaii_pink":
         shell = _kawaii(mode)
     elif theme_id == "rpg":
