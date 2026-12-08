@@ -172,9 +172,9 @@ def _kawaii(mode: str):
 
 def _rpg(mode: str):
     """Fantasy RPG: the classic blue window, with mana motes (gold and blue) drifting up through the margins and
-    the gaps between the sections, and golden lightning crackling round the frame. Both stay off the text.
+    the gaps between the sections, and golden lightning crackling over the frame. Both stay off the text.
     With motion off the motes rest as still sparkles and the lightning is hidden."""
-    pad = 22
+    pad = 16
 
     def motes(w: int, h: int) -> str:
         out = []
@@ -213,7 +213,7 @@ def _rpg(mode: str):
         pts, steps = [], 9
         for i in range(steps + 1):
             t = length * i / steps
-            off = 0 if i in (0, steps) else (((seed * 7919 + i * 104729) % 97) / 97 - .5) * 14
+            off = 0 if i in (0, steps) else (((seed * 7919 + i * 104729) % 97) / 97 - .5) * 10
             pts.append(f"{x0 + dx * t + nx * off:.1f},{y0 + dy * t + ny * off:.1f}")
         mid = steps // 2  # a short fork off the middle
         mx, my = map(float, pts[mid].split(","))
