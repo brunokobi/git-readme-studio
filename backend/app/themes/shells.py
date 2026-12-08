@@ -221,7 +221,8 @@ def _anime(mode: str):
                 f'<rect width="{w}" height="{h}" fill="url(#anfade)"/></mask></defs>'
                 f'<rect width="{w}" height="{h}" rx="12" fill="{NIGHT}"/>'
                 f'<g mask="url(#anmask)"><rect width="{w}" height="{h}" fill="url(#anhaze)"/>{smoke(w, h)}</g>'
-                + pillars + _neon_bar(w, 22, inset=10) + _neon_bar(w, h - 22, flip=True, inset=10))  # edge to edge
+                + pillars + _neon_bar(w, 22, inset=10, lines=False)
+                + _neon_bar(w, h - 22, flip=True, inset=10, lines=False))  # edge to edge, closed
 
     return Shell(pad=44, back=back, gap=16, radius=10, sign_color="#000000")
 

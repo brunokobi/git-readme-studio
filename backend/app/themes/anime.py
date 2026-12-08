@@ -179,9 +179,10 @@ def _flame(x: float, y: float, s: float, flip: bool = False, delay: float = 0) -
     return f'<path class="flick" style="animation-delay:{delay:.1f}s" d="{d}" fill="url(#flame)" opacity=".75"/>'
 
 
-def _neon_bar(w: int, y: float, flip: bool = False, inset: float = 26) -> str:
+def _neon_bar(w: int, y: float, flip: bool = False, inset: float = 26, lines: bool = True) -> str:
     """Thick violet neon bar with notched tech ends and a band of light sweeping along it, `inset` in from
-    each side."""
+    each side. `lines` adds the thin tech lines that run on past the bar's ends; without them the bar is a
+    closed shape."""
     k = -1 if flip else 1
     x0, x1 = inset, w - inset
     t = 12  # bar thickness
@@ -195,9 +196,10 @@ def _neon_bar(w: int, y: float, flip: bool = False, inset: float = 26) -> str:
         f'<clipPath id="{cid}"><path d="{body}"/></clipPath>'
         f'<path d="{body}" fill="url(#vbar)" filter="url(#vglow)"/>'
         f'<path d="{body}" fill="none" stroke="#000000" stroke-width=".9" stroke-opacity=".9" stroke-linejoin="round"/>'  # thin black rim
-        f'<path d="{outline}" fill="none" stroke="#A855F7" stroke-width="2" stroke-opacity=".8" filter="url(#vglow)"/>'
+        + (f'<path d="{outline}" fill="none" stroke="#A855F7" stroke-width="2" stroke-opacity=".8" filter="url(#vglow)"/>'
+           if lines else "")
         # a skewed band of light sweeps along the bar, pauses, and sweeps again (bottom bar a beat later)
-        f'<g clip-path="url(#{cid})"><rect class="barshine" style="animation-delay:{1.2 if flip else 0}s" x="{x0 - 220}" '
+        + f'<g clip-path="url(#{cid})"><rect class="barshine" style="animation-delay:{1.2 if flip else 0}s" x="{x0 - 220}" '
         f'y="{min(y, yb) - 10}" width="140" height="{t + 20}" fill="url(#bsheen)" transform="skewX(-20)"/></g>'
     )
 
