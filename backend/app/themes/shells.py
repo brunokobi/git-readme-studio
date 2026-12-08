@@ -300,7 +300,32 @@ def _kawaii(mode: str):
                 f'stroke="{stitch}" stroke-width="1.6" stroke-dasharray="6 5" stroke-linecap="round"/>'
                 + hearts + bow_svg + twinkles)
 
-    return Shell(pad=27, back=back, radius=14, sign_color="#C2185B" if not dark else "#FFB3D9")
+    def front(w: int, h: int) -> str:
+        """Sakura petals falling over the whole profile, swaying and turning as they go: small and soft, so
+        the text stays easy to read. With motion off they rest where they are, scattered over the image."""
+        from .kawaii_pink import PETAL_D
+
+        petal = "#FF9CC8" if dark else "#FFB3D0"
+        out = []
+        n = max(12, int(h / 70))
+        for i in range(n):
+            k = (i * 2654435761) % 4294967296 / 4294967296
+            j = (i * 40503 + 11) % 65536 / 65536
+            x, y = 14 + j * (w - 28), 10 + k * (h - 20)
+            size = 5 + (i % 3) * 1.6
+            fall = 10 + (i % 5) * 1.8
+            out.append(f'<g class="kpf" style="--a:{-y - 20:.0f}px;--b:{h - y + 20:.0f}px;animation-duration:{fall:.1f}s;'
+                       f'animation-delay:-{k * fall:.2f}s"><g transform="translate({x:.1f} {y:.1f})">'
+                       f'<g class="kps" style="animation-delay:-{j * 3:.2f}s">'
+                       f'<path d="{PETAL_D}" transform="scale({size:.1f}) rotate({i * 47 % 360})" fill="{petal}" '
+                       f'fill-opacity=".85" stroke="#FFFFFF" stroke-opacity=".5" stroke-width=".08"/></g></g></g>')
+        return ("<style>.kpf{animation:kpf 12s linear infinite}"
+                "@keyframes kpf{from{transform:translateY(var(--a))}to{transform:translateY(var(--b))}}"
+                ".kps{animation:kps 3s ease-in-out infinite alternate}"
+                "@keyframes kps{from{transform:translateX(-9px) rotate(-30deg)}to{transform:translateX(9px) rotate(40deg)}}</style>"
+                f'<g pointer-events="none">{"".join(out)}</g>')
+
+    return Shell(pad=27, back=back, front=front, radius=14, sign_color="#C2185B" if not dark else "#FFB3D9")
 
 
 def _rpg(mode: str):
