@@ -5,7 +5,8 @@ Every game is pure SVG + CSS keyframes (safe inside a README image) and loops fo
 - matrix_8bit / arcade -> Snake (see snake.py)
 - neon_sunset          -> Night Drive: a neon car cruises lane by lane, picking up every day
 - rpg                  -> Treasure Hunt: a hero walks the dungeon collecting gold and gems
-- scifi_hud            -> Defuse Protocol: a scanner sweeps the columns, defusing every armed day
+- scifi_hud            -> Defuse Protocol: a plastic-explosive charge; a scanner sweeps the columns, defusing
+                           every armed day while the detonator's clock counts down
 - tcg_card             -> Memory Duel: face-down cards flip in a wave, revealing the year
 - football_manager     -> Dribble Challenge: a ball runs across a chalk pitch through every active day, then GOAL!
 - fluent               -> Minesweeper: a click reveals the board in a flood
@@ -486,21 +487,47 @@ def _treasure_hunt(stats: UserStats, opts: RenderOptions) -> str:
 
 
 def _defuse_protocol(stats: UserStats, opts: RenderOptions) -> str:
-    """Amber charges on a recessed console screen; a scanner sweeps column by column and every armed day it
-    passes goes dark (defused) while the progress bar fills. Reduced motion rests on the armed, readable board."""
-    from .scifi_hud import AMBER, DEFS as TAC_DEFS, EDGE_HI, EDGE_LO, _nixie, _screw
+    """A plastic-explosive charge being defused. The contribution grid is the charge's screen, strapped into
+    olive bricks with tape; under it, wired to the bricks, sits the detonator: a keypad punching in the code, a
+    red countdown, a blinking LED and the defuse bar. A scanner sweeps the grid column by column, every armed
+    day it passes goes dark, and when it reaches the end the clock stops at 00:00 in green and the LED turns
+    green. Generic gear, no game's look. Reduced motion rests on the armed, readable board."""
+    from .scifi_hud import AMBER, DEFS as TAC_DEFS, EDGE_HI, EDGE_LO, GREEN, _nixie, _screw
 
     b = _board(stats, "scifi_hud", opts, lead_cells=0.5)
     bottom = b.y0 + b.grid_h
-    bar_y = bottom + 24
-    h = bar_y + 70
+    bx, by, bw, bh = MARGIN - 16, b.y0 - 16, W - 2 * MARGIN + 32, b.grid_h + 32  # the explosive block
+    hy = by + bh + 18  # the detonator housing, under the wires
+    hh = 66
+    h = hy + hh + 36
+    tapes = "".join(
+        f'<rect x="{x:.1f}" y="{y:g}" width="26" height="11" fill="#22231F" stroke="#0E0F0C" stroke-width=".8"/>'
+        f'<path d="M{x + 3:.1f},{y + 3:g} H{x + 23:.1f} M{x + 3:.1f},{y + 7:g} H{x + 23:.1f}" stroke="#3A3B35" stroke-width=".8"/>'
+        for x in (bx + bw * .16, bx + bw * .5 - 13, bx + bw * .84 - 26) for y in (by - 3, by + bh - 8))
+    seams = "".join(f'<path d="M{bx + bw * k:.1f},{by + 1:g} V{by + 8:g} M{bx + bw * k:.1f},{by + bh - 8:g} V{by + bh - 1:g}" '
+                    'stroke="#2C2B18" stroke-width="1.5"/>' for k in (.25, .5, .75))
+    wires = "".join(
+        f'<path d="M{x0:.1f},{by + bh:g} C{x0:.1f},{by + bh + 12:g} {x1:.1f},{hy - 10:g} {x1:.1f},{hy + 2:g}" fill="none" '
+        f'stroke="#0B0B0A" stroke-width="4.6"/>'
+        f'<path d="M{x0:.1f},{by + bh:g} C{x0:.1f},{by + bh + 12:g} {x1:.1f},{hy - 10:g} {x1:.1f},{hy + 2:g}" fill="none" '
+        f'stroke="{c}" stroke-width="2.8"/>'
+        for x0, x1, c in ((bx + 40, MARGIN + 12, "#D93B30"), (bx + 62, MARGIN + 30, "#E8C33A"), (bx + 84, MARGIN + 48, "#2F6FD6"),
+                          (bx + bw - 60, W - MARGIN - 30, "#D93B30"), (bx + bw - 38, W - MARGIN - 12, "#2F6FD6")))
     screen = (
         TAC_DEFS
         + f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="url(#tmetal)" stroke="{EDGE_LO}" stroke-width="2"/>'
         + f'<rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="14" fill="url(#tbrush)"/>'
-        + f'<rect x="{MARGIN - 14}" y="{b.y0 - 14:g}" width="{W - 2 * MARGIN + 28}" height="{bar_y - b.y0 + 34:g}" rx="8" '
-        f'fill="#141210" stroke="{EDGE_LO}" stroke-width="2"/>'
-        + f'<path d="M{MARGIN - 6},{bar_y + 20:g} H{W - MARGIN + 6}" stroke="{EDGE_HI}" stroke-opacity=".7"/>'
+        + '<defs><linearGradient id="c4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B6A40"/>'
+        '<stop offset="1" stop-color="#45442A"/></linearGradient>'
+        '<linearGradient id="c4box" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34383A"/>'
+        '<stop offset="1" stop-color="#1D2022"/></linearGradient></defs>'
+        + f'<rect x="{bx}" y="{by:g}" width="{bw}" height="{bh:g}" rx="5" fill="url(#c4)" stroke="#1F1E10" stroke-width="2"/>'
+        + seams
+        + f'<rect x="{bx + 8}" y="{by + 9:g}" width="{bw - 16}" height="{bh - 18:g}" rx="3" fill="#141210" stroke="#1F1E10" stroke-width="1.5"/>'
+        + tapes + wires
+        + f'<rect x="{bx}" y="{hy:g}" width="{bw}" height="{hh}" rx="7" fill="url(#c4box)" stroke="{EDGE_LO}" stroke-width="2"/>'
+        + f'<path d="M{bx + 6},{hy + 2:g} H{bx + bw - 6}" stroke="{EDGE_HI}" stroke-opacity=".8"/>'
+        + "".join(_screw(x, y, 2.6) for x, y in ((bx + 7, hy + 7), (bx + bw - 7, hy + 7), (bx + 7, hy + hh - 7), (bx + bw - 7, hy + hh - 7)))
         + "".join(_screw(x, y, 3.2) for x, y in ((14, 14), (W - 14, 14), (14, h - 14), (W - 14, h - 14)))
     )
     cp = _copy(stats, "scifi_hud", opts, len(b.active), b.total, len(b.active))
@@ -539,13 +566,53 @@ def _defuse_protocol(stats: UserStats, opts: RenderOptions) -> str:
         f'<polygon points="0,{bottom + 4:g} {s * .45:.1f},{bottom + 4 + s * .7:.1f} {-s * .45:.1f},{bottom + 4 + s * .7:.1f}" '
         f'fill="{AMBER}"/></g>'
     )
-    bar_w = W / 2 - MARGIN
+
+    # the detonator: keypad, countdown, LEDs, defuse bar and the count of armed days
+    kx, ky, kw, kh, kg = bx + 16, hy + 8, 17, 10.5, 2.6
+    keys = []
+    for i, label in enumerate("123456789*0#"):
+        x, y = kx + (i % 3) * (kw + kg), ky + (i // 3) * (kh + kg)
+        keys.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{kw}" height="{kh}" rx="2" fill="#2A2E30" stroke="#0B0C0D" stroke-width=".8"/>'
+                    f'<rect class="kp" style="animation-delay:{(i * 7 % 12) * .27:.2f}s" x="{x:.1f}" y="{y:.1f}" width="{kw}" '
+                    f'height="{kh}" rx="2" fill="{AMBER}" opacity="0"/>'
+                    f'<text x="{x + kw / 2:.1f}" y="{y + kh - 2.4:.1f}" text-anchor="middle" font-family="{esc(MONO)}" '
+                    f'font-size="8.5" font-weight="700" fill="#D8D0BE">{label}</text>')
+    lx, ly, lw, lh = kx + 3 * (kw + kg) + 14, hy + 9, 128, 48
+    end_t = duration * end_pct / 100
+    n = max(1, round(end_t))
+    clock = []
+    for i in range(n):  # one reading per second down to 1, then 00:00 in green once defused
+        a, z = i * end_pct / n, (i + 1) * end_pct / n
+        css += (f".cd{i}{{animation:cd{i} {duration:.2f}s steps(1) infinite}}"
+                f"@keyframes cd{i}{{0%{{opacity:{1 if i == 0 else 0}}}{a:.2f}%{{opacity:1}}{z:.2f}%,100%{{opacity:0}}}}")
+        clock.append(f'<text class="cd{i}" opacity="{1 if i == 0 else 0}" x="{lx + lw / 2:g}" y="{ly + 34:g}" text-anchor="middle" '
+                     f'font-family="{esc(MONO)}" font-size="30" font-weight="800" fill="#FF3B30" filter="url(#glow)">'
+                     f"00:{n - i:02d}</text>")
+    css += (f".ok{{animation:ok {duration:.2f}s steps(1) infinite}}@keyframes ok{{0%{{opacity:0}}{end_pct:.2f}%,100%{{opacity:1}}}}"
+            f".armed{{animation:armed {duration:.2f}s steps(1) infinite}}@keyframes armed{{0%{{opacity:1}}{end_pct:.2f}%,100%{{opacity:0}}}}"
+            ".blink{animation:blink .9s steps(1) infinite}@keyframes blink{50%{opacity:.15}}"
+            ".kp{animation:kp 3.24s linear infinite}@keyframes kp{0%,100%{opacity:0}2%{opacity:.85}7%{opacity:0}}")
+    clock.append(f'<text class="ok" opacity="0" x="{lx + lw / 2:g}" y="{ly + 34:g}" text-anchor="middle" font-family="{esc(MONO)}" '
+                 f'font-size="30" font-weight="800" fill="{GREEN}" filter="url(#glow)">00:00</text>')
+    led_x = lx + lw + 16
+    bar_x = led_x + 16
+    nixie_x = W - MARGIN - 4 * 14.4 + 4
+    bar_w = nixie_x - bar_x - 18
     parts.append(
-        f'<rect x="{MARGIN}" y="{bar_y:g}" width="{bar_w:g}" height="10" fill="#0E0C0A" stroke="{AMBER}" stroke-opacity=".8"/>'
-        f'<rect class="fill" x="{MARGIN + 2}" y="{bar_y + 2:g}" width="{bar_w - 4:g}" height="6" fill="{AMBER}"/>'
+        "".join(keys)
+        + f'<rect x="{lx}" y="{ly:g}" width="{lw}" height="{lh}" rx="4" fill="#160505" stroke="#000" stroke-width="2"/>'
+        + f'<text x="{lx + lw / 2:g}" y="{ly + 34:g}" text-anchor="middle" font-family="{esc(MONO)}" font-size="30" '
+        f'font-weight="800" fill="#FF3B30" opacity=".08">88:88</text>'
+        + "".join(clock)
+        + f'<circle cx="{led_x}" cy="{hy + 22:g}" r="5" fill="#3A0B0B" stroke="#000"/>'
+        + f'<g class="armed"><circle class="blink" cx="{led_x}" cy="{hy + 22:g}" r="4" fill="#FF3B30" filter="url(#glow)"/></g>'
+        + f'<circle cx="{led_x}" cy="{hy + 44:g}" r="5" fill="#0B2A16" stroke="#000"/>'
+        + f'<circle class="ok" opacity="0" cx="{led_x}" cy="{hy + 44:g}" r="4" fill="{GREEN}" filter="url(#glow)"/>'
+        + f'<rect x="{bar_x:g}" y="{hy + 28:g}" width="{bar_w:g}" height="10" fill="#0E0C0A" stroke="{AMBER}" stroke-opacity=".8"/>'
+        + f'<rect class="fill" x="{bar_x + 2:g}" y="{hy + 30:g}" width="{bar_w - 4:g}" height="6" fill="{AMBER}"/>'
     )
     digits = f"{min(len(b.active), 9999):04d}"
-    parts.append(_nixie(W - MARGIN - 4 * 14.4, bar_y - 3, digits, 16))
+    parts.append(_nixie(nixie_x, hy + 18, digits, 16))
     return svg_document(W, round(h), "".join(parts), style=css, title=cp.svg_title, desc=cp.desc)
 
 

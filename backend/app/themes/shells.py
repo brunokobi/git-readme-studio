@@ -98,7 +98,8 @@ def _neon(mode: str):
 def _tactical(mode: str):
     """Tactical Ops: a target lock. The four corner brackets of a gun sight close in on the card from outside,
     flash bright when they lock, hold, then open again; the tick marks in the middle of each edge blink with the
-    lock. All on the frame, off the text. With motion off the sight rests locked."""
+    lock. All on the frame, off the text. With motion off the sight rests locked. Under it, one gunmetal plate
+    screwed down all round holds every section."""
     shell = _generic("scifi_hud", mode)
     st = style_for("scifi_hud", mode)
     arm, e = 46, 5  # bracket arm length, inset from the image edge when locked
@@ -126,7 +127,32 @@ def _tactical(mode: str):
                 f'<g pointer-events="none">{corner(e, e, 1, 1)}{corner(w - e, e, -1, 1)}{corner(e, h - e, 1, -1)}'
                 f'{corner(w - e, h - e, -1, -1)}{ticks}</g>')
 
-    return Shell(pad=shell.pad, back=shell.back, front=front, radius=shell.radius, sign_color=shell.sign_color)
+    def screw(cx: float, cy: float, turn: float) -> str:
+        r = 4.6
+        return (f'<circle cx="{cx:g}" cy="{cy + .8:g}" r="{r + .8}" fill="#000" fill-opacity=".45"/>'
+                f'<circle cx="{cx:g}" cy="{cy:g}" r="{r}" fill="url(#tqscrew)" stroke="#090B0A"/>'
+                f'<path d="M{cx - r * .62:.1f},{cy:g} H{cx + r * .62:.1f}" stroke="#090B0A" stroke-width="1.3" '
+                f'transform="rotate({turn:g} {cx:g} {cy:g})"/>')
+
+    def back(w: int, h: int) -> str:
+        """One gunmetal plate under everything: brushed, bevelled, and screwed down all round, so every section
+        reads as a screen set into the same panel."""
+        e = 8  # screws sit in the margin, clear of the sight's brackets and of the edge ticks
+        tops = [x for x in (w * .1, w * .3, w * .7, w * .9)]
+        sides = [y for y in (h * k / 8 for k in range(1, 8)) if abs(y - h / 2) > 30 and 60 < y < h - 60]
+        heads = ([(x, e) for x in tops] + [(x, h - e) for x in tops] + [(e, y) for y in sides] + [(w - e, y) for y in sides])
+        return ('<defs><linearGradient id="tqmetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D3430"/>'
+                '<stop offset="1" stop-color="#191D1B"/></linearGradient>'
+                '<pattern id="tqbrush" width="8" height="3" patternUnits="userSpaceOnUse">'
+                '<rect width="8" height="1" fill="#FFFFFF" opacity=".03"/></pattern>'
+                '<linearGradient id="tqscrew" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A948C"/>'
+                '<stop offset=".5" stop-color="#4C544E"/><stop offset="1" stop-color="#1E2320"/></linearGradient></defs>'
+                f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="12" fill="url(#tqmetal)" stroke="#090B0A" stroke-width="2"/>'
+                f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="12" fill="url(#tqbrush)"/>'
+                f'<rect x="3" y="3" width="{w - 6}" height="{h - 6}" rx="10" fill="none" stroke="#48514B" stroke-opacity=".8"/>'
+                + "".join(screw(x, y, (i * 37) % 180) for i, (x, y) in enumerate(heads)))
+
+    return Shell(pad=shell.pad, back=back, front=front, radius=shell.radius, sign_color=shell.sign_color)
 
 
 def _football(mode: str):
