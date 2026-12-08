@@ -211,9 +211,16 @@ def _anime(mode: str):
                 '</radialGradient>'
                 '<radialGradient id="anhaze" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#4C1D95" stop-opacity=".45"/>'
                 '<stop offset="1" stop-color="#4C1D95" stop-opacity="0"/></radialGradient>'
-                f'<clipPath id="anclip"><rect width="{w}" height="{h}" rx="12"/></clipPath></defs>'
+                # the smoke stays between the bars: it fades out before the top and bottom strips, which hold
+                # only the neon bars on the dark ground
+                f'<linearGradient id="anfade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{h}">'
+                f'<stop offset="{44 / h:.4f}" stop-color="#fff" stop-opacity="0"/><stop offset="{76 / h:.4f}" stop-color="#fff"/>'
+                f'<stop offset="{1 - 76 / h:.4f}" stop-color="#fff"/><stop offset="{1 - 44 / h:.4f}" stop-color="#fff" stop-opacity="0"/>'
+                '</linearGradient>'
+                f'<mask id="anmask" maskUnits="userSpaceOnUse" x="0" y="0" width="{w}" height="{h}">'
+                f'<rect width="{w}" height="{h}" fill="url(#anfade)"/></mask></defs>'
                 f'<rect width="{w}" height="{h}" rx="12" fill="{NIGHT}"/>'
-                f'<g clip-path="url(#anclip)"><rect width="{w}" height="{h}" fill="url(#anhaze)"/>{smoke(w, h)}</g>'
+                f'<g mask="url(#anmask)"><rect width="{w}" height="{h}" fill="url(#anhaze)"/>{smoke(w, h)}</g>'
                 + pillars + _neon_bar(w, 22, inset=10) + _neon_bar(w, h - 22, flip=True, inset=10))  # edge to edge
 
     return Shell(pad=44, back=back, gap=16, radius=10, sign_color="#000000")
