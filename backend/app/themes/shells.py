@@ -266,7 +266,7 @@ def _kawaii(mode: str):
 
     def heart_at(cx: float, cy: float, k: float) -> str:
         return (f'<path d="M{cx},{cy + k * .55} C{cx - k * 1.1},{cy - k * .2} {cx - k * .55},{cy - k} {cx},{cy - k * .4} '
-                f'C{cx + k * .55},{cy - k} {cx + k * 1.1},{cy - k * .2} {cx},{cy + k * .55}z" fill="{heart}"/>')
+                f'C{cx + k * .55},{cy - k} {cx + k * 1.1},{cy - k * .2} {cx},{cy + k * .55}z" fill="{heart}" class="kbeat"/>')
 
     def sparkle(cx: float, cy: float, k: float, delay: float) -> str:
         return (f'<path class="kt" style="animation-delay:{delay:.1f}s" d="M{cx},{cy - k} Q{cx},{cy} {cx + k},{cy} '
@@ -290,6 +290,9 @@ def _kawaii(mode: str):
                            ((w * .25, 13, 5, 0), (w * .75, 13, 5, .9), (13, h * .33, 4, .4), (w - 13, h * .5, 5, 1.3),
                             (13, h * .7, 5, 1.8), (w - 13, h * .2, 4, .6), (w * .4, h - 12, 4, 1.1), (w * .62, h - 12, 5, .2)))
         return (f"<style>.kt{{transform-box:fill-box;transform-origin:center;animation:kt 2.4s ease-in-out infinite}}"
+                ".kbeat{transform-box:fill-box;transform-origin:center;animation:kbeat 1.6s ease-in-out infinite}"
+                "@keyframes kbeat{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.22)}24%{transform:scale(.95)}"
+                "32%{transform:scale(1.12)}}"
                 f"@keyframes kt{{50%{{opacity:.2;transform:scale(.5)}}}}</style>"
                 f'<rect width="{w}" height="{h}" fill="none"/>'  # the frame's bounds; the scalloped lace sits inside
                 f'<g fill="{scallop}">{"".join(edge)}</g>'

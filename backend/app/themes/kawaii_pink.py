@@ -345,8 +345,12 @@ def symbols(pal: Palette) -> str:
     return (
         f'<radialGradient id="kpPearl" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="{pal.pearl[0]}"/>'
         f'<stop offset=".55" stop-color="{pal.pearl[1]}"/><stop offset="1" stop-color="{pal.pearl[2]}"/></radialGradient>'
-        f'<symbol id="kh" viewBox="-1.1 -1.1 2.2 2.2" overflow="visible"><path d="{HEART_D}" fill="currentColor"/>'
-        f'<ellipse cx="-.48" cy="-.5" rx=".24" ry=".13" transform="rotate(-38 -.48 -.5)" {hl}/></symbol>'
+        # every heart beats: a double thump, then a rest (the same beat for all, like one heartbeat)
+        "<style>.khb{transform-box:fill-box;transform-origin:center;animation:khb 1.6s ease-in-out infinite}"
+        "@keyframes khb{0%,40%,100%{transform:scale(1)}12%{transform:scale(1.2)}24%{transform:scale(.96)}"
+        "32%{transform:scale(1.12)}}</style>"
+        f'<symbol id="kh" viewBox="-1.1 -1.1 2.2 2.2" overflow="visible"><g class="khb"><path d="{HEART_D}" fill="currentColor"/>'
+        f'<ellipse cx="-.48" cy="-.5" rx=".24" ry=".13" transform="rotate(-38 -.48 -.5)" {hl}/></g></symbol>'
         f'<symbol id="kho" viewBox="-1.1 -1.1 2.2 2.2" overflow="visible"><path d="{HEART_D}" fill="none" '
         'stroke="currentColor" stroke-width=".16"/></symbol>'
         '<symbol id="kb" viewBox="-1.25 -1.1 2.5 2.2" overflow="visible">'

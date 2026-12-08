@@ -198,12 +198,13 @@ def _app_bar(h: int, st: BadgeStyle) -> str:
 
 
 def _lace(h: int, st: BadgeStyle) -> str:
-    """Parchment sheet with a lace scallop edge on top and pearls on the corners (kawaii_pink)."""
+    """Pink sheet with a lace scallop edge on top and pearls on the corners (kawaii_pink), in the same colours as
+    the main card's background, so every card of the profile shares it."""
     from .kawaii_pink import DARK, LIGHT, symbols
 
     dark = st.bg.upper() == DARK.bg_top.upper()
     pal = DARK if dark else LIGHT
-    paper, edge, lace = ("#3A1733", "#8A4A7A", "#5A2450") if dark else ("#FBF1DF", "#E2C08F", "#FFFFFF")
+    edge, lace = (pal.stroke, "#5A2450") if dark else (pal.stroke, "#FFFFFF")
     x0, y0, w, hh = 12, 14, W - 24, h - 26
     scallops = "".join(f"M{x},{y0 + 2} a7,7 0 0 1 14,0" for x in range(x0 + 6, x0 + w - 18, 14))
     holes = "".join(f'<circle cx="{x + 7}" cy="{y0 - 1.5}" r="1.5"/>' for x in range(x0 + 6, x0 + w - 18, 14))
@@ -214,11 +215,15 @@ def _lace(h: int, st: BadgeStyle) -> str:
         f'<path d="M{W - 150 + i * 22},{h - 12} a11,11 0 0 1 22,0" fill="none" stroke="{edge}" stroke-opacity=".35"/>'
         for i in range(6)
     )
-    return (f"<defs>{symbols(pal)}</defs>"
+    return (f"<defs>{symbols(pal)}"
+            f'<linearGradient id="kpPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{pal.bg_top}"/>'
+            f'<stop offset="1" stop-color="{pal.bg_bot}"/></linearGradient></defs>'
             f'<rect x="2" y="2" width="{W - 4}" height="{h - 4}" rx="17" fill="{frame[0]}"/>'
             f'<path d="{scallops}Z" fill="{lace}" stroke="{frame[1]}" stroke-width="1"/>'
             f'<g fill="{frame[1]}" fill-opacity=".7">{holes}</g>'
-            f'<rect x="{x0}" y="{y0}" width="{w}" height="{hh}" rx="8" fill="{paper}" stroke="{edge}" stroke-width="1.5"/>'
+            f'<rect x="{x0}" y="{y0}" width="{w}" height="{hh}" rx="8" fill="url(#kpPaper)"/>'
+            f'<rect x="{x0}" y="{y0}" width="{w}" height="{hh}" rx="8" fill="{pal.panel}" fill-opacity=".55" stroke="{edge}" '
+            'stroke-width="1.5"/>'
             f'<rect x="{x0 + 5}" y="{y0 + 10}" width="{w - 10}" height="{hh - 15}" rx="5" fill="none" stroke="{edge}" '
             'stroke-opacity=".45" stroke-dasharray="4 3"/>'
             f'{waves}{pearls}')
