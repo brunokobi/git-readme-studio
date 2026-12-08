@@ -54,6 +54,46 @@ def _matrix(mode: str):
                  radius=shell.radius, sign_color=shell.sign_color)
 
 
+def _neon(mode: str):
+    """Neon Sunset: a police siren. Every few seconds a red light sweeps the card one way and a blue one the
+    other, faint enough to read through, while the frame's edges flash red and blue in the margins. With motion
+    off nothing shows: the lights rest outside the card and the flashes are dark."""
+    shell = _generic("neon_sunset", mode)
+    red, blue = "#FF2D55", "#2D7BFF"
+    style = ("<style>.snr,.snb{animation:6s ease-in-out infinite}.snr{animation-name:snr}.snb{animation-name:snb}"
+             ".snfr,.snfb{opacity:0;animation:6s linear infinite}.snfr{animation-name:snfr}.snfb{animation-name:snfb}"
+             "@keyframes snfr{0%,2%,6%,10%,100%{opacity:0}3%,5%,7%,9%{opacity:.9}}"
+             "@keyframes snfb{0%,50%,52%,56%,60%,100%{opacity:0}53%,55%,57%,59%{opacity:.9}}</style>")
+
+    def back(w: int, h: int) -> str:
+        frame = shell.back(w, h)
+        edge = (f'<rect x="2" y="2" width="{w - 4}" height="{h - 4}" rx="15" fill="none" stroke-width="4" '
+                f'filter="url(#snglow)"')
+        return (frame + '<defs><filter id="snglow" x="-5%" y="-5%" width="110%" height="110%">'
+                '<feGaussianBlur stdDeviation="3"/></filter></defs>'
+                f'{edge} class="snfr" stroke="{red}"/>{edge} class="snfb" stroke="{blue}"/>')
+
+    def front(w: int, h: int) -> str:
+        band = 260
+
+        def light(cls: str, color: str) -> str:
+            return (f'<g class="{cls}"><rect x="{-band - 120}" y="-60" width="{band}" height="{h + 120}" '
+                    f'fill="url(#sn{cls[-1]}g)"/></g>')
+
+        travel = w + band + 260
+        keys = (f"@keyframes snr{{0%{{transform:translateX(0)}}35%,100%{{transform:translateX({travel}px)}}}}"
+                f"@keyframes snb{{0%,50%{{transform:translateX({travel}px)}}85%,100%{{transform:translateX(0)}}}}")
+        grad = "".join(
+            f'<linearGradient id="sn{k}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c}" stop-opacity="0"/>'
+            f'<stop offset=".5" stop-color="{c}" stop-opacity=".16"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></linearGradient>'
+            for k, c in (("r", red), ("b", blue)))
+        return (f"{style.replace('</style>', keys + '</style>')}<defs>{grad}"
+                f'<clipPath id="snclip"><rect width="{w}" height="{h}" rx="16"/></clipPath></defs>'
+                f'<g clip-path="url(#snclip)" pointer-events="none">{light("snr", red)}{light("snb", blue)}</g>')
+
+    return Shell(pad=shell.pad, back=back, front=front, radius=shell.radius, sign_color=shell.sign_color)
+
+
 def _football(mode: str):
     """Football Card: the frame is a pitch. Mown grass stripes and the white lines of a field: touchlines all
     round, corner arcs, the goal areas at the top and bottom, the halfway line and centre circle, which show in
@@ -164,6 +204,8 @@ def shell_for(theme_id: str, mode: str, stats: UserStats, native_light: bool) ->
         shell = _matrix(mode)
     elif theme_id == "football_manager":
         shell = _football(mode)
+    elif theme_id == "neon_sunset":
+        shell = _neon(mode)
     elif theme_id == "kawaii_pink":
         shell = _kawaii(mode)
     elif theme_id == "rpg":
