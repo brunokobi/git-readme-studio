@@ -81,7 +81,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | **Football Card** · `football_manager` | **Arcade** · `arcade · layout=compact` |
 |:---:|:---:|
 | <img src="docs/themes/football_manager.png" alt="football_manager" width="400" /> | <img src="docs/themes/arcade_compact.png" alt="arcade · layout=compact" width="400" /> |
-| Carta de jogador em três modelos com moldura dourada (preta, azul ou branca, pelo geral), moldura quadriculada, estilos de entrosamento em ícones, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
+| Carta de jogador em três modelos com moldura dourada (preta, azul ou branca, pelo geral), que chega virada para baixo e vira ao carregar, moldura quadriculada, estilos de entrosamento em ícones, calendário e elenco top 10 | Exemplo do layout compacto, para quem prefere um card menor |
 
 | **Anime Hero** · `anime` | **Anime Hero** · `anime · layout=compact` |
 |:---:|:---:|

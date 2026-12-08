@@ -349,6 +349,12 @@ STYLE = (
     "@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}"
     ".live{animation:live 1.4s ease-in-out infinite}@keyframes live{50%{opacity:.25}}"
     ".beam{animation:beam 6s ease-in-out infinite alternate}@keyframes beam{from{opacity:.05}to{opacity:.16}}"
+    # the player card turns over once as the image loads: back narrows away, then the face opens out
+    ".flipb,.flipf{transform-box:fill-box;transform-origin:center}"
+    ".flipb{animation:flipb 1.4s ease-in both}"
+    "@keyframes flipb{0%,35%{transform:scaleX(1);opacity:1}70%{transform:scaleX(0);opacity:1}71%,100%{transform:scaleX(0);opacity:0}}"
+    ".flipf{animation:flipf 1.4s ease-out both}"
+    "@keyframes flipf{0%,70%{transform:scaleX(0)}88%{transform:scaleX(1.06)}100%{transform:scaleX(1)}}"
 )
 
 
@@ -708,7 +714,28 @@ class FootballManagerTheme(Theme):
             f'<text x="{x + w / 2}" y="{y + 346}" text-anchor="middle" class="s" font-size="{tier_size}" font-weight="700"'
             f'{_ls(2, lang)} fill="{ink}" fill-opacity=".75">{esc(_fit(tier_name, w - 60, tier_size, 0 if lang in NO_SPACING else 2))}</text>'
         )
-        return "".join(out)
+        return self._flip(x, y, w, h, path, c3, accent, "".join(out))
+
+    @staticmethod
+    def _flip(x: float, y: float, w: float, h: float, path: str, base: str, accent: str, front: str) -> str:
+        """The card is dealt face down and turns over as the image loads: its back (a dark pitch-green shield with
+        a ball emblem) narrows to nothing, then the face opens out. It plays once. With motion off only the face
+        shows."""
+        cx, cy = x + w / 2, y + h / 2
+        stripes = "".join(f'<rect x="{x + i * 22}" y="{y - 10}" width="11" height="{h + 20}" fill="#FFFFFF" fill-opacity=".04"/>'
+                          for i in range(0, int(w / 22) + 1))
+        ball = (f'<circle cx="{cx}" cy="{cy - 10}" r="34" fill="#F8FAFC" stroke="{accent}" stroke-width="3"/>'
+                f'<path d="M{cx},{cy - 26} l15,11 -6,18 h-18 l-6,-18z" fill="#0F172A"/>'
+                + "".join(f'<path d="M{cx + 34 * dx:.1f},{cy - 10 + 34 * dy:.1f} l{-9 * dx:.1f},{-9 * dy:.1f}" stroke="#0F172A" '
+                          'stroke-width="2.5"/>' for dx, dy in ((0, -1), (.95, -.31), (.59, .81), (-.59, .81), (-.95, -.31))))
+        back = ('<defs><linearGradient id="cardback" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14532D"/>'
+                f'<stop offset="1" stop-color="#052E16"/></linearGradient><clipPath id="backclip"><path d="{path}"/></clipPath></defs>'
+                f'<path d="{path}" fill="url(#cardback)" stroke="{accent}" stroke-width="3"/>'
+                f'<g clip-path="url(#backclip)">{stripes}'
+                f'<circle cx="{cx}" cy="{cy - 10}" r="64" fill="none" stroke="#F8FAFC" stroke-opacity=".5" stroke-width="2"/>'
+                f'<path d="M{x},{cy - 10} H{x + w}" stroke="#F8FAFC" stroke-opacity=".5" stroke-width="2"/></g>' + ball)
+        return (f'<g class="flipb" opacity="0">{back}</g>'
+                f'<g class="flipf">{front}</g>')
 
     def _stat_box(self, bx: float, by: float, bh: float, label: str, value: int, size: float, lang: str) -> str:
         spacing = 0 if lang in NO_SPACING else 0.8
