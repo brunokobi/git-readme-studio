@@ -885,8 +885,12 @@ def _bow_hunt(stats: UserStats, opts: RenderOptions) -> str:
     band_h = 86 if b.active else 0
     h = band_y + band_h + (44 if b.active else 38)
     cp = _copy(stats, "kawaii_pink", opts, len(b.active), b.total, len(b.active))
-    deco = (f"<defs>{symbols(kp)}</defs>"
-            + pearl_frame(9, 9, W - 18, h - 18, 12, 3.2, 1.4))
+    deco = (f"<defs>{symbols(kp)}"
+            f'<linearGradient id="kpGame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{kp.card_top}"/>'
+            f'<stop offset="1" stop-color="{kp.card_bot}"/></linearGradient></defs>'
+            # a card like the main card's windows, so the game matches them
+            + f'<rect x="9" y="9" width="{W - 18}" height="{h - 18:g}" rx="14" fill="url(#kpGame)" stroke="{kp.stroke}" stroke-width="1.4"/>'
+            + pearl_frame(14, 14, W - 28, h - 28, 10, 3.2, 1.4))
     parts = _frame(b, h, cp, opts.lang, legend_on=False, extra_bg=deco)
     tiles = ("#FFF4F8", "#FFE4EF") if light else ("#3A1534", "#4A1B42")
     parts.append("".join(

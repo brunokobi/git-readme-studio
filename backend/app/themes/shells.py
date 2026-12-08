@@ -23,7 +23,7 @@ INSETS: dict[str, dict[str, float | tuple[float, float, float]]] = {
     "scifi_hud": {"card": 9, "panel": 14, "news": (31, 27, 41)},
     "tcg_card": {"card": 16, "panel": 11, "news": 9},
     "football_manager": {"card": 14},
-    "kawaii_pink": {"card": 18, "game": 8, "panel": 14, "news": 14},
+    "kawaii_pink": {"card": 18, "game": 7, "panel": (10, 12, 10), "news": (10, 12, 10)},  # keep each card's pink rim
     "anime": {"card": (34, 48, 48)},  # the neon bars and pillars move out to the shell
     "fluent": {"card": 1},
     "material": {"card": 1},

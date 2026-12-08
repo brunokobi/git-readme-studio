@@ -198,8 +198,8 @@ def _app_bar(h: int, st: BadgeStyle) -> str:
 
 
 def _lace(h: int, st: BadgeStyle) -> str:
-    """Pink sheet with a lace scallop edge on top and pearls on the corners (kawaii_pink), in the same colours as
-    the main card's background, so every card of the profile shares it."""
+    """A card like the main card's windows (soft white-to-pink, pink rounded border) with a lace scallop edge on
+    top and pearls on the corners (kawaii_pink), so every card of the profile looks alike."""
     from .kawaii_pink import DARK, LIGHT, symbols
 
     dark = st.bg.upper() == DARK.bg_top.upper()
@@ -216,14 +216,12 @@ def _lace(h: int, st: BadgeStyle) -> str:
         for i in range(6)
     )
     return (f"<defs>{symbols(pal)}"
-            f'<linearGradient id="kpPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{pal.bg_top}"/>'
-            f'<stop offset="1" stop-color="{pal.bg_bot}"/></linearGradient></defs>'
+            f'<linearGradient id="kpPaper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{pal.card_top}"/>'
+            f'<stop offset="1" stop-color="{pal.card_bot}"/></linearGradient></defs>'
             f'<rect x="2" y="2" width="{W - 4}" height="{h - 4}" rx="17" fill="{frame[0]}"/>'
             f'<path d="{scallops}Z" fill="{lace}" stroke="{frame[1]}" stroke-width="1"/>'
             f'<g fill="{frame[1]}" fill-opacity=".7">{holes}</g>'
-            f'<rect x="{x0}" y="{y0}" width="{w}" height="{hh}" rx="8" fill="url(#kpPaper)"/>'
-            f'<rect x="{x0}" y="{y0}" width="{w}" height="{hh}" rx="8" fill="{pal.panel}" fill-opacity=".55" stroke="{edge}" '
-            'stroke-width="1.5"/>'
+            f'<rect x="{x0}" y="{y0}" width="{w}" height="{hh}" rx="14" fill="url(#kpPaper)" stroke="{edge}" stroke-width="1.4"/>'
             f'<rect x="{x0 + 5}" y="{y0 + 10}" width="{w - 10}" height="{hh - 15}" rx="5" fill="none" stroke="{edge}" '
             'stroke-opacity=".45" stroke-dasharray="4 3"/>'
             f'{waves}{pearls}')
