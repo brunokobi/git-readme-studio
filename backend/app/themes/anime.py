@@ -179,10 +179,11 @@ def _flame(x: float, y: float, s: float, flip: bool = False, delay: float = 0) -
     return f'<path class="flick" style="animation-delay:{delay:.1f}s" d="{d}" fill="url(#flame)" opacity=".75"/>'
 
 
-def _neon_bar(w: int, y: float, flip: bool = False) -> str:
-    """Thick violet neon bar with notched tech ends and a band of light sweeping along it."""
+def _neon_bar(w: int, y: float, flip: bool = False, inset: float = 26) -> str:
+    """Thick violet neon bar with notched tech ends and a band of light sweeping along it, `inset` in from
+    each side."""
     k = -1 if flip else 1
-    x0, x1 = 26, w - 26
+    x0, x1 = inset, w - inset
     t = 12  # bar thickness
     yb = y + k * t
     body = (f"M{x0 + 30},{y} H{w / 2 - 150} l14,{-k * 6} H{w / 2 + 136} l14,{k * 6} H{x1 - 30} L{x1},{y + k * 8} "
