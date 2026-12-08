@@ -130,3 +130,46 @@ def sign(svg: str, color: str = "#8B949E", place: tuple[str, float] = ("center",
             f'font-size="8.5" letter-spacing=".4" fill="{color}" fill-opacity="{opacity}" aria-hidden="true">{SIGNATURE}</text>')
     i = svg.rindex("</svg>")
     return svg[:i] + text + svg[i:]
+
+
+# --------------------------------------------------------------------------- digital rain (Matrix BK)
+
+RAIN_GLYPHS = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789Z:=*+¦|"
+
+
+def digital_rain(seed: str, x: float, y: float, w: float, h: float, *, opacity: float = 0.3, size: float = 13,
+                 density: float = 0.55, uid: str = "mr") -> str:
+    """Columns of green glyphs falling down the area, each with a bright head and a trail that fades out.
+    Every column falls at its own speed from a random point of its cycle, so the rain is already running when
+    the image appears; without motion the columns simply hang where they are. ``uid`` keeps ids apart when
+    an image holds more than one rain."""
+    import random as _random
+
+    rng = _random.Random(f"rain:{seed}:{w:.0f}x{h:.0f}")
+    step = size * 1.15
+    cols = int(w // step)
+    out = []
+    for c in range(cols):
+        if rng.random() > density:
+            continue
+        n = rng.randint(6, max(7, int(h / size / 2.2)))
+        length = n * size
+        cx = x + c * step + step / 2
+        glyphs = "".join(
+            f'<tspan x="{cx:.1f}" dy="{size:g}"{" fill=\"#E9FFEC\"" if i == n - 1 else ""}>'
+            f'{rng.choice(RAIN_GLYPHS)}</tspan>' for i in range(n))
+        dur = rng.uniform(5.5, 12)
+        rest = y + rng.uniform(-length * .3, h - length * .5)  # where the column sits when nothing moves
+        top, bottom = y - length - rest, y + h - rest  # the fall: from above the area to below it
+        out.append(f'<text class="{uid}c" y="{rest:.1f}" text-anchor="middle" '
+                   f'style="--a:{top:.0f}px;--b:{bottom:.0f}px;animation-duration:{dur:.1f}s;animation-delay:{-rng.uniform(0, dur):.1f}s" '
+                   f'fill="url(#{uid}g)">{glyphs}</text>')
+    return (
+        f'<defs><linearGradient id="{uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00FF41" stop-opacity="0"/>'
+        f'<stop offset=".7" stop-color="#00FF41" stop-opacity=".55"/><stop offset="1" stop-color="#7CFF9B"/></linearGradient>'
+        f'<clipPath id="{uid}k"><rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}"/></clipPath></defs>'
+        f"<style>.{uid}c{{animation:{uid}f 8s linear infinite}}"
+        f"@keyframes {uid}f{{from{{transform:translateY(var(--a))}}to{{transform:translateY(var(--b))}}}}</style>"
+        f'<g clip-path="url(#{uid}k)" opacity="{opacity:g}" font-family="\'MS Gothic\',\'Osaka-Mono\',\'Noto Sans Mono CJK JP\','
+        f'\'DejaVu Sans Mono\',monospace" font-size="{size:g}" font-weight="700">{"".join(out)}</g>'
+    )

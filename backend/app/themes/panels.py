@@ -22,6 +22,7 @@ from .news import (
     _frame,
     _gradient_bar,
     _lace,
+    _matrix,
     _ornaments,
     _scanlines,
     _squad_panel,
@@ -182,7 +183,7 @@ STACK_TEXT: dict[str, dict[str, object]] = {
 
 # Frame decorations without the news-only parts (football's red LIVE box).
 DECOS = {
-    "matrix_8bit": _scanlines, "neon_sunset": _gradient_bar, "rpg": _ornaments, "scifi_hud": _brackets,
+    "matrix_8bit": _matrix, "neon_sunset": _gradient_bar, "rpg": _ornaments, "scifi_hud": _brackets,
     "tcg_card": _ornaments, "football_manager": _squad_panel, "fluent": _app_bar, "kawaii_pink": _lace,
     "anime": _system_window,
 }

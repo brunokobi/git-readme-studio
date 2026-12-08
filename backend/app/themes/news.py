@@ -150,6 +150,13 @@ def _scanlines(h: int, st: BadgeStyle) -> str:
             f'<rect x="2" y="2" width="{W - 4}" height="{h - 4}" fill="url(#scan)"/>')
 
 
+def _matrix(h: int, st: BadgeStyle) -> str:
+    """Matrix BK panels: faint scanlines and the falling green code behind the rows."""
+    from .effects import digital_rain
+
+    return _scanlines(h, st) + digital_rain(f"panel{h}", 2, 2, W - 4, h - 4, opacity=.2)
+
+
 def _squad_board(h: int, st: BadgeStyle) -> str:
     """Checkered frame with a green outline around a dark pitch-green panel, plus the red LIVE box (football)."""
     return _squad_panel(h, st) + f'<rect x="{W - PAD - 92}" y="22" width="92" height="22" rx="3" fill="#DC2626"/>'
@@ -223,7 +230,7 @@ def _initial(i: int, item: NewsItem, tx: dict) -> str:
 
 SKINS: dict[str, Skin] = {
     # a shell command reads the same in every language
-    "matrix_8bit": Skin("> tail -f ai_news.log", lambda i, it, tx: f"[{i + 1:02d}]", _scanlines, "square", cursor=True),
+    "matrix_8bit": Skin("> tail -f ai_news.log", lambda i, it, tx: f"[{i + 1:02d}]", _matrix, "square", cursor=True),
     "neon_sunset": Skin("", lambda i, it, tx: f"{i + 1:02d}", _gradient_bar, "pill"),
     "rpg": Skin("", lambda i, it, tx: ROMAN[i], _ornaments),
     "arcade": Skin("", lambda i, it, tx: tx["ordinal"][i], chip_shape="square", show_score=True),

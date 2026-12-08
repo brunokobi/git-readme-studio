@@ -14,6 +14,7 @@ from ..i18n import fit, pick, text_units
 from ..models import UserStats
 from .base import fit_name, name_of, name_width  # never cut the owner's name or login
 from .base import MONO, SANS, RenderOptions, esc, fmt_int, svg_document
+from .effects import digital_rain
 
 # HUD strings shared by the snake and every mini-game in games.py.
 TEXT: dict[str, dict[str, str]] = {
@@ -224,6 +225,7 @@ def render_snake(stats: UserStats, theme_id: str, opts: RenderOptions) -> str:
     )
     body = [
         f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="14" fill="{pal.bg}" stroke="{pal.border}" stroke-width="2"/>',
+        digital_rain(stats.username, 3, 3, w - 6, h - 6, opacity=.2) if theme_id == "matrix_8bit" else "",
         f'<g font-family="{esc(pal.font)}">{header}',
     ]
     style = []

@@ -45,6 +45,91 @@ def _generic(theme_id: str, mode: str):
     return Shell(pad=16, back=back, radius=10, sign_color=st.sub)
 
 
+def _matrix(mode: str):
+    """Matrix BK: the green code keeps falling in the margins between the sections too."""
+    from .effects import digital_rain
+
+    shell = _generic("matrix_8bit", mode)
+    return Shell(pad=shell.pad, back=lambda w, h: shell.back(w, h) + digital_rain("shell", 3, 3, w - 6, h - 6, opacity=.3, uid="ms"),
+                 radius=shell.radius, sign_color=shell.sign_color)
+
+
+def _football(mode: str):
+    """Football Card: the frame is a pitch. Mown grass stripes and the white lines of a field: touchlines all
+    round, corner arcs, the goal areas at the top and bottom, the halfway line and centre circle, which show in
+    the margins and between the sections."""
+    line = 'fill="none" stroke="#F8FAFC" stroke-opacity=".92" stroke-width="3"'
+
+    def back(w: int, h: int) -> str:
+        m, r = 9, 16  # touchline inset, corner arc radius
+        stripes = "".join(f'<rect x="0" y="{y}" width="{w}" height="30" fill="#166534"/>' for y in range(0, h, 60))
+        mid = h / 2
+        box_w, box_h, small_w, small_h = 300, 96, 150, 40
+        goals = "".join(
+            f'<rect x="{(w - box_w) / 2}" y="{y0}" width="{box_w}" height="{box_h}" {line}/>'
+            f'<rect x="{(w - small_w) / 2}" y="{y1}" width="{small_w}" height="{small_h}" {line}/>'
+            for y0, y1 in ((m, m), (h - m - box_h, h - m - small_h)))
+        corners = (f'<path d="M{m},{m + r} A{r},{r} 0 0 0 {m + r},{m}" {line}/>'
+                   f'<path d="M{w - m - r},{m} A{r},{r} 0 0 0 {w - m},{m + r}" {line}/>'
+                   f'<path d="M{m},{h - m - r} A{r},{r} 0 0 1 {m + r},{h - m}" {line}/>'
+                   f'<path d="M{w - m - r},{h - m} A{r},{r} 0 0 1 {w - m},{h - m - r}" {line}/>')
+        return (f'<clipPath id="pitch"><rect width="{w}" height="{h}" rx="14"/></clipPath>'
+                f'<g clip-path="url(#pitch)"><rect width="{w}" height="{h}" fill="#15803D"/>{stripes}</g>'
+                f'<rect x="{m}" y="{m}" width="{w - 2 * m}" height="{h - 2 * m}" rx="2" {line}/>'
+                f'<line x1="{m}" y1="{mid}" x2="{w - m}" y2="{mid}" {line}/>'
+                f'<circle cx="{w / 2}" cy="{mid}" r="70" {line}/><circle cx="{w / 2}" cy="{mid}" r="4" fill="#F8FAFC"/>'
+                + goals + corners)
+
+    return Shell(pad=24, back=back, radius=8, sign_color="#F0FDF4")
+
+
+def _kawaii(mode: str):
+    """Candy Pink: a cloud-scalloped edge like lace, polka dots on pastel pink, a stitched seam, hearts in the
+    corners, a bow on top and twinkling sparkles."""
+    dark = mode == "dark"
+    base, scallop, dots, stitch, heart, bow = (
+        ("#2A1026", "#5A2450", "#FF7DB8", "#FF7DB8", "#FF7DB8", "#FF5FA8") if dark
+        else ("#FFE4EF", "#FFC2DB", "#FFFFFF", "#FF8FC2", "#FF6FAE", "#FF4F9A"))
+
+    def heart_at(cx: float, cy: float, k: float) -> str:
+        return (f'<path d="M{cx},{cy + k * .55} C{cx - k * 1.1},{cy - k * .2} {cx - k * .55},{cy - k} {cx},{cy - k * .4} '
+                f'C{cx + k * .55},{cy - k} {cx + k * 1.1},{cy - k * .2} {cx},{cy + k * .55}z" fill="{heart}"/>')
+
+    def sparkle(cx: float, cy: float, k: float, delay: float) -> str:
+        return (f'<path class="kt" style="animation-delay:{delay:.1f}s" d="M{cx},{cy - k} Q{cx},{cy} {cx + k},{cy} '
+                f'Q{cx},{cy} {cx},{cy + k} Q{cx},{cy} {cx - k},{cy} Q{cx},{cy} {cx},{cy - k}z" fill="#FFFFFF"/>')
+
+    def back(w: int, h: int) -> str:
+        m, r, step = 9, 8, 15
+        edge = []
+        for x in range(m, w - m + 1, step):
+            edge.append(f'<circle cx="{x}" cy="{m}" r="{r}"/><circle cx="{x}" cy="{h - m}" r="{r}"/>')
+        for y in range(m, h - m + 1, step):
+            edge.append(f'<circle cx="{m}" cy="{y}" r="{r}"/><circle cx="{w - m}" cy="{y}" r="{r}"/>')
+        polka = "".join(f'<circle cx="{x + (9 if (y // 18) % 2 else 0)}" cy="{y}" r="2.2"/>'
+                        for y in range(18, h - 10, 18) for x in range(18, w - 10, 18))
+        cx = w / 2
+        bow_svg = (f'<path d="M{cx},{14} C{cx - 10},{2} {cx - 30},{4} {cx - 28},{14} C{cx - 30},{24} {cx - 10},{26} {cx},{14}z" fill="{bow}"/>'
+                   f'<path d="M{cx},{14} C{cx + 10},{2} {cx + 30},{4} {cx + 28},{14} C{cx + 30},{24} {cx + 10},{26} {cx},{14}z" fill="{bow}"/>'
+                   f'<circle cx="{cx}" cy="14" r="5" fill="{heart}" stroke="#FFFFFF" stroke-width="1.5"/>')
+        hearts = "".join(heart_at(x, y, 9) for x, y in ((17, 18), (w - 17, 18), (17, h - 15), (w - 17, h - 15)))
+        twinkles = "".join(sparkle(x, y, k, d) for x, y, k, d in
+                           ((w * .25, 13, 5, 0), (w * .75, 13, 5, .9), (13, h * .33, 4, .4), (w - 13, h * .5, 5, 1.3),
+                            (13, h * .7, 5, 1.8), (w - 13, h * .2, 4, .6), (w * .4, h - 12, 4, 1.1), (w * .62, h - 12, 5, .2)))
+        return (f"<style>.kt{{transform-box:fill-box;transform-origin:center;animation:kt 2.4s ease-in-out infinite}}"
+                f"@keyframes kt{{50%{{opacity:.2;transform:scale(.5)}}}}</style>"
+                f'<rect width="{w}" height="{h}" fill="none"/>'  # the frame's bounds; the scalloped lace sits inside
+                f'<g fill="{scallop}">{"".join(edge)}</g>'
+                f'<rect x="{m}" y="{m}" width="{w - 2 * m}" height="{h - 2 * m}" fill="{scallop}"/>'
+                f'<rect x="{m + 4}" y="{m + 4}" width="{w - 2 * m - 8}" height="{h - 2 * m - 8}" rx="14" fill="{base}"/>'
+                f'<g fill="{dots}" fill-opacity="{.18 if dark else .75}">{polka}</g>'
+                f'<rect x="{m + 8}" y="{m + 8}" width="{w - 2 * m - 16}" height="{h - 2 * m - 16}" rx="11" fill="none" '
+                f'stroke="{stitch}" stroke-width="1.6" stroke-dasharray="6 5" stroke-linecap="round"/>'
+                + hearts + bow_svg + twinkles)
+
+    return Shell(pad=27, back=back, radius=14, sign_color="#C2185B" if not dark else "#FFB3D9")
+
+
 def _rpg(mode: str):
     def back(w: int, h: int) -> str:
         return (f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="9" fill="#070B22"/>'
@@ -75,6 +160,12 @@ def _tcg(stats: UserStats):
 def shell_for(theme_id: str, mode: str, stats: UserStats, native_light: bool) -> tuple[Shell, dict[str, float]]:
     if theme_id == "tcg_card":
         shell = _tcg(stats)
+    elif theme_id == "matrix_8bit":
+        shell = _matrix(mode)
+    elif theme_id == "football_manager":
+        shell = _football(mode)
+    elif theme_id == "kawaii_pink":
+        shell = _kawaii(mode)
     elif theme_id == "rpg":
         shell = _rpg(mode)
     elif theme_id == "arcade":

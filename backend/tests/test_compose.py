@@ -119,8 +119,9 @@ def test_profile_is_always_one_card_whatever_is_picked(theme_id, query):
     res = client.get(f"/api/demo/profile?theme={theme_id}&{query}")
     root = ElementTree.fromstring(res.text)
     # the shell's frame comes first, straight in the root, and spans the whole image
-    first = next(el for el in root if el.tag.split("}")[1] not in ("title", "desc", "style", "defs"))
-    assert first.tag.endswith("rect") and float(first.get("width")) >= WIDTH - 2
+    first = next(el for el in root if el.tag.split("}")[1] not in ("title", "desc", "style", "defs", "clipPath"))
+    frame = first if first.tag.endswith("rect") else first.find("{http://www.w3.org/2000/svg}rect")  # or a clipped group
+    assert frame is not None and float(frame.get("width")) >= WIDTH - 2
     # every card inside has its own border cropped away
     nested = list(root.iter(SVG))[1:]
     assert nested and all(not n.get("viewBox").startswith("0 0 ") for n in nested)

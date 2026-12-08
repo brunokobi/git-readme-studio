@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from ..i18n import fit, is_wide, pick, text_units, weekday_name
 from ..models import UserStats
+from .effects import digital_rain
 from .base import fit_name, name_of  # never cut the owner's name or login
 from .base import (
     MONO, RenderOptions, Theme, esc, fmt_compact, fmt_int, log_score, pixel_frame, seeded_rng, segments,
@@ -171,27 +172,6 @@ STYLE = (
 )
 
 
-def _rain(seed: str, width: int, height: int) -> str:
-    """Rows of 0/1 spaced into columns. The pattern repeats every `height` px and the block
-    scrolls down by exactly `height`, so the loop is seamless."""
-    rng = seeded_rng(seed)
-    cols = width // 20 + 1
-    count = height // 20
-    period = count * 20
-    lines = ["".join(rng.choice("01") if rng.random() > 0.35 else " " for _ in range(cols)) for _ in range(count)]
-    rows = [
-        f'<text x="4" y="{i * 20 + 14 - period * rep}" xml:space="preserve">{line}</text>'
-        for rep in (0, 1)
-        for i, line in enumerate(lines)
-    ]
-    return (
-        f"<style>.rain{{animation:rain 24s linear infinite}}"
-        f"@keyframes rain{{from{{transform:translateY(0)}}to{{transform:translateY({period}px)}}}}</style>"
-        f'<g opacity="0.05" class="m g" font-size="14" letter-spacing="11.6" clip-path="url(#inner)">'
-        f'<g class="rain">{"".join(rows)}</g></g>'
-    )
-
-
 def _frame(width: int, height: int) -> str:
     return (
         '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03080A"/>'
@@ -339,7 +319,7 @@ class Matrix8BitTheme(Theme):
     # light mode: the mid green is used for secondary text, keep it a readable dark green
     light_overrides = {"#00FF41": "#11852F", "#008F11": "#1F6E2B", "#0A6B1E": "#2E8A3E"}
     group = "games"
-    description = "Terminal retro verde com chuva de 0/1, moldura pixelada e assinatura BK."
+    description = "Terminal retro verde com chuva de código caindo em todos os cards, foto colorida, moldura pixelada e assinatura BK."
 
     layouts = ("compact", "full")
 
@@ -355,17 +335,15 @@ class Matrix8BitTheme(Theme):
     def _render_compact(self, stats: UserStats, opts: RenderOptions) -> str:
         tx = pick(TEXT, opts.lang)
         w, h = self.width, self.height
-        parts = [_frame(w, h), _space(stats.username, w, h), _rain(stats.username, w, h)]
+        parts = [_frame(w, h), _space(stats.username, w, h), digital_rain(stats.username, 18, 18, w - 36, h - 36, opacity=.22)]
 
         # Header -------------------------------------------------------------
         text_x = 40
         if opts.show("avatar") and stats.avatar_b64:
             parts.append(
-                '<filter id="phos"><feColorMatrix type="matrix" values="0 0 0 0 0  0.3 0.6 0.1 0 0  '
-                '0 0 0 0 0  0 0 0 1 0"/></filter>'
                 '<clipPath id="av"><rect x="40" y="30" width="52" height="52"/></clipPath>'
                 f'<image href="{esc(stats.avatar_b64)}" x="40" y="30" width="52" height="52" clip-path="url(#av)" '
-                'filter="url(#phos)" preserveAspectRatio="xMidYMid slice"/>'
+                'preserveAspectRatio="xMidYMid slice"/>'
                 f'<rect x="40" y="30" width="52" height="52" fill="none" stroke="{GREEN}" stroke-width="2"/>'
             )
             text_x = 108
@@ -452,13 +430,11 @@ class Matrix8BitTheme(Theme):
         text_x = 40
         if opts.show("avatar") and stats.avatar_b64:
             out.append(
-                '<filter id="phos"><feColorMatrix type="matrix" values="0 0 0 0 0  0.3 0.6 0.1 0 0  '
-                '0 0 0 0 0  0 0 0 1 0"/></filter>'
                 '<pattern id="scan" width="3" height="3" patternUnits="userSpaceOnUse">'
                 '<rect width="3" height="1" fill="#000" fill-opacity=".45"/></pattern>'
                 '<clipPath id="av"><rect x="40" y="30" width="70" height="70"/></clipPath>'
                 f'<image href="{esc(stats.avatar_b64)}" x="40" y="30" width="70" height="70" clip-path="url(#av)" '
-                'filter="url(#phos)" preserveAspectRatio="xMidYMid slice"/>'
+                'preserveAspectRatio="xMidYMid slice"/>'
                 '<rect x="40" y="30" width="70" height="70" fill="url(#scan)"/>'
                 f'<rect x="40" y="30" width="70" height="70" fill="none" stroke="{GREEN}" stroke-width="2"/>'
             )
@@ -691,7 +667,8 @@ class Matrix8BitTheme(Theme):
     def _render_full(self, stats: UserStats, opts: RenderOptions) -> str:
         tx = pick(TEXT, opts.lang)
         w, h = self.width, self.full_height
-        parts = [_frame(w, h), _space(stats.username, w, h), _rain(stats.username, w, h), self._full_header(stats, opts, tx)]
+        parts = [_frame(w, h), _space(stats.username, w, h), digital_rain(stats.username, 18, 18, w - 36, h - 36, opacity=.22),
+                 self._full_header(stats, opts, tx)]
         parts.append(self._full_telemetry(stats, opts, 142, tx))
         if opts.show("languages"):
             parts.append(self._full_languages(stats, 400, w - 40, 142, tx))
@@ -718,7 +695,7 @@ class Matrix8BitTheme(Theme):
         prefix = f"> {tx['err']}: "
         body = (
             _frame(w, h)
-            + _rain(title, w, h)
+            + digital_rain(title, 18, 18, w - 36, h - 36, opacity=.22)
             + f'<text x="40" y="80" class="m g" font-size="26" font-weight="700">{esc(fit(title, 40))}</text>'
             + f'<text x="40" y="118" class="m lt" font-size="14">{esc(prefix + fit(detail, 84 - text_units(prefix)))}</text>'
             + f'<rect class="blink" x="40" y="138" width="10" height="17" fill="{GREEN}"/>'

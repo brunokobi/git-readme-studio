@@ -66,7 +66,7 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 | **Matrix BK** · `matrix_8bit` | **Neon Sunset** · `neon_sunset` |
 |:---:|:---:|
 | <img src="docs/themes/matrix_8bit.png" alt="matrix_8bit" width="400" /> | <img src="docs/themes/neon_sunset.png" alt="neon_sunset" width="400" /> |
-| Terminal CRT no espaço: céu estrelado atrás da chuva de 0/1, disco voador em pixel art com o selo no feixe, telemetria de boot, top 10 em `ls -lS`, mapa de atividade e cron por dia da semana | HUD neon: céu violeta em cima e, da metade para baixo, uma avenida à beira-mar no pôr do sol com palmeiras e uma viatura de patrulha: procurado, saldo, arsenal, top 10 de missões "most wanted" e ficha criminal |
+| Terminal CRT no espaço: céu estrelado atrás da chuva de código verde (que cai também no minijogo, nas conquistas, na stack e nas notícias), foto colorida, disco voador em pixel art com o selo no feixe, telemetria de boot, top 10 em `ls -lS`, mapa de atividade e cron por dia da semana | HUD neon: céu violeta em cima e, da metade para baixo, uma avenida à beira-mar no pôr do sol com palmeiras e uma viatura de patrulha: procurado, saldo, arsenal, top 10 de missões "most wanted" e ficha criminal |
 
 | **Fantasy RPG** · `rpg` | **Arcade** · `arcade` |
 |:---:|:---:|
@@ -224,7 +224,7 @@ No código gerado pelo estúdio, **todos os cards viram uma imagem só**: o card
 [![Meu perfil](https://readme.brunokobi.tech/api/profile?user=SEU_USUARIO&theme=neon_sunset&stack=python,react,docker&news=3)](https://github.com/SEU_USUARIO)
 ```
 
-Parâmetros além dos do card: `game=0` tira o minijogo, `ach=0` tira as conquistas, `stack=` recebe os ids da stack e `news=` o número de notícias (0 a 10, padrão 0). Se o feed de notícias cair, a imagem sai sem elas em vez de quebrar. Cada card continua animado dentro da imagem. Em todos os temas, a imagem é sempre **um card só**, seja qual for a combinação escolhida (com ou sem minijogo, conquistas, stack ou notícias): uma única moldura no estilo do tema envolve tudo, cada parte perde a borda própria e aparece como uma seção dentro dela, e a assinatura vai uma vez só, na moldura. No War Cards, a moldura é a holográfica, no metal da raridade.
+Parâmetros além dos do card: `game=0` tira o minijogo, `ach=0` tira as conquistas, `stack=` recebe os ids da stack e `news=` o número de notícias (0 a 10, padrão 0). Se o feed de notícias cair, a imagem sai sem elas em vez de quebrar. Cada card continua animado dentro da imagem. Em todos os temas, a imagem é sempre **um card só**, seja qual for a combinação escolhida (com ou sem minijogo, conquistas, stack ou notícias): uma única moldura no estilo do tema envolve tudo, cada parte perde a borda própria e aparece como uma seção dentro dela, e a assinatura vai uma vez só, na moldura. No War Cards, a moldura é a holográfica, no metal da raridade. No Football Card, a moldura é um gramado com as linhas brancas do campo: laterais, escanteios, grandes áreas, meio-campo e círculo central. No Matrix BK, a chuva de código cai também nas margens. No Candy Pink, a moldura é uma renda de ondinhas com bolinhas, costura tracejada, laço no topo, corações nos cantos e brilhinhos piscando.
 
 Os cards de verdade são SVG animados (estrelas pulsando, radar girando, barras enchendo). As animações param sozinhas para quem ativou "reduzir movimento" no sistema.
 
