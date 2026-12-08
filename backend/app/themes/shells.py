@@ -171,12 +171,49 @@ def _kawaii(mode: str):
 
 
 def _rpg(mode: str):
-    def back(w: int, h: int) -> str:
-        return (f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="9" fill="#070B22"/>'
-                f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="7" fill="#101A4A" stroke="#F4F7FF" stroke-width="2.5"/>'
-                f'<rect x="8.5" y="8.5" width="{w - 17}" height="{h - 17}" rx="4" fill="none" stroke="#C9D3EE" stroke-opacity=".7"/>')
+    """Fantasy RPG: the classic blue window, with mana motes (gold and blue) drifting up through the margins and
+    the gaps between the sections, and a charge of golden energy running round the frame. Both stay off the
+    text. With motion off the motes rest as still sparkles and the energy as two short gleams on the border."""
+    pad = 22
 
-    return Shell(pad=16, back=back, radius=6, sign_color="#C9D3EE")
+    def motes(w: int, h: int) -> str:
+        out = []
+        n = max(24, int((w + h) / 32))
+        for i in range(n):
+            k = (i * 2654435761) % 4294967296 / 4294967296  # a steady spread, the same on every render
+            j = (i * 40503 + 17) % 65536 / 65536
+            side = i % 4
+            if side < 2:  # the left and right margins
+                x = (pad / 2 + (j - .5) * 8) if side == 0 else (w - pad / 2 + (j - .5) * 8)
+                y = 30 + k * (h - 60)
+            else:  # anywhere: they show in the gaps between the sections and the top and bottom margins
+                x, y = 20 + j * (w - 40), 20 + k * (h - 40)
+            r = 1.4 + (i % 3) * .6
+            color = "#FFD86B" if i % 3 else "#8FD3FF"
+            out.append(f'<circle class="rpm" cx="{x:.1f}" cy="{y:.1f}" r="{r:.2f}" fill="{color}" '
+                       f'style="animation-delay:-{(k * 7):.2f}s;animation-duration:{5 + j * 4:.2f}s"/>')
+        return f'<g filter="url(#rpglow)">{"".join(out)}</g>'
+
+    def back(w: int, h: int) -> str:
+        return (f"<style>.rpm{{animation:rpm 6s ease-in-out infinite;opacity:.85}}"
+                "@keyframes rpm{0%{opacity:0;transform:translateY(14px)}25%{opacity:.95}75%{opacity:.6}"
+                "100%{opacity:0;transform:translateY(-46px)}}"
+                ".rpe{animation:rpe 7s linear infinite}@keyframes rpe{to{stroke-dashoffset:-1000}}</style>"
+                '<defs><filter id="rpglow" x="-200%" y="-200%" width="500%" height="500%">'
+                '<feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+                '<filter id="rpeglow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter></defs>'
+                f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="9" fill="#070B22"/>'
+                f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="7" fill="#101A4A" stroke="#F4F7FF" stroke-width="2.5"/>'
+                f'<rect x="8.5" y="8.5" width="{w - 17}" height="{h - 17}" rx="4" fill="none" stroke="#C9D3EE" stroke-opacity=".7"/>'
+                + motes(w, h))
+
+    def front(w: int, h: int) -> str:
+        ring = (f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="7" fill="none" pathLength="1000" '
+                'stroke-dasharray="70 430" stroke-linecap="round" class="rpe"')
+        return (f'<g pointer-events="none">{ring} stroke="#FFC83D" stroke-width="7" stroke-opacity=".75" filter="url(#rpeglow)"/>'
+                f'{ring} stroke="#FFF3C4" stroke-width="2.5"/></g>')
+
+    return Shell(pad=pad, back=back, front=front, radius=6, sign_color="#C9D3EE")
 
 
 def _arcade(mode: str):
