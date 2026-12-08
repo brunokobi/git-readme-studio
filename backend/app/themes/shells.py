@@ -15,11 +15,12 @@ from .effects import auto_light
 # How much of each card's own border to crop, per theme: card (main stats card), game, panel (stack and
 # achievements) and news. Only the frame goes; content always starts further in.
 DEFAULT_INSETS = {"card": 4, "game": 3, "panel": 4, "news": 4}
-INSETS: dict[str, dict[str, float]] = {
+INSETS: dict[str, dict[str, float | tuple[float, float, float]]] = {
     "matrix_8bit": {"card": 20},
     "rpg": {"card": 11, "game": 8, "panel": 10, "news": 10},
     "arcade": {"card": 15},
-    "scifi_hud": {"card": 9, "panel": 14, "news": 14},
+    # the news sits in a CRT monitor: crop its whole bezel (deeper under the screen) so only the screen shows
+    "scifi_hud": {"card": 9, "panel": 14, "news": (31, 27, 41)},
     "tcg_card": {"card": 16, "panel": 11, "news": 9},
     "football_manager": {"card": 14},
     "kawaii_pink": {"card": 18, "game": 8, "panel": 14, "news": 14},
@@ -29,7 +30,7 @@ INSETS: dict[str, dict[str, float]] = {
 }
 
 
-def insets_for(theme_id: str) -> dict[str, float]:
+def insets_for(theme_id: str) -> dict[str, float | tuple[float, float, float]]:
     return {**DEFAULT_INSETS, **INSETS.get(theme_id, {})}
 
 

@@ -74,21 +74,28 @@ class Shell:
     sign_color: str = "#8B949E"  # the studio's address, written once on the frame
 
 
-Card = str | tuple[str, float]  # an SVG, or (SVG, inset to crop when it sits inside a shell)
+Inset = float | tuple[float, float, float]  # the same all round, or (sides, top, bottom)
+Card = str | tuple[str, Inset]  # an SVG, or (SVG, inset to crop when it sits inside a shell)
 
 
-def _crop(card: Card, shell: Shell | None) -> tuple[str, float, float, float]:
+def _sides(inset: Inset) -> tuple[float, float, float]:
+    return (inset, inset, inset) if isinstance(inset, (int, float)) else inset
+
+
+def _crop(card: Card, shell: Shell | None) -> tuple[str, Inset, float, float]:
     svg, inset = (card, 0.0) if isinstance(card, str) else card
     if shell is None:
         inset = 0.0
+    side, top, bottom = _sides(inset)
     w, h = size(svg)
-    return svg, inset, w - 2 * inset, h - 2 * inset
+    return svg, inset, w - 2 * side, h - top - bottom
 
 
-def _nest(svg: str, prefix: str, x: float, y: float, w: float, h: float, inset: float = 0, radius: float = 0) -> str:
+def _nest(svg: str, prefix: str, x: float, y: float, w: float, h: float, inset: Inset = 0, radius: float = 0) -> str:
     width, height = size(svg)
     inner = _TITLE.sub("", scope(svg, prefix), count=2)
-    box = f"{inset:g} {inset:g} {width - 2 * inset:g} {height - 2 * inset:g}"
+    side, top, bottom = _sides(inset)
+    box = f"{side:g} {top:g} {width - 2 * side:g} {height - top - bottom:g}"
     root = f'<svg x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" viewBox="{box}">'
     nested = _ROOT.sub(lambda m: root, inner, count=1)
     if not radius:
