@@ -163,21 +163,27 @@ def _anime(mode: str):
     from .anime import NIGHT, _neon_bar
 
     def smoke(w: int, h: int) -> str:
-        blobs = []
-        n = max(28, int(h / 26))
+        """The portrait's smoke spread over the whole background: a violet backlight, and black puffs that keep
+        boiling up, swelling and fading through a turbulence field, so they read as shadow against the light."""
+        lights = "".join(
+            f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="url(#anlight)"/>'
+            for x, y, rx, ry in ([(0, h * k / 6, 120, 170) for k in range(7)] + [(w, h * (k + .5) / 6, 120, 170) for k in range(6)]
+                                 + [(w * k / 4, 0, 170, 90) for k in range(5)] + [(w * k / 4, h, 170, 90) for k in range(5)]
+                                 + [(w / 2, h * (k + .5) / 4, w * .55, 120) for k in range(4)]))
+        puffs = []
+        n = max(40, int(h / 18))
         for i in range(n):
             k = (i * 2654435761) % 4294967296 / 4294967296
             j = (i * 40503 + 7) % 65536 / 65536
             side = i % 3
-            x = (j * 46) if side == 0 else (w - j * 46) if side == 1 else 30 + j * (w - 60)
-            y = 20 + k * (h - 40)
-            r = 26 + (i % 5) * 9
-            dark = i % 2 == 0
-            fill, op = ("#000000", .9) if dark else (("#6D28D9", .7) if i % 4 == 1 else ("#A855F7", .5))
-            dx = (-1 if x < w / 2 else 1) * (10 + (i % 4) * 6)
-            blobs.append(f'<ellipse class="ans" style="--dx:{dx}px;animation-delay:-{k * 9:.2f}s;animation-duration:{8 + j * 5:.2f}s" '
-                         f'cx="{x:.0f}" cy="{y:.0f}" rx="{r * 1.4:.0f}" ry="{r:.0f}" fill="{fill}" fill-opacity="{op}"/>')
-        return f'<g filter="url(#ansmoke)">{"".join(blobs)}</g>'
+            x = (j * 50) if side == 0 else (w - j * 50) if side == 1 else 30 + j * (w - 60)
+            y = 60 + k * (h - 20)
+            dx = (-1 if x < w / 2 else 1) * (14 + (i % 4) * 8)
+            r = 20 + (i % 4) * 6
+            fill = "#000000" if i % 3 else "#07030E"
+            puffs.append(f'<circle class="anp" style="--dx:{dx}px;animation-delay:-{k * 6:.2f}s;animation-duration:{5 + (i % 4) * .7:.1f}s" '
+                         f'cx="{x:.0f}" cy="{y:.0f}" r="{r * 1.35:.0f}" fill="{fill}"/>')
+        return lights + f'<g filter="url(#ansmoke)">{"".join(puffs)}</g>'
 
     def back(w: int, h: int) -> str:
         pillars = "".join(
@@ -187,9 +193,9 @@ def _anime(mode: str):
             for x, d in ((12, 1), (w - 12, -1)))
         return ("<style>.barshine{animation:barshine 4.5s ease-in-out infinite}"
                 "@keyframes barshine{0%,50%{transform:skewX(-20deg) translateX(0)}100%{transform:skewX(-20deg) translateX(1100px)}}"
-                ".ans{transform-box:fill-box;transform-origin:center;animation:ans 10s ease-in-out infinite alternate}"
-                "@keyframes ans{0%{transform:translate(0,14px) scale(.9);opacity:.55}"
-                "100%{transform:translate(var(--dx),-26px) scale(1.15);opacity:1}}</style>"
+                ".anp{transform-box:fill-box;transform-origin:center;animation:anp 6s linear infinite}"
+                "@keyframes anp{0%{transform:translate(0,0) scale(.55);opacity:0}18%{opacity:.95}"
+                "100%{transform:translate(var(--dx),-170px) scale(1.9);opacity:0}}</style>"
                 '<defs><linearGradient id="vbar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6D28D9"/>'
                 '<stop offset=".5" stop-color="#C026D3"/><stop offset="1" stop-color="#7C3AED"/></linearGradient>'
                 '<linearGradient id="bsheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
@@ -197,9 +203,12 @@ def _anime(mode: str):
                 '<filter id="vglow" x="-10%" y="-200%" width="120%" height="500%"><feGaussianBlur stdDeviation="3.5" result="b"/>'
                 '<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
                 '<filter id="ansmoke" x="-20%" y="-20%" width="140%" height="140%">'
-                '<feTurbulence type="fractalNoise" baseFrequency="0.014 0.03" numOctaves="2" seed="9" result="n"/>'
-                '<feDisplacementMap in="SourceGraphic" in2="n" scale="38" xChannelSelector="R" yChannelSelector="G" result="d"/>'
-                '<feGaussianBlur in="d" stdDeviation="6"/></filter>'
+                '<feTurbulence type="fractalNoise" baseFrequency="0.016 0.022" numOctaves="3" seed="4" result="n"/>'
+                '<feDisplacementMap in="SourceGraphic" in2="n" scale="42" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+                '<feGaussianBlur in="d" stdDeviation="4.5"/></filter>'
+                '<radialGradient id="anlight"><stop offset="0" stop-color="#A855F7" stop-opacity=".75"/>'
+                '<stop offset=".55" stop-color="#7C3AED" stop-opacity=".4"/><stop offset="1" stop-color="#4C1D95" stop-opacity="0"/>'
+                '</radialGradient>'
                 '<radialGradient id="anhaze" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#4C1D95" stop-opacity=".45"/>'
                 '<stop offset="1" stop-color="#4C1D95" stop-opacity="0"/></radialGradient>'
                 f'<clipPath id="anclip"><rect width="{w}" height="{h}" rx="12"/></clipPath></defs>'
