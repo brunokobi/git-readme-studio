@@ -94,6 +94,40 @@ def _neon(mode: str):
     return Shell(pad=shell.pad, back=back, front=front, radius=shell.radius, sign_color=shell.sign_color)
 
 
+def _tactical(mode: str):
+    """Tactical Ops: a target lock. The four corner brackets of a gun sight close in on the card from outside,
+    flash bright when they lock, hold, then open again; the tick marks in the middle of each edge blink with the
+    lock. All on the frame, off the text. With motion off the sight rests locked."""
+    shell = _generic("scifi_hud", mode)
+    st = style_for("scifi_hud", mode)
+    arm, e = 46, 5  # bracket arm length, inset from the image edge when locked
+
+    def front(w: int, h: int) -> str:
+        def corner(x: float, y: float, sx: int, sy: int) -> str:
+            d = f"M{x},{y + sy * arm} V{y} H{x + sx * arm}"
+            move = f"--dx:{-sx * 14}px;--dy:{-sy * 14}px"
+            return (f'<g class="tqb" style="{move}">'
+                    f'<path d="{d}" fill="none" stroke="{st.accent}" stroke-width="7" stroke-opacity=".35" filter="url(#tqglow)"/>'
+                    f'<path d="{d}" fill="none" stroke="{st.accent}" stroke-width="3" stroke-linecap="square"/>'
+                    f'<path class="tql" d="{d}" fill="none" stroke="#FFE2BF" stroke-width="3" stroke-linecap="square"/></g>')
+
+        ticks = "".join(f'<path class="tqt" d="{d}" stroke="{st.accent}" stroke-width="2.5"/>' for d in (
+            f"M{w / 2},{e - 2} V{e + 9}", f"M{w / 2},{h - e + 2} V{h - e - 9}",
+            f"M{e - 2},{h / 2} H{e + 9}", f"M{w - e + 2},{h / 2} H{w - e - 9}"))
+        return ("<style>.tqb{animation:tqb 5s cubic-bezier(.3,.7,.3,1) infinite}"
+                "@keyframes tqb{0%,100%{transform:translate(var(--dx),var(--dy));opacity:.35}"
+                "35%,80%{transform:translate(0,0);opacity:1}}"
+                ".tql{opacity:0;animation:tql 5s steps(1) infinite}.tqt{animation:tqt 5s steps(1) infinite}"
+                "@keyframes tql{0%,34%,46%,100%{opacity:0}36%,40%,44%{opacity:1}38%,42%{opacity:0}}"
+                "@keyframes tqt{0%,81%,100%{opacity:.25}36%,40%,44%{opacity:1}38%,42%{opacity:.2}46%,80%{opacity:1}}"
+                "</style>"
+                '<defs><filter id="tqglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>'
+                f'<g pointer-events="none">{corner(e, e, 1, 1)}{corner(w - e, e, -1, 1)}{corner(e, h - e, 1, -1)}'
+                f'{corner(w - e, h - e, -1, -1)}{ticks}</g>')
+
+    return Shell(pad=shell.pad, back=shell.back, front=front, radius=shell.radius, sign_color=shell.sign_color)
+
+
 def _football(mode: str):
     """Football Card: the frame is a pitch. Mown grass stripes and the white lines of a field: touchlines all
     round, corner arcs, the goal areas at the top and bottom, the halfway line and centre circle, which show in
@@ -289,6 +323,8 @@ def shell_for(theme_id: str, mode: str, stats: UserStats, native_light: bool) ->
         shell = _football(mode)
     elif theme_id == "neon_sunset":
         shell = _neon(mode)
+    elif theme_id == "scifi_hud":
+        shell = _tactical(mode)
     elif theme_id == "kawaii_pink":
         shell = _kawaii(mode)
     elif theme_id == "rpg":
