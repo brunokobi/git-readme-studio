@@ -21,7 +21,7 @@
 [![Stars](https://img.shields.io/github/stars/brunokobi/git-readme-studio?style=social)](https://github.com/brunokobi/git-readme-studio/stargazers)
 [![Último commit](https://img.shields.io/github/last-commit/brunokobi/git-readme-studio)](https://github.com/brunokobi/git-readme-studio/commits/main)
 
-<img src="docs/themes/neon_sunset.png" alt="Exemplo do tema neon_sunset" width="720" />
+<img src="docs/themes/neon_sunset.png" alt="Perfil completo no tema Neon Sunset: card principal, minijogo, conquistas, stack e notícias numa imagem só" width="720" />
 
 </div>
 
@@ -61,7 +61,7 @@ Feito com FastAPI (Python) no servidor e React + Vite + Tailwind no estúdio, nu
 
 ## Galeria de temas
 
-Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 10 repositórios e estatísticas extras). Quem quiser um card menor usa `layout=compact`. Em negrito, o nome do tema; em código, o valor do parâmetro `theme=`.
+Prints gerados com um perfil de exemplo, do jeito que a imagem chega ao README: **tudo numa imagem só**, dentro da moldura do tema (card principal no layout **completo**, com top 10 repositórios e estatísticas extras; minijogo e conquistas lado a lado; stack; top 3 notícias de IA). Quem quiser um card menor usa `layout=compact`. Os prints são estáticos: no README, as animações (chuva de código, sirene, raios, fumaça, pétalas, carta virando...) rodam de verdade. Em negrito, o nome do tema; em código, o valor do parâmetro `theme=`.
 
 | **Matrix BK** · `matrix_8bit` | **Neon Sunset** · `neon_sunset` |
 |:---:|:---:|
@@ -111,6 +111,8 @@ Prints gerados com um perfil de exemplo, no layout **completo** (o padrão: top 
 ### Modo claro em todos os temas
 
 Todo tema tem versão clara e escura. Candy Pink, Fluent, Material e Minimal foram desenhados nos dois modos; nos outros oito, a versão clara é gerada a partir da escura (o fundo fica claro, o texto escuro e as cores de destaque mais fortes para continuar legíveis), com ajustes feitos à mão onde precisou. Basta `mode=light` na URL ou o botão **Claro** no estúdio.
+
+No print abaixo, só o card principal dentro da moldura de cada tema (`game=0&ach=0`).
 
 <img src="docs/themes/light_mode.png" alt="Modo claro dos temas Matrix BK, Neon Sunset, Fantasy RPG, Arcade, Tactical Ops, War Cards, Anime Hero e Football Card" width="820" />
 
@@ -247,6 +249,8 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 Pronto: o card aparece no seu perfil e se atualiza sozinho (os dados ficam em cache por algumas horas).
 
 O código copiado termina com um selo **feito com Git README Studio BK**, que leva quem visita o seu perfil até o estúdio, e cada card traz o endereço `readme.brunokobi.tech` em letra pequena no rodapé. O selo vai sempre no código gerado e é uma plaquinha do próprio tema, combinando com a moldura: plaqueta dourada com pedras no Fantasy RPG, placa de metal parafusada com LED no Tactical Ops, gramado com as linhas do campo no Football Card, fita de cetim com laço no Candy Pink, barra de neon roxo fechada no Anime Hero, tarja holográfica no War Cards, plaqueta com linhas de TV antiga no Arcade, linha de terminal com cursor piscando no Matrix BK, placa de neon com a luz da sirene no Neon Sunset e um botão limpo no estilo de cada sistema no Fluent, Material e Minimal. Nos temas feitos para o escuro, a plaquinha mantém as próprias cores no modo claro, para continuar legível.
+
+<img src="docs/themes/made_with.png" alt="Selo feito com Git README Studio BK em cada tema" width="820" />
 
 <img src="docs/studio.png" alt="Estúdio do Git README Studio BK" width="820" />
 
