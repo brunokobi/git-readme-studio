@@ -348,11 +348,40 @@ async def test_get_news_serves_stale_copy_when_endpoint_fails(monkeypatch):
     news_service.reset_cache()
     first = await news_service.get_news()
     monkeypatch.setattr(news_service.settings, "news_cache_seconds", 0)
-    second = await news_service.get_news()
+    second = await news_service.get_news()  # old copy at once, renewal in the background
+    await news_service.refresh_in_background()
     assert first.items[0].title == second.items[0].title == "t" and calls["n"] == 2
+    assert (await news_service.get_news()).items[0].title == "t"  # the failed renewal kept the copy
     news_service.reset_cache()
     with pytest.raises(NewsUnavailable):
         await news_service.get_news()
+
+
+@pytest.mark.anyio
+async def test_get_news_never_waits_on_a_stale_copy_and_fetches_once_per_burst(monkeypatch):
+    import asyncio
+
+    import httpx
+
+    calls = {"n": 0}
+
+    async def handler(request):
+        calls["n"] += 1
+        await asyncio.sleep(0.05)
+        return httpx.Response(200, json={"items": [{"title": f"v{calls['n']}", "link": "https://a.com", "source": "A"}]})
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(news_service.httpx, "AsyncClient",
+                        lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw))
+    news_service.reset_cache()
+    burst = await asyncio.gather(*(news_service.get_news() for _ in range(5)))  # cold cache
+    assert calls["n"] == 1 and {f.items[0].title for f in burst} == {"v1"}
+    monkeypatch.setattr(news_service.settings, "news_cache_seconds", 0)
+    stale = await asyncio.gather(*(news_service.get_news() for _ in range(5)))
+    assert {f.items[0].title for f in stale} == {"v1"}  # served at once, not waited on
+    await news_service.refresh_in_background()
+    assert calls["n"] == 2 and news_service._cached[1].items[0].title == "v2"
+    news_service.reset_cache()
 
 
 def test_anime_hunter_rank_is_s_a_or_b():

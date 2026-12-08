@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     # Top AI news (GET → {generatedAt, items:[...]}), served by the portfolio's Netlify function.
     news_api_url: str = "https://brunokobi.tech/.netlify/functions/news-top"
     news_cache_seconds: int = 1800
+    news_timeout: float = 5.0  # only the very first fetch is waited on; later ones run in the background
     news_link: str = "https://brunokobi.tech/news"
 
     default_theme: str = "matrix_8bit"

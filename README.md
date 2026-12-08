@@ -402,6 +402,7 @@ docker compose up -d --build  # estúdio em http://localhost:8000
 | `VISITOR_LIMIT_PER_MINUTE` | `30` | Limite do radar de visitante por IP. |
 | `NEWS_API_URL` | `https://brunokobi.tech/.netlify/functions/news-top` | De onde vêm as notícias de IA (JSON `{generatedAt, items}`). |
 | `NEWS_CACHE_SECONDS` | `1800` | Quanto tempo a lista de notícias fica em cache (30 min). |
+| `NEWS_TIMEOUT` | `5` | Segundos de espera pela lista de notícias (só a primeira busca é esperada; as renovações correm em segundo plano). |
 | `DEFAULT_THEME` | `matrix_8bit` | Tema usado quando `theme` não é informado ou não existe. |
 | `CORS_ORIGINS` | `*` | Origens que podem chamar a API pelo navegador. |
 
@@ -440,7 +441,7 @@ Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 6
 - **Dados:** API GraphQL v4 do GitHub (commits de todos os anos, streak, linguagens por bytes, top repositórios), com fallback para a REST v3. O avatar vai embutido no SVG em base64.
 - **Cache:** 3 h por usuário no servidor, mais `Cache-Control` de 2 h no card, que o proxy de imagens do GitHub (camo) respeita. Requisições simultâneas para o mesmo usuário fazem uma consulta só.
 - **SVG seguro para o GitHub:** sem `<script>`, `<foreignObject>` ou fontes externas. Todo texto dinâmico passa por escape de XML. Os testes conferem isso em todos os temas.
-- **Notícias de IA:** o servidor busca uma vez a cada 30 min a lista já pontuada pela function `news-top` do portfólio, valida item a item (só links http/https) e guarda a última lista boa para quando o feed falhar.
+- **Notícias de IA:** o servidor busca uma vez a cada 30 min a lista já pontuada pela function `news-top` do portfólio, valida item a item (só links http/https) e guarda a última lista boa para quando o feed falhar. A lista é buscada já ao subir o servidor; quando vence, a imagem sai na hora com a cópia guardada enquanto uma única busca a renova em segundo plano, então nenhuma imagem fica esperando o feed.
 - **Radar de visitante:** funciona em páginas web, **não dentro de um README**. O GitHub busca as imagens pelo proxy dele, então o servidor veria o IP do GitHub, nunca o de quem visita o perfil. O IP é consultado num serviço de geolocalização e não é guardado.
 
 ---

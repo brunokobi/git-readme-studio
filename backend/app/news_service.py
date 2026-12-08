@@ -1,11 +1,14 @@
 """Top AI news for /api/news, read from the portfolio endpoint (already filtered and scored).
 
-One shared copy is cached for ``news_cache_seconds``; when the endpoint fails the last good copy
-is served, so a README image keeps working through an outage.
+One shared copy is cached for ``news_cache_seconds``. Once it is old the request still gets it at
+once while a single background fetch renews it (stale-while-revalidate), so no image ever waits on
+the endpoint except the very first one; the app also fetches at startup so even that one rarely
+does. When the endpoint fails the last good copy keeps being served, retried every 5 minutes.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from datetime import datetime, timezone
@@ -71,29 +74,58 @@ def _parse(payload: object) -> NewsFeed:
     return NewsFeed(generatedAt=generated, items=items)
 
 
-async def get_news() -> NewsFeed:
+_lock = asyncio.Lock()  # one fetch at a time: a burst of requests on a cold cache waits for one call
+_refresh: asyncio.Task | None = None
+
+
+async def _fetch() -> NewsFeed:
+    """Fetch and store a fresh copy. On failure keep the old copy (retried in 5 min) and raise."""
     global _cached
-    now = time.monotonic()
-    if _cached and now - _cached[0] < settings.news_cache_seconds:
-        return _cached[1]
     try:
-        async with httpx.AsyncClient(timeout=settings.http_timeout, follow_redirects=True) as client:
+        async with httpx.AsyncClient(timeout=settings.news_timeout, follow_redirects=True) as client:
             resp = await client.get(settings.news_api_url, headers={"Accept": "application/json"})
         resp.raise_for_status()
         feed = _parse(resp.json())
     except (httpx.HTTPError, ValueError, NewsUnavailable) as exc:
         log.warning("news fetch failed: %s", exc)
         if _cached:
-            _cached = (now - settings.news_cache_seconds + 300, _cached[1])  # retry in 5 min
-            return _cached[1]
+            _cached = (time.monotonic() - settings.news_cache_seconds + 300, _cached[1])
         raise NewsUnavailable(str(exc)) from exc
-    _cached = (now, feed)
+    _cached = (time.monotonic(), feed)
     return feed
 
 
+async def _renew() -> None:
+    async with _lock:
+        try:
+            await _fetch()
+        except NewsUnavailable:
+            pass  # the old copy stays
+
+
+def refresh_in_background() -> asyncio.Task | None:
+    """Start one background renewal unless one is already running."""
+    global _refresh
+    if _refresh is None or _refresh.done():
+        _refresh = asyncio.get_running_loop().create_task(_renew())
+    return _refresh
+
+
+async def get_news() -> NewsFeed:
+    if _cached:
+        if time.monotonic() - _cached[0] >= settings.news_cache_seconds:
+            refresh_in_background()
+        return _cached[1]
+    async with _lock:
+        if _cached:  # another request filled it while this one waited
+            return _cached[1]
+        return await _fetch()
+
+
 def reset_cache() -> None:
-    global _cached
+    global _cached, _refresh
     _cached = None
+    _refresh = None
 
 
 def sample_news() -> NewsFeed:

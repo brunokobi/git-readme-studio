@@ -4,6 +4,7 @@ import logging
 import re
 import time
 from collections import defaultdict, deque
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Query, Request
@@ -26,11 +27,18 @@ from .themes.contacts import KINDS, render_badge, render_made_with
 from .themes.games import game_name, render_game
 from .themes.news import render_news, render_news_error
 from .themes.panels import catalog as stack_catalog, parse_stack, render_achievements, render_stack
-from .news_service import NewsUnavailable, get_news, sample_news
+from .news_service import NewsUnavailable, get_news, refresh_in_background, sample_news
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-app = FastAPI(title="Git README Studio BK", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    refresh_in_background()  # warm the news cache so the first README image does not wait on it
+    yield
+
+
+app = FastAPI(title="Git README Studio BK", version="0.1.0", docs_url="/api/docs", openapi_url="/api/openapi.json",
+              lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
