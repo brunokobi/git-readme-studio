@@ -654,7 +654,8 @@ def _memory_duel(stats: UserStats, opts: RenderOptions, theme_id: str = "tcg_car
 
 
 def _gate_raid(stats: UserStats, opts: RenderOptions) -> str:
-    """Gates (dark blue tiles) are cleared in a wave inside a hunter "System" window."""
+    """Gates (dark blue tiles) dissolve into black and violet smoke, column by column, inside a hunter
+    "System" window."""
     def frame(h: float) -> str:
         b, t = h - 12, 12
         ticks = "".join(
@@ -665,7 +666,44 @@ def _gate_raid(stats: UserStats, opts: RenderOptions) -> str:
                 'stroke="#38BDF8" stroke-width="1.5" stroke-opacity=".85"/>'
                 f'<rect x="17" y="51" width="{W - 34}" height="{b - 56}" rx="2" fill="none" stroke="#38BDF8" stroke-opacity=".2"/>'
                 + ticks)
-    return _memory_duel(stats, opts, "anime", ("#0B2A4A", "#38BDF8"), frame)
+    b = _board(stats, "anime", opts, lead_cells=0)
+    h = b.y0 + b.grid_h + 54
+    cp = _copy(stats, "anime", opts, len(b.active), b.total, len(b.active))
+    parts = _frame(b, h, cp, opts.lang, extra_bg=frame(h))
+    if not b.cells:
+        return _empty(b, h, parts, cp)
+    # column by column the gates dissolve into smoke: each tile swells and fades while black and violet puffs
+    # boil up from it and thin away, uncovering the day underneath; near the end of the loop the gates close
+    # again. With motion off the gates stay open and the calendar reads as is.
+    cols = b.columns
+    duration = max(8.0, min(16.0, (cols + 7) * 0.2))
+    css = [FADE, ".gp{transform-box:fill-box;transform-origin:center}"]
+    covers, puffs = [], []
+    for c in range(cols):
+        p = 4 + c / max(1, cols) * 60
+        css.append(
+            f".g{c}{{animation:g{c} {duration:.2f}s ease-out infinite both}}"
+            f"@keyframes g{c}{{0%,{p:.1f}%{{opacity:1;transform:scale(1)}}{p + 3:.1f}%,94%{{opacity:0;transform:scale(1.35)}}"
+            f"98%,100%{{opacity:1;transform:scale(1)}}}}"
+            f".s{c}{{animation:s{c} {duration:.2f}s ease-out infinite both}}"
+            f"@keyframes s{c}{{0%,{max(0, p - .5):.1f}%{{opacity:0;transform:translate(0,0) scale(.4)}}"
+            f"{p + 1.2:.1f}%{{opacity:.9}}{min(99.0, p + 9):.1f}%,100%{{opacity:0;transform:translate(var(--dx),-38px) scale(1.9)}}}}"
+        )
+        cx = b.x(c) + b.cell / 2
+        for k, (fy, color) in enumerate(((.25, "#05020C"), (.55, "#A855F7"), (.85, "#05020C"))):
+            dx = (-1) ** (c + k) * (5 + (c * 7 + k * 3) % 9)
+            puffs.append(f'<circle class="gp s{c}" opacity="0" style="--dx:{dx}px" cx="{cx:g}" cy="{b.y0 + b.grid_h * fy:.1f}" '
+                         f'r="{b.step * (1.1 if k != 1 else .9):.1f}" fill="{color}" fill-opacity="{.85 if k != 1 else .7}"/>')
+    for col, r, _ in b.cells:
+        covers.append(f'<rect class="fx g{col}" opacity="0" x="{b.x(col)}" y="{b.y(r)}" width="{b.cell}" height="{b.cell}" rx="2" '
+                      'fill="#0B2A4A" stroke="#38BDF8" stroke-width="1"/>')
+    parts.append(_cells(b) + "".join(covers)
+                 + '<defs><filter id="gsmoke" x="-30%" y="-60%" width="160%" height="220%">'
+                 '<feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="2" seed="5" result="n"/>'
+                 '<feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" result="d"/>'
+                 '<feGaussianBlur in="d" stdDeviation="2.2"/></filter></defs>'
+                 f'<g filter="url(#gsmoke)">{"".join(puffs)}</g>')
+    return svg_document(W, round(h), "".join(parts), style="".join(css), title=cp.svg_title, desc=cp.desc)
 
 
 # --------------------------------------------------------------------------- Dribble (football_manager)

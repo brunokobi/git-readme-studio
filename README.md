@@ -147,7 +147,7 @@ Um SVG separado, para usar junto com o card: um joguinho animado em cima do seu 
 | `rpg` | **Caça ao Tesouro** (Treasure Hunt): um herói explora a masmorra coletando moedas e gemas |
 | `scifi_hud` | **Protocolo de Desarme** (Defuse Protocol): uma carga de explosivo plástico sendo desarmada: a grade de contribuições é a tela da carga, presa em blocos com fita, e embaixo fica o detonador ligado por fios, com teclado digitando o código, cronômetro vermelho em contagem regressiva, LED piscando e barra de desarme. Um scanner varre as colunas e desarma cada dia ativo; no fim, o relógio para em 00:00 verde |
 | `tcg_card` | **Duelo da Memória** (Memory Duel): cartas viradas para baixo revelam o ano em onda |
-| `anime` | **Invasão de Portal** (Gate Raid): numa janela do sistema, os portais do calendário são limpos em onda |
+| `anime` | **Invasão de Portal** (Gate Raid): numa janela do sistema, os portais do calendário se dissolvem em fumaça preta e roxa, coluna por coluna, revelando os dias de contribuição por baixo |
 | `football_manager` | **Desafio de Drible** (Dribble Challenge): a bola dribla por todos os dias ativos num campo riscado a giz até o GOL! |
 | `kawaii_pink` | **Caça aos Laços** (Bow Hunt): uma varinha abre o papel de presente e revela laços, corações e estrelas; embaixo, sorvetes por dia da semana |
 | `fluent` | **Campo Minado** (Minesweeper): um clique abre o tabuleiro em cascata |
