@@ -216,7 +216,7 @@ def _anime(mode: str):
                 f'<g clip-path="url(#anclip)"><rect width="{w}" height="{h}" fill="url(#anhaze)"/>{smoke(w, h)}</g>'
                 + pillars + _neon_bar(w, 22) + _neon_bar(w, h - 22, flip=True))
 
-    return Shell(pad=44, back=back, gap=16, radius=10, sign_color="#F5E9FF")
+    return Shell(pad=44, back=back, gap=16, radius=10, sign_color="#000000")
 
 
 def _football(mode: str):

@@ -193,7 +193,7 @@ def _neon_bar(w: int, y: float, flip: bool = False) -> str:
     return (
         f'<clipPath id="{cid}"><path d="{body}"/></clipPath>'
         f'<path d="{body}" fill="url(#vbar)" filter="url(#vglow)"/>'
-        f'<path d="{body}" fill="none" stroke="#FFFFFF" stroke-width=".9" stroke-opacity=".9" stroke-linejoin="round"/>'  # thin white rim
+        f'<path d="{body}" fill="none" stroke="#000000" stroke-width=".9" stroke-opacity=".9" stroke-linejoin="round"/>'  # thin black rim
         f'<path d="{outline}" fill="none" stroke="#A855F7" stroke-width="2" stroke-opacity=".8" filter="url(#vglow)"/>'
         # a skewed band of light sweeps along the bar, pauses, and sweeps again (bottom bar a beat later)
         f'<g clip-path="url(#{cid})"><rect class="barshine" style="animation-delay:{1.2 if flip else 0}s" x="{x0 - 220}" '
