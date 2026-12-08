@@ -172,8 +172,8 @@ def _kawaii(mode: str):
 
 def _rpg(mode: str):
     """Fantasy RPG: the classic blue window, with mana motes (gold and blue) drifting up through the margins and
-    the gaps between the sections, and a charge of golden energy running round the frame. Both stay off the
-    text. With motion off the motes rest as still sparkles and the energy as two short gleams on the border."""
+    the gaps between the sections, and golden lightning crackling round the frame. Both stay off the text.
+    With motion off the motes rest as still sparkles and the lightning is hidden."""
     pad = 22
 
     def motes(w: int, h: int) -> str:
@@ -198,7 +198,7 @@ def _rpg(mode: str):
         return (f"<style>.rpm{{animation:rpm 6s ease-in-out infinite;opacity:.85}}"
                 "@keyframes rpm{0%{opacity:0;transform:translateY(14px)}25%{opacity:.95}75%{opacity:.6}"
                 "100%{opacity:0;transform:translateY(-46px)}}"
-                ".rpe{animation:rpe 7s linear infinite}@keyframes rpe{to{stroke-dashoffset:-1000}}</style>"
+                "</style>"
                 '<defs><filter id="rpglow" x="-200%" y="-200%" width="500%" height="500%">'
                 '<feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
                 '<filter id="rpeglow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter></defs>'
@@ -207,11 +207,35 @@ def _rpg(mode: str):
                 f'<rect x="8.5" y="8.5" width="{w - 17}" height="{h - 17}" rx="4" fill="none" stroke="#C9D3EE" stroke-opacity=".7"/>'
                 + motes(w, h))
 
+    def bolt(x0: float, y0: float, dx: float, dy: float, length: float, seed: int) -> str:
+        """A jagged golden lightning bolt along the frame, from (x0, y0) in the direction (dx, dy)."""
+        nx, ny = -dy, dx  # across the edge
+        pts, steps = [], 9
+        for i in range(steps + 1):
+            t = length * i / steps
+            off = 0 if i in (0, steps) else (((seed * 7919 + i * 104729) % 97) / 97 - .5) * 14
+            pts.append(f"{x0 + dx * t + nx * off:.1f},{y0 + dy * t + ny * off:.1f}")
+        mid = steps // 2  # a short fork off the middle
+        mx, my = map(float, pts[mid].split(","))
+        fork = f"M{mx:.1f},{my:.1f} L{mx + dx * 18 + nx * 9:.1f},{my + dy * 18 + ny * 9:.1f} L{mx + dx * 30 + nx * 4:.1f},{my + dy * 30 + ny * 4:.1f}"
+        d = "M" + " L".join(pts) + " " + fork
+        return (f'<g class="rpz" style="animation-duration:{4.2 + (seed % 5) * .7:.1f}s;animation-delay:-{(seed * 1.37) % 5:.2f}s">'
+                f'<path d="{d}" fill="none" stroke="#FFC83D" stroke-width="7" stroke-opacity=".6" filter="url(#rpeglow)"/>'
+                f'<path d="{d}" fill="none" stroke="#FFD86B" stroke-width="2.6" stroke-linejoin="bevel"/>'
+                f'<path d="{d}" fill="none" stroke="#FFFBEA" stroke-width="1.1" stroke-linejoin="bevel"/></g>')
+
     def front(w: int, h: int) -> str:
-        ring = (f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="7" fill="none" pathLength="1000" '
-                'stroke-dasharray="70 430" stroke-linecap="round" class="rpe"')
-        return (f'<g pointer-events="none">{ring} stroke="#FFC83D" stroke-width="7" stroke-opacity=".75" filter="url(#rpeglow)"/>'
-                f'{ring} stroke="#FFF3C4" stroke-width="2.5"/></g>')
+        """Golden lightning crackling round the frame: each bolt strikes on its own beat, flickers two or three
+        times and goes dark, then the next one strikes elsewhere. Hidden with motion off."""
+        e = 9  # along the frame, between its two lines, so the zigzag stays inside the image
+        bolts = (bolt(w * .14, e, 1, 0, 150, 1) + bolt(w * .62, e, 1, 0, 170, 2)
+                 + bolt(w - e, h * .22, 0, 1, 160, 3) + bolt(w - e, h * .66, 0, 1, 150, 4)
+                 + bolt(w * .78, h - e, -1, 0, 160, 5) + bolt(w * .34, h - e, -1, 0, 150, 6)
+                 + bolt(e, h * .8, 0, -1, 150, 7) + bolt(e, h * .38, 0, -1, 160, 8))
+        return ("<style>.rpz{opacity:0;animation:rpz 5s linear infinite}"
+                "@keyframes rpz{0%,9%,100%{opacity:0}1%{opacity:1}2%{opacity:.15}3.5%{opacity:1}4.5%{opacity:.3}"
+                "6%{opacity:.95}8%{opacity:.4}}</style>"
+                f'<g pointer-events="none">{bolts}</g>')
 
     return Shell(pad=pad, back=back, front=front, radius=6, sign_color="#C9D3EE")
 
