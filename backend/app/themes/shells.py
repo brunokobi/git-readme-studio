@@ -55,8 +55,8 @@ def _matrix(mode: str):
 
 
 def _neon(mode: str):
-    """Neon Sunset: a police siren. Every few seconds a red light sweeps the card one way and a blue one the
-    other, faint enough to read through, while the frame's edges flash red and blue in the margins. With motion
+    """Neon Sunset: a police siren. Every few seconds a red light sweeps the card from left to right, then a
+    blue one the same way, faint enough to read through, while the frame's edges flash red and blue in the margins. With motion
     off nothing shows: the lights rest outside the card and the flashes are dark."""
     shell = _generic("neon_sunset", mode)
     red, blue = "#FF2D55", "#2D7BFF"
@@ -82,7 +82,7 @@ def _neon(mode: str):
 
         travel = w + band + 260
         keys = (f"@keyframes snr{{0%{{transform:translateX(0)}}35%,100%{{transform:translateX({travel}px)}}}}"
-                f"@keyframes snb{{0%,50%{{transform:translateX({travel}px)}}85%,100%{{transform:translateX(0)}}}}")
+                f"@keyframes snb{{0%,50%{{transform:translateX(0)}}85%,100%{{transform:translateX({travel}px)}}}}")
         grad = "".join(
             f'<linearGradient id="sn{k}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{c}" stop-opacity="0"/>'
             f'<stop offset=".5" stop-color="{c}" stop-opacity=".16"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></linearGradient>'
@@ -185,7 +185,22 @@ def _arcade(mode: str):
                 f'<rect x="5" y="5" width="{w - 10}" height="{h - 10}" rx="12" fill="none" stroke="#00E5FF" stroke-width="3"/>'
                 f'<rect x="11" y="11" width="{w - 22}" height="{h - 22}" rx="8" fill="none" stroke="#FF3366" stroke-opacity=".6"/>')
 
-    return Shell(pad=18, back=back, radius=8, sign_color="#7DD3FC")
+    def front(w: int, h: int) -> str:
+        """An old TV: fine scanlines over the whole screen and a brighter roll bar that keeps sliding down it,
+        both faint enough to read through. With motion off the bar rests above the screen."""
+        band = 90
+        return (f"<style>.acroll{{animation:acroll 7s linear infinite}}"
+                f"@keyframes acroll{{0%{{transform:translateY(0)}}100%{{transform:translateY({h + band * 2}px)}}}}</style>"
+                '<defs><pattern id="acscan" width="3" height="3" patternUnits="userSpaceOnUse">'
+                '<rect width="3" height="1" fill="#000" fill-opacity=".18"/></pattern>'
+                '<linearGradient id="acrollg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFF7FF" stop-opacity="0"/>'
+                '<stop offset=".82" stop-color="#BFF7FF" stop-opacity=".07"/><stop offset=".97" stop-color="#E6FDFF" stop-opacity=".16"/>'
+                '<stop offset="1" stop-color="#BFF7FF" stop-opacity="0"/></linearGradient>'
+                f'<clipPath id="acclip"><rect width="{w}" height="{h}" rx="16"/></clipPath></defs>'
+                f'<g clip-path="url(#acclip)" pointer-events="none"><rect width="{w}" height="{h}" fill="url(#acscan)"/>'
+                f'<g class="acroll"><rect y="{-band * 2}" width="{w}" height="{band}" fill="url(#acrollg)"/></g></g>')
+
+    return Shell(pad=18, back=back, front=front, radius=8, sign_color="#7DD3FC")
 
 
 def _tcg(stats: UserStats):
