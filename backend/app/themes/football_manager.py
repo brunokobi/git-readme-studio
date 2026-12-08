@@ -350,11 +350,14 @@ STYLE = (
     ".live{animation:live 1.4s ease-in-out infinite}@keyframes live{50%{opacity:.25}}"
     ".beam{animation:beam 6s ease-in-out infinite alternate}@keyframes beam{from{opacity:.05}to{opacity:.16}}"
     # the player card turns over once as the image loads: back narrows away, then the face opens out
-    ".flipb,.flipf{transform-box:fill-box;transform-origin:center}"
-    ".flipb{animation:flipb 1.4s ease-in both}"
-    "@keyframes flipb{0%,35%{transform:scaleX(1);opacity:1}70%{transform:scaleX(0);opacity:1}71%,100%{transform:scaleX(0);opacity:0}}"
-    ".flipf{animation:flipf 1.4s ease-out both}"
-    "@keyframes flipf{0%,70%{transform:scaleX(0)}88%{transform:scaleX(1.06)}100%{transform:scaleX(1)}}"
+    # turning in place round its centre, the near edge growing and the far edge shrinking like a card in 3D
+    ".flipb,.flipf{transform-box:view-box}"
+    ".flipb{animation:flipb 1.6s ease-in both}"
+    "@keyframes flipb{0%,30%{transform:scale(1) skewY(0);opacity:1;filter:brightness(1)}"
+    "62%{transform:scale(0,1.04) skewY(10deg);opacity:1;filter:brightness(.55)}62.1%,100%{transform:scale(0,1.04);opacity:0}}"
+    ".flipf{animation:flipf 1.6s ease-out both}"
+    "@keyframes flipf{0%,62%{transform:scale(0,1.04) skewY(-10deg);filter:brightness(.55)}"
+    "86%{transform:scale(1.04,1.01) skewY(0);filter:brightness(1.12)}100%{transform:scale(1) skewY(0);filter:brightness(1)}}"
 )
 
 
@@ -734,8 +737,10 @@ class FootballManagerTheme(Theme):
                 f'<g clip-path="url(#backclip)">{stripes}'
                 f'<circle cx="{cx}" cy="{cy - 10}" r="64" fill="none" stroke="#F8FAFC" stroke-opacity=".5" stroke-width="2"/>'
                 f'<path d="M{x},{cy - 10} H{x + w}" stroke="#F8FAFC" stroke-opacity=".5" stroke-width="2"/></g>' + ball)
-        return (f'<g class="flipb" opacity="0">{back}</g>'
-                f'<g class="flipf">{front}</g>')
+        # turn round the card's own centre (not the box of everything drawn on it, which leans right)
+        pivot = f'style="transform-origin:{cx:g}px {cy:g}px"'
+        return (f'<g class="flipb" opacity="0" {pivot}>{back}</g>'
+                f'<g class="flipf" {pivot}>{front}</g>')
 
     def _stat_box(self, bx: float, by: float, bh: float, label: str, value: int, size: float, lang: str) -> str:
         spacing = 0 if lang in NO_SPACING else 0.8
