@@ -203,8 +203,15 @@ def _rpg(mode: str):
                 '<feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
                 '<filter id="rpeglow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter></defs>'
                 f'<rect x="1" y="1" width="{w - 2}" height="{h - 2}" rx="9" fill="#070B22"/>'
-                f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="7" fill="#101A4A" stroke="#F4F7FF" stroke-width="2.5"/>'
-                f'<rect x="8.5" y="8.5" width="{w - 17}" height="{h - 17}" rx="4" fill="none" stroke="#C9D3EE" stroke-opacity=".7"/>'
+                # the frame in the gold of the window's filigree corners: a dark outline, a polished gold band
+                # with a light glint, and a thin gold inner line
+                '<linearGradient id="rpgold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="70" y2="70" spreadMethod="reflect">'
+                '<stop offset="0" stop-color="#FFF0A8"/><stop offset=".45" stop-color="#E2B544"/><stop offset="1" stop-color="#8E6216"/></linearGradient>'
+                f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="7" fill="#101A4A" stroke="#4A3208" stroke-width="5"/>'
+                f'<rect x="4" y="4" width="{w - 8}" height="{h - 8}" rx="7" fill="none" stroke="url(#rpgold)" stroke-width="3"/>'
+                f'<rect x="3.2" y="3.2" width="{w - 6.4}" height="{h - 6.4}" rx="7.5" fill="none" stroke="#FFF6CF" stroke-opacity=".55" stroke-width=".7"/>'
+                f'<rect x="8.5" y="8.5" width="{w - 17}" height="{h - 17}" rx="4" fill="none" stroke="#4A3208" stroke-width="2.2"/>'
+                f'<rect x="8.5" y="8.5" width="{w - 17}" height="{h - 17}" rx="4" fill="none" stroke="url(#rpgold)" stroke-width="1.1"/>'
                 + motes(w, h))
 
     def bolt(x0: float, y0: float, dx: float, dy: float, length: float, seed: int) -> str:
