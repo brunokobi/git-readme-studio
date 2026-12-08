@@ -41,7 +41,7 @@ STYLE = (
     ".puff{transform-box:fill-box;transform-origin:center;animation:puff 6s linear infinite}"
     "@keyframes puff{0%{transform:translate(0,0) scale(.55);opacity:0}18%{opacity:.95}"
     "100%{transform:translate(var(--dx),-170px) scale(1.9);opacity:0}}"
-    ".barshine{animation:barshine 4.5s ease-in-out infinite}"
+    ".barshine{transform-box:fill-box;transform-origin:center;animation:barshine 4.5s ease-in-out infinite}"
     "@keyframes barshine{0%,50%{transform:skewX(-20deg) translateX(0)}100%{transform:skewX(-20deg) translateX(1100px)}}"
     ".spin{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}"
     "@keyframes spin{to{transform:rotate(360deg)}}"
@@ -198,8 +198,8 @@ def _neon_bar(w: int, y: float, flip: bool = False, inset: float = 26, lines: bo
         f'<path d="{body}" fill="none" stroke="#000000" stroke-width=".9" stroke-opacity=".9" stroke-linejoin="round"/>'  # thin black rim
         + (f'<path d="{outline}" fill="none" stroke="#A855F7" stroke-width="2" stroke-opacity=".8" filter="url(#vglow)"/>'
            if lines else "")
-        # a skewed band of light sweeps along the bar, pauses, and sweeps again (bottom bar a beat later)
-        + f'<g clip-path="url(#{cid})"><rect class="barshine" style="animation-delay:{1.2 if flip else 0}s" x="{x0 - 220}" '
+        # a skewed band of light sweeps along the bar, pauses, and sweeps again; top and bottom in step
+        + f'<g clip-path="url(#{cid})"><rect class="barshine" x="{x0 - 220}" '
         f'y="{min(y, yb) - 10}" width="140" height="{t + 20}" fill="url(#bsheen)" transform="skewX(-20)"/></g>'
     )
 

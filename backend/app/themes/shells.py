@@ -191,7 +191,7 @@ def _anime(mode: str):
             'stroke-opacity=".55"/>'
             f'<line x1="{x + d * 7}" y1="70" x2="{x + d * 7}" y2="{h - 70}" stroke="#60A5FA" stroke-opacity=".45" stroke-width="1.5"/>'
             for x, d in ((12, 1), (w - 12, -1)))
-        return ("<style>.barshine{animation:barshine 4.5s ease-in-out infinite}"
+        return ("<style>.barshine{transform-box:fill-box;transform-origin:center;animation:barshine 4.5s ease-in-out infinite}"
                 "@keyframes barshine{0%,50%{transform:skewX(-20deg) translateX(0)}100%{transform:skewX(-20deg) translateX(1100px)}}"
                 ".anp{transform-box:fill-box;transform-origin:center;animation:anp 6s linear infinite}"
                 "@keyframes anp{0%{transform:translate(0,0) scale(.55);opacity:0}18%{opacity:.95}"
