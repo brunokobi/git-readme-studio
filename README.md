@@ -246,7 +246,7 @@ O card aparece no **repositório especial do seu perfil**: um repositório públ
 
 Pronto: o card aparece no seu perfil e se atualiza sozinho (os dados ficam em cache por algumas horas).
 
-O código copiado termina com um selo **feito com Git README Studio BK**, que leva quem visita o seu perfil até o estúdio, e cada card traz o endereço `readme.brunokobi.tech` em letra pequena no rodapé. O selo vai sempre no código gerado.
+O código copiado termina com um selo **feito com Git README Studio BK**, que leva quem visita o seu perfil até o estúdio, e cada card traz o endereço `readme.brunokobi.tech` em letra pequena no rodapé. O selo vai sempre no código gerado e é uma plaquinha do próprio tema, combinando com a moldura: plaqueta dourada com pedras no Fantasy RPG, placa de metal parafusada com LED no Tactical Ops, gramado com as linhas do campo no Football Card, fita de cetim com laço no Candy Pink, barra de neon roxo fechada no Anime Hero, tarja holográfica no War Cards, plaqueta com linhas de TV antiga no Arcade, linha de terminal com cursor piscando no Matrix BK, placa de neon com a luz da sirene no Neon Sunset e um botão limpo no estilo de cada sistema no Fluent, Material e Minimal. Nos temas feitos para o escuro, a plaquinha mantém as próprias cores no modo claro, para continuar legível.
 
 <img src="docs/studio.png" alt="Estúdio do Git README Studio BK" width="820" />
 
@@ -425,7 +425,7 @@ Sem token o serviço também sobe, mas usa a API REST sem autenticação: são 6
 | `GET /api/demo/achievements?theme=` | Card de conquistas com o perfil de exemplo. |
 | `GET /api/profile?user=&theme=&game=&ach=&stack=&news=` | O perfil inteiro numa imagem só: card, minijogo e conquistas lado a lado, stack e notícias. |
 | `GET /api/demo/profile?theme=` | A mesma imagem com o perfil e as notícias de exemplo, sem rede. |
-| `GET /api/made-with?theme=` | Selo "feito com Git README Studio BK" no estilo do tema. |
+| `GET /api/made-with?theme=` | Selo "feito com Git README Studio BK" como uma plaquinha do tema (40 px de altura). |
 | `GET /api/news?theme=&mode=&limit=` | Top notícias de IA (1 a 10, padrão 5) no estilo do tema. Se o feed cair, mostra a última lista boa ou um aviso no tema. |
 | `GET /api/demo/news?theme=` | Card de notícias com manchetes de exemplo, sem rede. |
 | `GET /api/visitor.svg?theme=` | Badge com a cidade aproximada de quem abre a página. |

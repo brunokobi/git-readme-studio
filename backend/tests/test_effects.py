@@ -73,3 +73,18 @@ def test_made_with_badge_follows_theme_and_language():
             assert "Git README Studio BK" in svg and "feito com" in svg
     assert "made with" in render_made_with("arcade", "dark", "en").lower()
     assert render_made_with("arcade", "dark") != render_made_with("fluent", "light")
+
+
+def test_made_with_plaque_is_a_themed_object_in_every_language():
+    from xml.etree import ElementTree
+
+    from app.themes import THEMES
+    from app.themes.contacts import render_made_with
+
+    for theme_id in THEMES:
+        for lang in ("pt", "en", "de", "hi", "zh", "ja"):
+            svg = render_made_with(theme_id, "dark", lang)
+            root = ElementTree.fromstring(svg)
+            assert root.get("height") == "40" and float(root.get("width")) > 150
+    # each theme draws its own object, not one shared pill
+    assert len({render_made_with(t, "dark", "pt") for t in THEMES}) == len(THEMES)

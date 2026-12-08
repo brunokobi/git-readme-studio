@@ -166,8 +166,9 @@ def _rpg_window(w: float, h: float, st: BadgeStyle) -> str:
 
 def render_made_with(theme_id: str, mode: str, lang: str = "pt") -> str:
     """"made with Git README Studio BK" badge in the style of the theme, linked to the studio in the README."""
-    made = pick(TEXT, lang)["made"]
-    return render_badge("studio", STUDIO_NAME, theme_id, mode, lang, name=made, title=f"{made} {STUDIO_NAME}")
+    from .made_with import render  # the plaque is drawn as an object of the theme
+
+    return render(theme_id, mode, lang, pick(TEXT, lang)["made"], STUDIO_NAME, ICONS["studio"], _text_width, style_for)
 
 
 def render_badge(kind: str, value: str, theme_id: str, mode: str, lang: str = "pt",

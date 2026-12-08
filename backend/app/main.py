@@ -209,7 +209,9 @@ async def made_with(
     """"made with Git README Studio BK" badge in the style of the theme; the README links it to the studio."""
     chosen = get_theme(theme, settings.default_theme)
     opts = build_options(mode, lang=lang)
-    return _svg(finish(render_made_with(chosen.id, opts.mode, opts.lang), chosen.id, opts.mode), max_age=86400)
+    # the plaque is an object of the theme (gold plate, metal tag, neon sign...): it keeps its own colours in
+    # light mode instead of being lightened like the cards, so it always reads
+    return _svg(render_made_with(chosen.id, opts.mode, opts.lang), max_age=86400)
 
 
 def _game_height(stats: UserStats, theme_id: str, opts) -> int | None:
